@@ -362,7 +362,8 @@
     "mpsPreset1": "MPS 预设 1（排位赛）",
     "mpsPreset2": "MPS 预设 2（正赛）",
     "mpsPreset3": "MPS 预设 3（出场圈）",
-    "mpsPreset4": "MPS 预设 4（雨战／节能）"
+    "mpsPreset4": "MPS 预设 4（雨战／节能）",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "升档",

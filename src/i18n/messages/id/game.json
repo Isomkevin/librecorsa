@@ -362,7 +362,8 @@
     "mpsPreset1": "Preset MPS 1 (Kualifikasi)",
     "mpsPreset2": "Preset MPS 2 (Balapan)",
     "mpsPreset3": "Preset MPS 3 (Out lap)",
-    "mpsPreset4": "Preset MPS 4 (Basah / Hemat)"
+    "mpsPreset4": "Preset MPS 4 (Basah / Hemat)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Naik gigi",

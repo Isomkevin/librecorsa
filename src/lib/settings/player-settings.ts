@@ -176,6 +176,18 @@ export interface PlayerSettings {
   tunerPresets: LiveTunerPreset[];
 }
 
+function parseEngineerAi(v: unknown, d: AudioSettings["engineerAi"]): AudioSettings["engineerAi"] {
+  if (!v || typeof v !== "object") return d;
+  const o = v as Record<string, unknown>;
+  const str = (x: unknown, fallback: string) => (typeof x === "string" && x.length <= 300 ? x : fallback);
+  return {
+    provider: o.provider === "ollama" || o.provider === "openai" || o.provider === "off" ? o.provider : d.provider,
+    url: str(o.url, d.url),
+    model: str(o.model, d.model),
+    voiceInput: typeof o.voiceInput === "boolean" ? o.voiceInput : d.voiceInput,
+  };
+}
+
 export interface AudioSettings {
   /** Master volume, 0 to 1 */
   volume: number;
@@ -201,6 +213,14 @@ export interface AudioSettings {
   spotterVoice: "jim" | "clare" | "geoffrey";
   /** Pit-wall radio bandpass filter & squelch */
   spotterRadio: boolean;
+  /** Overline's race engineer (sim/race-engineer.ts): which calls speak, from critical only to every lap */
+  raceEngineer: "off" | "minimal" | "standard" | "professional";
+  /** The race engineer's volume, 0 to 1 (under the master volume) */
+  raceEngineerVolume: number;
+  /** Every engineer call shown as a caption too */
+  raceEngineerCaptions: boolean;
+  /** A local AI answering the radio (ai/engineer-radio.ts); voice questions through the browser's speech recognition */
+  engineerAi: { provider: "off" | "ollama" | "openai"; url: string; model: string; voiceInput: boolean };
 }
 
 // The interface settings (units, scale, palette, detail, language) live in interface-settings.ts, which every page's
@@ -757,6 +777,10 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
   spotterVolume: 1,
   spotterVoice: "jim",
   spotterRadio: true,
+  raceEngineer: "standard",
+  raceEngineerVolume: 0.9,
+  raceEngineerCaptions: true,
+  engineerAi: { provider: "off", url: "http://localhost:11434", model: "llama3.2", voiceInput: false },
 };
 
 export const DEFAULT_DRIVER_PROFILE: DriverProfile = {
@@ -1274,6 +1298,10 @@ function parseAudio(v: unknown): AudioSettings {
     spotterVolume: num(v.spotterVolume, 0, 1, d.spotterVolume),
     spotterVoice: oneOf(v.spotterVoice, ["jim", "clare", "geoffrey"] as const, d.spotterVoice),
     spotterRadio: bool(v.spotterRadio, d.spotterRadio),
+    raceEngineer: oneOf(v.raceEngineer, ["off", "minimal", "standard", "professional"] as const, d.raceEngineer),
+    raceEngineerVolume: num(v.raceEngineerVolume, 0, 1, d.raceEngineerVolume),
+    raceEngineerCaptions: bool(v.raceEngineerCaptions, d.raceEngineerCaptions),
+    engineerAi: parseEngineerAi(v.engineerAi, d.engineerAi),
   };
 }
 

@@ -67,7 +67,8 @@ const nextConfig = (phase: string): NextConfig => ({
         assetPrefix: `${basePath}/`,
       }
     : {}),
-  ...(phase === PHASE_DEVELOPMENT_SERVER ? { rewrites: devFetched } : {}),
+  // Overline: only with LibreCorsa's content turned on (NEXT_PUBLIC_UPSTREAM_CONTENT=1, src/lib/hosted-content.ts)
+  ...(phase === PHASE_DEVELOPMENT_SERVER && process.env.NEXT_PUBLIC_UPSTREAM_CONTENT === "1" ? { rewrites: devFetched } : {}),
 });
 
 export default nextConfig;

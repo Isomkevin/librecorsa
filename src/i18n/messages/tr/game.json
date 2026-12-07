@@ -362,7 +362,8 @@
     "mpsPreset1": "MPS hazır ayarı 1 (Sıralama)",
     "mpsPreset2": "MPS hazır ayarı 2 (Yarış)",
     "mpsPreset3": "MPS hazır ayarı 3 (Çıkış turu)",
-    "mpsPreset4": "MPS hazır ayarı 4 (Islak / Tasarruf)"
+    "mpsPreset4": "MPS hazır ayarı 4 (Islak / Tasarruf)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Vites yükselt",

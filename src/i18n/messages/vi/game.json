@@ -362,7 +362,8 @@
     "mpsPreset1": "Cấu hình sẵn MPS 1 (Phân hạng)",
     "mpsPreset2": "Cấu hình sẵn MPS 2 (Đua chính)",
     "mpsPreset3": "Cấu hình sẵn MPS 3 (Vòng xuất pit)",
-    "mpsPreset4": "Cấu hình sẵn MPS 4 (Mưa / Tiết kiệm)"
+    "mpsPreset4": "Cấu hình sẵn MPS 4 (Mưa / Tiết kiệm)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Lên số",

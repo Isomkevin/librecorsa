@@ -952,6 +952,21 @@
         "label": "Pit yolu paneli",
         "hint": "Yalnızca pit yolunda."
       }
+    },
+    "raceEngineer": {
+      "label": "Race engineer",
+      "hint": "A voice on the radio calls the start, places, laps, track limits, tyres and the flag. Minimal: critical calls only. Professional: every lap",
+      "off": "Off",
+      "minimal": "Minimal",
+      "standard": "Standard",
+      "professional": "Professional",
+      "offNote": "The race engineer is off"
+    },
+    "raceEngineerVolume": {
+      "label": "Race engineer volume"
+    },
+    "raceEngineerCaptions": {
+      "label": "Show the engineer's calls as captions"
     }
   },
   "driving": {

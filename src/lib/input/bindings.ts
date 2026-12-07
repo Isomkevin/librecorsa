@@ -27,6 +27,7 @@ export type KeyAction =
   | "mute"
   | "nextTrack"
   | "autopilot"
+  | "engineerRadio"
   | "mouseSteer"
   | "restart"
   | "flyingLap"
@@ -108,6 +109,7 @@ export const KEY_ACTIONS: readonly { id: KeyAction; label: string }[] = [
   { id: "mute", get label() { return t("game.keyActions.mute"); } },
   { id: "nextTrack", get label() { return t("game.keyActions.nextTrack"); } },
   { id: "autopilot", get label() { return t("game.keyActions.autopilot"); } },
+  { id: "engineerRadio", get label() { return t("game.keyActions.engineerRadio"); } },
   { id: "mouseSteer", get label() { return t("game.keyActions.mouseSteer"); } },
   { id: "restart", get label() { return t("game.keyActions.restart"); } },
   { id: "flyingLap", get label() { return t("game.keyActions.flyingLap"); } },
@@ -191,6 +193,8 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   // N is Neutral: K, free in the car and in the menus
   nextTrack: ["KeyK"],
   autopilot: ["KeyP"],
+  // Overline: the race engineer's radio (ask a question), the key under Esc, free while driving
+  engineerRadio: ["Backquote"],
   mouseSteer: ["KeyV"],
   restart: ["Backspace"],
   // Outside a race: the lap starts over at speed (in a race it does nothing)

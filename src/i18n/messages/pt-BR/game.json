@@ -362,7 +362,8 @@
     "mpsPreset1": "Predefinição MPS 1 (Classificação)",
     "mpsPreset2": "Predefinição MPS 2 (Corrida)",
     "mpsPreset3": "Predefinição MPS 3 (Volta de saída)",
-    "mpsPreset4": "Predefinição MPS 4 (Chuva / Economia)"
+    "mpsPreset4": "Predefinição MPS 4 (Chuva / Economia)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Subir marcha",

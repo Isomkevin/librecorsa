@@ -362,7 +362,8 @@
     "mpsPreset1": "إعداد MPS الجاهز 1 (التصفيات)",
     "mpsPreset2": "إعداد MPS الجاهز 2 (السباق)",
     "mpsPreset3": "إعداد MPS الجاهز 3 (لفة الخروج)",
-    "mpsPreset4": "إعداد MPS الجاهز 4 (المطر / التوفير)"
+    "mpsPreset4": "إعداد MPS الجاهز 4 (المطر / التوفير)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "رفع الترس",

@@ -34,6 +34,8 @@ import { attachDriftingObjects, type DriftingObjects } from "@/lib/render/drifti
 import { loadVenueLayout } from "@/lib/render/venue-model";
 import { tieredAnisotropy } from "@/lib/render/texture-anisotropy";
 import { venueModelFiles, type VenueModelFiles, type VenuePair } from "@/lib/venue-models";
+import { buildProceduralVenue } from "@/lib/render/procedural-venue";
+import { mobileClassGpu } from "@/lib/vr/headset";
 
 /** Nodes of fences, nets and wire whose materials have generic names (a model's "Track_Fences_Safety_Mesh") */
 const THIN_NODE = /fence|wire|chain|cage|catch|(^|[^a-z])net([^a-z]|$)/i;
@@ -1225,6 +1227,19 @@ export function buildCircuitScene(
     groundMesh.position.set((minX + maxX) * 0.5, minY - 0.14, (minZ + maxZ) * 0.5);
     groundMesh.receiveShadow = true;
     fallbackGroup.add(groundMesh);
+    // Overline: grandstands, a pit building and woods round a circuit with no model of its own (visual only)
+    const pole = track.spawnGrid[0];
+    fallbackGroup.add(
+      buildProceduralVenue({
+        id: track.id ?? `${track.totalLengthM}`,
+        samples,
+        totalLengthM: track.totalLengthM,
+        wallOuterAt,
+        groundY: minY - 0.14,
+        startS: pole && Number.isFinite(pole.s) ? pole.s : 0,
+        light: mobileClassGpu(),
+      })
+    );
 
     const bPositions: number[] = [];
     const bNormals: number[] = [];

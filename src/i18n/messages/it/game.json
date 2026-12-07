@@ -362,7 +362,8 @@
     "mpsPreset1": "Preset MPS 1 (Qualifica)",
     "mpsPreset2": "Preset MPS 2 (Gara)",
     "mpsPreset3": "Preset MPS 3 (Giro di uscita)",
-    "mpsPreset4": "Preset MPS 4 (Bagnato / Risparmio)"
+    "mpsPreset4": "Preset MPS 4 (Bagnato / Risparmio)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Marcia su",

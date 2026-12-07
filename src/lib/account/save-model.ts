@@ -240,6 +240,10 @@ export const AUDIO_SPLIT = {
   spotterVolume: "device",
   spotterVoice: "account",
   spotterRadio: "account",
+  raceEngineer: "account",
+  raceEngineerVolume: "device",
+  raceEngineerCaptions: "account",
+  engineerAi: "device",
 } as const satisfies Record<keyof AudioSettings, "account" | "device">;
 
 export const UI_SPLIT = {
@@ -329,7 +333,7 @@ const fieldHash = (field: string, value: unknown) => hashValue(accountShare(fiel
  * suite checks every member against the fields as they were then, and these defaults against the settings' own.
  */
 export const LATER_ACCOUNT_MEMBERS: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
-  audio: { spotter: false, spotterVoice: "jim", spotterRadio: true },
+  audio: { spotter: false, spotterVoice: "jim", spotterRadio: true, raceEngineer: "standard", raceEngineerCaptions: true },
   race: { pitStops: 0 },
   profile: { anonymousUsage: true },
 };

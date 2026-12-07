@@ -362,7 +362,8 @@
     "mpsPreset1": "MPS-Voreinstellung 1 (Quali)",
     "mpsPreset2": "MPS-Voreinstellung 2 (Rennen)",
     "mpsPreset3": "MPS-Voreinstellung 3 (Outlap)",
-    "mpsPreset4": "MPS-Voreinstellung 4 (Regen / Sparen)"
+    "mpsPreset4": "MPS-Voreinstellung 4 (Regen / Sparen)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Hochschalten",

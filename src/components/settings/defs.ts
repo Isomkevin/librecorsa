@@ -1714,6 +1714,35 @@ export const spotterRadio = toggle({
   off: spotterOff,
   ...audio("spotterRadio"),
 });
+// Overline's race engineer
+export const raceEngineer = choice("segmented", {
+  id: "raceEngineer",
+  get label() { return rt("raceEngineer.label"); },
+  get hint() { return rt("raceEngineer.hint"); },
+  options: () => [
+    { id: "off", label: rt("raceEngineer.off") },
+    { id: "minimal", label: rt("raceEngineer.minimal") },
+    { id: "standard", label: rt("raceEngineer.standard") },
+    { id: "professional", label: rt("raceEngineer.professional") },
+  ],
+  ...audio("raceEngineer"),
+});
+export const raceEngineerVolume = slider({
+  id: "raceEngineerVolume",
+  get label() { return rt("raceEngineerVolume.label"); },
+  off: (env: SettingsEnv) => (env.settings.audio.raceEngineer === "off" ? rt("raceEngineer.offNote") : null),
+  min: 0,
+  max: 1,
+  step: 0.05,
+  format: pctOrOff,
+  ...audio("raceEngineerVolume"),
+});
+export const raceEngineerCaptions = toggle({
+  id: "raceEngineerCaptions",
+  get label() { return rt("raceEngineerCaptions.label"); },
+  off: (env: SettingsEnv) => (env.settings.audio.raceEngineer === "off" ? rt("raceEngineer.offNote") : null),
+  ...audio("raceEngineerCaptions"),
+});
 export const mute = toggle({
   id: "muted",
   get label() { return rt("muted.label"); },

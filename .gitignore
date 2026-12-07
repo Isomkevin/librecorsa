@@ -72,6 +72,8 @@ UI-RESEARCH-*.md
 # Overline: circuits from the track generator (src/lib/trackgen), CC0, built by `npm run tracks:generate`
 !/public/tracks/gen_*/
 /public/cars/*
+# Overline's own cars and their sounds (scripts/cars/overline, scripts/audio): in the repository
+!/public/cars/overline-*/
 /public/gt3/
 # The LC26's first engine bank (src/lib/sim/lc26-audio.ts) and its car pictures, hosted with the car
 /public/lc26/

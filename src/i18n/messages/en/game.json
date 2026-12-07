@@ -362,7 +362,8 @@
     "mpsPreset1": "MPS preset 1 (Quali)",
     "mpsPreset2": "MPS preset 2 (Race)",
     "mpsPreset3": "MPS preset 3 (Out Lap)",
-    "mpsPreset4": "MPS preset 4 (Wet / Save)"
+    "mpsPreset4": "MPS preset 4 (Wet / Save)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Gear up",

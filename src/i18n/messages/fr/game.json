@@ -362,7 +362,8 @@
     "mpsPreset1": "Préréglage MPS 1 (Qualif)",
     "mpsPreset2": "Préréglage MPS 2 (Course)",
     "mpsPreset3": "Préréglage MPS 3 (Tour de sortie)",
-    "mpsPreset4": "Préréglage MPS 4 (Pluie / Économie)"
+    "mpsPreset4": "Préréglage MPS 4 (Pluie / Économie)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Rapport supérieur",

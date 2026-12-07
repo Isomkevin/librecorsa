@@ -1,0 +1,71 @@
+{
+  "id": "overline-or26",
+  "title": "Overline OR-26",
+  "outDir": "public/cars/overline-or26/model",
+  "vehicleModel": "lc26",
+  "wheels": {
+    "wheelbase": 3.4,
+    "trackFront": 1.55,
+    "trackRear": 1.476,
+    "frontRadius": 0.3598,
+    "rearRadius": 0.3582,
+    "frontWidth": 0.305,
+    "rearWidth": 0.405,
+    "rimRadius": 0.2286
+  },
+  "body": {
+    "noseDrop": 0.0,
+    "rollHoopHeight": 0.97,
+    "haloHeight": 0.905,
+    "undercut": 0.35
+  },
+  "frontWing": {
+    "halfSpan": 0.88,
+    "tipRise": 0.18
+  },
+  "rearWing": {
+    "halfSpan": 0.46,
+    "height": 0.8
+  },
+  "livery": {
+    "name": "OVERLINE",
+    "publisher": "DUNGEON & GAMES",
+    "number": "01",
+    "primary": [
+      14,
+      16,
+      26
+    ],
+    "accent": [
+      204,
+      255,
+      0
+    ],
+    "third": [
+      0,
+      229,
+      255
+    ],
+    "helmet": [
+      236,
+      240,
+      246
+    ],
+    "decalText": [
+      245,
+      247,
+      250
+    ],
+    "tyreText": "OVERLINE",
+    "tyreStripe": [
+      255,
+      214,
+      0
+    ],
+    "rim": [
+      26,
+      28,
+      34
+    ]
+  }
+}

@@ -13,6 +13,31 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
   and elevation. The same spec always builds the same circuit. Every generated circuit gets a racing line, a reference
   speed profile, kerbs, walls that tuck in wherever two stretches pass close, sectors, checkpoints, a 20-car grid and
   TV cameras, and is proven drivable by full-physics AI races before it is listed.
+- **Cars of its own.** The Overline OR-26 (2026 rules) and OR-25 (2025 rules) are generated from a short JSON spec
+  by a procedural Blender pipeline ([`scripts/cars/overline`](scripts/cars/overline)): monocoque, sidepods, multi-element
+  wings, halo, suspension, branded tyres, livery, decals, and a live steering wheel whose screen and 15 shift lights
+  run from the car's telemetry. They drive on LibreCorsa's LC26 and LC25 vehicle models, carry the AI field, and come
+  with a clean-room synthesised engine sound. No LibreCorsa model is needed.
+- **Venues for generated circuits.** Every generated circuit gets a pit building, grandstands at its start and its
+  slowest corners, and woods, placed from its own seed and kept clear of its walls (visual only: the race runs on the
+  track data).
+- **A race engineer on the radio.** Calls the start and your launch, places won and lost, the lead, lap times and
+  personal bests, the final lap, track limits and penalties, tyres out of their window, gaps closing, and the flag,
+  read off the same telemetry the HUD draws ([`src/lib/sim/race-engineer.ts`](src/lib/sim/race-engineer.ts)).
+  Priorities, cooldowns and a short queue keep it from talking over itself; a critical call cuts in. It speaks with
+  the browser's own speech synthesis: no AI service, no download, works offline. Settings → Audio: Off, Minimal
+  (critical only), Standard, Professional (every lap), and its volume.
+- **Talk to your engineer, answered by a local AI.** Press <kbd>`</kbd> (the key under Esc) while driving and ask:
+  "gap to the leader?", "how are my tyres?", "should I save fuel?". A local AI on your own machine answers
+  ([`src/lib/ai/engineer-radio.ts`](src/lib/ai/engineer-radio.ts)): it is handed a small read-only account of the race
+  (the HUD's facts) and told to answer from those alone; it can read the race, never change it. When no AI is set up,
+  or it is slow, off or unreachable, the game answers the common questions itself, so the radio always works. Every
+  call is captioned on screen too. See [Local AI](#local-ai).
+- **A cockpit to sit in.** Both cars have a seat, a padded rim, headrest pads, a scuttle over the driver's legs and a
+  steering column to the wheel.
+- **Developer overlay.** `?debug=telemetry` on the game's URL shows this frame's values beside the HUD's commit, the
+  race state and clocks, the commit's number and age, the race engineer's last event and queue, and the radio AI's
+  last question, who answered it, how long it took and why the AI didn't, when it didn't.
 - Coming next, in this order: the **AI Overlord** (an AI race director that shapes each session and orders new
   circuits from the generator), AI that runs on any PC with optional WebGPU and local-model upgrades, **ghost-clone
   rivals** learned from recorded laps, and reinforcement-learning training on the deterministic headless simulator.
@@ -24,9 +49,56 @@ npm ci
 npm run dev            # http://localhost:3000
 ```
 
-The generated circuits are in the repository and listed in every build. `npm run dev` also offers LibreCorsa's own
-RISE Motordrome and its LC26 and LC25 prototypes, which the dev server fetches from librecorsa.org; those are
-LibreCorsa's content, for local development only.
+Everything the game lists is in the repository: the generated circuits, the OR-26 and OR-25, and their sound. Nothing is
+fetched from librecorsa.org.
+
+To compare with LibreCorsa's own content (RISE Motordrome, the LC26 and LC25, which are LibreCorsa's, for local
+development only), opt in:
+
+```sh
+NEXT_PUBLIC_UPSTREAM_CONTENT=1 npm run fetch-dev-content
+NEXT_PUBLIC_UPSTREAM_CONTENT=1 npm run dev
+```
+
+## Local AI
+
+The race engineer's radio can be answered by any local model, on the CPU or a GPU. In Settings → Audio → Race
+engineer AI pick the server, press **Test connection**, and pick a model from the list.
+
+**Ollama** (recommended): install it from ollama.com, then
+
+```sh
+ollama pull llama3.2          # 3B, ~2 GB; runs on a laptop CPU. qwen2.5:3b and phi3.5 work well too
+```
+
+Ollama listens on `http://localhost:11434` and already accepts requests from `localhost` pages, so `npm run dev`
+works as it is. For a build served from another address, allow it: `OLLAMA_ORIGINS=https://your.site ollama serve`.
+
+**LM Studio** (or llama.cpp's `llama-server`, Jan, vLLM…): load a model, start its server (LM Studio: Developer →
+Start server, and switch **Enable CORS** on), choose "OpenAI-compatible" with `http://localhost:1234`.
+
+The first answer waits for the model to load (a few seconds); after that a 3B model answers in about a second on a
+recent CPU. Answers taking over 15 s give way to the game's own. Asking by voice uses the browser's speech
+recognition (Chrome and Edge send the audio to their own servers); typing keeps everything on your machine.
+
+```sh
+npx tsx scripts/verify/verify-engineer-radio.ts   # the radio against stand-in Ollama / OpenAI-compatible servers,
+                                                  # a slow one, a failing one and none
+```
+
+## Build the cars
+
+The cars are built by Blender's Python module, on the CPU (no GPU needed):
+
+```sh
+pip install bpy brotli                     # Blender as a Python module (Python 3.13)
+python3 scripts/cars/overline/build_car.py scripts/cars/overline/specs/or26.json            # -> public/cars/overline-or26/model/
+python3 scripts/cars/overline/build_car.py scripts/cars/overline/specs/or25.json --render   # + Cycles preview renders
+npm run car-thumbs -- overline-or26 overline-or25                                          # the car browser's pictures
+```
+
+A spec sets the car's dimensions (wheelbase, tracks, tyre sizes, matching its vehicle model), its era (wheel covers,
+front winglets), its wings and its livery. A new livery or a new car is a new spec file.
 
 ## Generate circuits
 
@@ -47,6 +119,9 @@ Prove them drivable:
 npm run tracks:verify                                   # structure, determinism, GT3 AI races on every circuit
 npm run tracks:verify -- --cars amg-gt3,f12026-car      # more classes of car
 npm run tracks:verify -- --no-race                      # structure and determinism only
+npm run tracks:verify -- --cars lc26,lc25               # the OR-26's and OR-25's vehicle models
+npx tsx scripts/tracks/check-venue.ts                   # every circuit's venue, and its clearance from the walls
+npx tsx scripts/verify/verify-race-engineer.ts          # what the race engineer says, and when
 ```
 
 A headless AI race on any circuit:

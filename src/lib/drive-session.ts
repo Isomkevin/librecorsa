@@ -4,6 +4,10 @@ import { staticShadowFrame, staticShadowRoots } from "@/lib/render/static-shadow
 import { setDriverBodyOutsideView, setDriverBodyShown } from "@/lib/render/driver-figure";
 import * as THREE from "three";
 import { SpotterEngine } from "@/lib/sim/spotter";
+import { EngineerVoice, RaceEngineer } from "@/lib/sim/race-engineer";
+import { TelemetryDebugOverlay } from "@/lib/diagnostics/telemetry-debug";
+import { EngineerRadioUi } from "@/lib/render/engineer-radio-ui";
+import { askEngineer, raceContext } from "@/lib/ai/engineer-radio";
 import { FlagCues } from "@/lib/sim/flag-cues";
 import { text as tx } from "@/lib/text";
 import { perLanguage } from "@/lib/per-language";
@@ -1139,7 +1143,14 @@ export class DriveSession {
 
     let disposed = false;
     // High-frequency telemetry goes to HUD subscribers only; the top-level snapshot updates only on structural changes
-    const setTelemetry = (telemetry: CarTelemetry) => this.publishTelemetry(telemetry);
+    // Every HUD part and the wheel's screen draw this one commit: numbered, for the `?debug=telemetry` overlay
+    const commit = { seq: 0, atMs: 0, last: null as CarTelemetry | null };
+    const setTelemetry = (telemetry: CarTelemetry) => {
+      commit.seq++;
+      commit.atMs = performance.now();
+      commit.last = telemetry;
+      this.publishTelemetry(telemetry);
+    };
     // The HUD commit's copies of the per-wheel arrays, in two sets filled in turn (hud-telemetry.ts)
     const hudTelemetryCommit = createHudTelemetryCommit();
     const setReplayUi = (next: ReplayUi | ((prev: ReplayUi) => ReplayUi)) =>
@@ -2918,7 +2929,7 @@ export class DriveSession {
             // LC-LMDH uses an opened-up cockpit anchor clear of its low carbon roof visor
             cameraAnchors: model.gt3Cockpit ? gt3RigCameraAnchors : car === "lc-lmdh" ? lcLmdhCameraAnchors : undefined,
             // F1 cars from 2018 on wear the 2026 Pirelli sidewall (the SF71H on its 13" tyres too; the models' own are poor)
-            pirelliSidewall: def.classId === "f1" && def.year >= 2018,
+            pirelliSidewall: def.classId === "f1" && def.year >= 2018 && !def.ownTyreSidewall,
             // Non-F1 racing cars wear sagatron918's GT sidewall packs (optional `?tyres=<brand>` override for testing)
             gtSidewall:
               def.classId === "f1" || def.classId === "road"
@@ -4462,6 +4473,9 @@ export class DriveSession {
         case "autopilot":
           this.toggleAutopilot();
           break;
+        case "engineerRadio":
+          openEngineerRadio();
+          break;
         case "pitLimiter":
           pitStop.toggleLimiter();
           break;
@@ -5466,6 +5480,39 @@ export class DriveSession {
     const radarInvQ = new THREE.Quaternion();
     // Audio cue edges: DRS available / open last frame, shift beep armed for this gear, rolling-start 3-2-1-GREEN
     const spotter = new SpotterEngine();
+    // Overline's race engineer (sim/race-engineer.ts): calls read off the telemetry and race status below
+    const engineer = new RaceEngineer();
+    const engineerVoice = new EngineerVoice();
+    // The radio on screen: every call captioned, and the box the radio key opens to ask (ai/engineer-radio.ts)
+    const radioUi = typeof document !== "undefined" ? new EngineerRadioUi(container) : null;
+    let radioAnswerSource: string | undefined;
+    engineerVoice.onSay = (call) => {
+      if (settings.audio.raceEngineerCaptions) radioUi?.say(call, call.kind === "answer" ? radioAnswerSource : undefined);
+    };
+    let radioBusy = false;
+    const radioStatus = { lastQuestion: "", lastSource: "", lastError: "", lastMs: 0 };
+    const openEngineerRadio = () => {
+      if (!radioUi || settings.audio.raceEngineer === "off") return;
+      radioUi.toggle((question) => {
+        if (radioBusy) return;
+        radioBusy = true;
+        radioUi.thinking(true);
+        radioStatus.lastQuestion = question;
+        // the race as it stands when asked, handed over read-only; the answer comes back when it comes
+        void askEngineer(question, raceContext(physics.telemetry), settings.audio.engineerAi).then((a) => {
+          radioBusy = false;
+          radioStatus.lastSource = a.source;
+          radioStatus.lastError = a.aiError ?? "";
+          radioStatus.lastMs = Math.round(a.ms);
+          radioAnswerSource = a.source === "ai" ? "local AI" : undefined;
+          if (!disposed) engineer.answer(a.text, performance.now());
+        });
+      }, settings.audio.engineerAi.voiceInput);
+    };
+    let engineerRunId: unknown = undefined;
+    // `?debug=telemetry`: the raw physics beside what the HUD shows, the race state, the commit and the engineer
+    const debugOverlay = TelemetryDebugOverlay.fromUrl();
+    let debugFrame = 0;
     const flagCues = new FlagCues();
     let cueDrsAvail = false;
     let cueDrsOpen = false;
@@ -8930,6 +8977,58 @@ export class DriveSession {
       // "still there" the moment the drive resumed)
       const spotterLive = driving && !podium.playing && settingsNow.audio.spotter;
       if (!spotterLive) spotter.reset();
+      // The race engineer: fed the frame's telemetry while driving, silent (and its call cut) everywhere else
+      {
+        const tel = physics.telemetry;
+        const detail = settingsNow.audio.raceEngineer;
+        if (tel.runId !== engineerRunId) {
+          // a new run (restart, another race): nothing carries over
+          engineerRunId = tel.runId;
+          engineer.reset();
+          engineerVoice.stop();
+        }
+        if (driving && !podium.playing && detail !== "off") {
+          const race = tel.race;
+          engineer.update(
+            {
+              phase: race?.phase,
+              position: race?.position,
+              fieldSize: race?.fieldSize,
+              totalLaps: race?.totalLaps,
+              lapCount: tel.lapCount,
+              raceLap: race?.lap,
+              lastLapTimeMs: tel.lastLapTimeMs,
+              bestLapTimeMs: tel.bestLapTimeMs,
+              lastLapValid: tel.lastLapValid,
+              reactionMs: tel.startReactionMs,
+              trackLimitStrikes: tel.trackLimits?.totalStrikes,
+              penaltyS: tel.trackLimits?.penaltyS,
+              tireTempsC: tel.tireTempsC,
+              tireWindowC: tel.tireOptimalTempC,
+              gapAheadS: race?.splits?.ahead?.gapS,
+              gapAheadChangeS: race?.splits?.ahead?.changeS,
+              aheadCode: race?.splits?.ahead?.driverCode,
+              gapBehindS: race?.splits?.behind?.gapS,
+              gapBehindChangeS: race?.splits?.behind?.changeS,
+            },
+            nowMs,
+            detail
+          );
+          const level = settingsNow.audio.muted ? 0 : settingsNow.audio.volume * settingsNow.audio.raceEngineerVolume;
+          engineerVoice.pump(engineer, nowMs, level);
+        } else {
+          engineerVoice.stop();
+        }
+        if (debugOverlay) debugOverlay.update(nowMs, {
+          frame: ++debugFrame,
+          rawSpeedKmh: Math.abs(physics.vxMs) * 3.6,
+          tel,
+          commit,
+          engineer,
+          engineerVoice: engineerVoice.available,
+          radio: { provider: settingsNow.audio.engineerAi.provider, model: settingsNow.audio.engineerAi.model, busy: radioBusy, ...radioStatus },
+        });
+      }
       if (driving) {
         // The spotter speaks through the car audio's output: the master volume, mute and pause apply to it
         const spotterConfig = {
@@ -9770,6 +9869,8 @@ export class DriveSession {
       document.removeEventListener("mouseleave", onCursorLeave);
       setCursorHidden(false);
       window.removeEventListener("keydown", onKeyDown);
+      radioUi?.dispose();
+      engineerVoice.stop();
       window.removeEventListener("keyup", onKeyUp);
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       containerRo?.disconnect();

@@ -362,7 +362,8 @@
     "mpsPreset1": "MPS 프리셋 1 (예선)",
     "mpsPreset2": "MPS 프리셋 2 (레이스)",
     "mpsPreset3": "MPS 프리셋 3 (아웃 랩)",
-    "mpsPreset4": "MPS 프리셋 4 (웻 / 절약)"
+    "mpsPreset4": "MPS 프리셋 4 (웻 / 절약)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "기어 업",

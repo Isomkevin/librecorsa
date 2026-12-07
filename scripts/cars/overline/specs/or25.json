@@ -1,0 +1,41 @@
+{
+  "id": "overline-or25",
+  "title": "Overline OR-25",
+  "outDir": "public/cars/overline-or25/model",
+  "vehicleModel": "lc25",
+  "era": "2025",
+  "wheels": {
+    "wheelbase": 3.5684,
+    "trackFront": 1.5782,
+    "trackRear": 1.6012,
+    "frontRadius": 0.36,
+    "rearRadius": 0.36,
+    "frontWidth": 0.305,
+    "rearWidth": 0.405,
+    "rimRadius": 0.2286,
+    "covers": true,
+    "winglets": true
+  },
+  "body": {
+    "noseDrop": 0.02,
+    "rollHoopHeight": 0.96,
+    "haloHeight": 0.9,
+    "undercut": 0.45
+  },
+  "frontWing": { "halfSpan": 0.98, "tipRise": 0.24 },
+  "rearWing": { "halfSpan": 0.5, "height": 0.86, "mainChord": 0.33, "flapChord": 0.23, "flapAoa": 34 },
+  "livery": {
+    "name": "OVERLINE",
+    "publisher": "DUNGEON & GAMES",
+    "number": "07",
+    "primary": [232, 236, 242],
+    "accent": [0, 229, 255],
+    "third": [204, 255, 0],
+    "helmet": [14, 16, 26],
+    "decalText": [14, 16, 26],
+    "cover": [14, 16, 26],
+    "tyreText": "OVERLINE",
+    "tyreStripe": [240, 240, 240],
+    "rim": [20, 22, 28]
+  }
+}

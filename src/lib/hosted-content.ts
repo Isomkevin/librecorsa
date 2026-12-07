@@ -28,19 +28,29 @@ export const HOSTED_ORIGIN = "https://librecorsa.org";
 
 const hostedListed = (id: string): boolean => HOSTED_LISTED && (HOSTED_ALLOW === null || HOSTED_ALLOW.has(id));
 
-/** The cars in the repository: none, every one is hosted */
-export const REPO_CAR_IDS: ReadonlySet<string> = new Set([]);
+/**
+ * The cars in the repository: Overline's own, built by its car generator (scripts/cars/overline); every LibreCorsa car
+ * is hosted
+ */
+export const REPO_CAR_IDS: ReadonlySet<string> = new Set(["overline-or26", "overline-or25"]);
 
 /** The circuits in the repository: none, every one is hosted */
 export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([]);
 
 /**
- * What `npm run dev` lists beyond the repository's own: RISE Motordrome, the LC26 and the LC25, so a contributor can
- * drive the game from a clone. The dev server fetches their files from librecorsa.org when they aren't in `public/`
- * (`next.config.ts`, which names their folders). Never in a build, nor in a script (no NODE_ENV of "development").
+ * Overline: LibreCorsa's own content (its hosted cars and circuits on librecorsa.org) is opt-in. Off by default, so a
+ * build or dev server lists only Overline's own cars and circuits and requests nothing from librecorsa.org; set
+ * `NEXT_PUBLIC_UPSTREAM_CONTENT=1` (in `.env.local`) to list LibreCorsa's dev content beside them for comparison.
+ */
+export const UPSTREAM_CONTENT = process.env.NEXT_PUBLIC_UPSTREAM_CONTENT === "1";
+/**
+ * What `npm run dev` lists beyond the repository's own when LibreCorsa's content is turned on (`UPSTREAM_CONTENT`):
+ * RISE Motordrome, the LC26 and the LC25. The dev server fetches their files from librecorsa.org when they aren't in
+ * `public/` (`next.config.ts`, which names their folders). Never in a build, nor in a script (no NODE_ENV of
+ * "development").
  */
 const DEV_LISTED_IDS: ReadonlySet<string> = new Set(
-  process.env.NODE_ENV === "development" ? ["rwanda_official_short", "rwanda_official", "lc26", "lc25"] : []
+  process.env.NODE_ENV === "development" && UPSTREAM_CONTENT ? ["rwanda_official_short", "rwanda_official", "lc26", "lc25"] : []
 );
 
 /** Whether this copy lists a car */

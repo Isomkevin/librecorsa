@@ -173,7 +173,7 @@ function main1(): void {
     );
     check(
       "music and spotter choices and units follow the account, volumes and scale stay",
-      same(sorted(Object.entries(AUDIO_SPLIT).filter(([, s]) => s === "account").map(([k]) => k)), ["musicMuted", "musicOff", "raceMusicOn", "spotter", "spotterRadio", "spotterVoice"]) &&
+      same(sorted(Object.entries(AUDIO_SPLIT).filter(([, s]) => s === "account").map(([k]) => k)), ["musicMuted", "musicOff", "raceEngineer", "raceEngineerCaptions", "raceMusicOn", "spotter", "spotterRadio", "spotterVoice"]) &&
         same(sorted(Object.entries(UI_SPLIT).filter(([, s]) => s === "account").map(([k]) => k)), ["palette", "units"])
     );
   }

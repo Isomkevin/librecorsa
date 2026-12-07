@@ -8,7 +8,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { CARS, carById, type CarId } from "../../src/lib/cars/car-registry";
+import { CARS, carById, OVERLINE_F1_SOUND, type CarId } from "../../src/lib/cars/car-registry";
 import {
   LC26_SOUND,
   BMW_M4_GT3_SOUND,
@@ -61,6 +61,9 @@ interface ExpectedSound {
 const EXPECTED_SOUNDS: Record<CarId, ExpectedSound> = {
   lc26: { sound: F1_2026_SOUND, maxIdleRpm: 4200, ...(HOSTED_CONTENT ? { authorLevels: true as const } : {}) },
   lc25: { sound: LC25_SOUND, maxIdleRpm: 4200 },
+  // Overline's clean-room synthesised V6 bank (scripts/audio/synth_f1_2025_bank.py)
+  "overline-or26": { sound: OVERLINE_F1_SOUND, maxIdleRpm: 4200 },
+  "overline-or25": { sound: OVERLINE_F1_SOUND, maxIdleRpm: 4200 },
   "amg-gt3": { sound: AMG_GT3_SOUND, maxIdleRpm: 1600 },
   "bmw-m4-gt3": { sound: BMW_M4_GT3_SOUND, maxIdleRpm: 1600 },
   // Its idle at 2100 rpm [spec engine.ini MINIMUM]

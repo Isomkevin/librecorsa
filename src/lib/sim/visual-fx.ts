@@ -13,12 +13,13 @@
 import { steerNormOf } from './car-pose';
 import * as THREE from 'three';
 import { createF1Car2026, type PortedSkin, type SimCarRig } from '@/lib/car-builder-2026';
-import { anyCarForVehicle, carForVehicle, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
+import { anyCarForVehicle, carForVehicle, ownF1Body, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
 import { lightCarMemory } from '@/lib/render/car-memory';
 import type { WheelSeating } from '@/lib/render/corner-rig';
 import { createPortedCarRig, loadTemplate as loadPortedTemplate } from '@/lib/ported-car-model';
 import { defaultGtTyreBrand, type GtTyreBrand } from '@/lib/render/gt-tyre-sidewall';
 import { staticFloorOf } from '@/lib/render/body-floor';
+import { F12026_CAR_CONFIG } from '@/lib/sim/f12026-car/F12026CarConfig';
 import { skipMatrixWalk } from '@/lib/render/static-scene';
 import { CAR_WHEEL_LOCKS_DEG } from '@/lib/input/device-input';
 import { SUZUKI_LIANA_CONFIG } from './road/SuzukiLianaConfig';
@@ -1318,8 +1319,11 @@ export class SimVisualFxManager {
   }
 
   private buildPrewarm(vehicle: VehicleModelId | undefined, kind: string): Promise<boolean> {
+    const ownBody = kind === 'f1' ? ownF1Body('lc26') : kind === 'lc25' ? ownF1Body('lc25') : null;
     const template: Promise<unknown> =
-      kind === 'f1'
+      ownBody
+        ? loadPortedTemplate(ownBody)
+        : kind === 'f1'
         ? loadLc26Template(LC26_MODEL_URL, 'opponents')
         : kind === 'lc25'
           ? loadLc26Template(LC25_MODEL_URL, 'opponents')
@@ -1371,7 +1375,9 @@ export class SimVisualFxManager {
   public preloadOpponents(cars: readonly { vehicle?: VehicleModelId; code: string }[]): void {
     for (const car of cars) {
       const kind = rigKind(car.vehicle);
-      if (kind === 'f1') void loadLc26Template(LC26_MODEL_URL, 'opponents');
+      const ownBody = kind === 'f1' ? ownF1Body('lc26') : kind === 'lc25' ? ownF1Body('lc25') : null;
+      if (ownBody) void loadPortedTemplate(ownBody);
+      else if (kind === 'f1') void loadLc26Template(LC26_MODEL_URL, 'opponents');
       else if (kind === 'lc25') void loadLc26Template(LC25_MODEL_URL, 'opponents');
       else {
         // The car's own body, and the one its driver's livery brings (a team's body)
@@ -1930,7 +1936,20 @@ function buildOpponentRig(
 ): SimCarRig {
   let rig: SimCarRig;
   const kind = rigKind(vehicle);
-  if (kind === 'f1') {
+  const ownBody = kind === 'f1' ? ownF1Body('lc26') : kind === 'lc25' ? ownF1Body('lc25') : null;
+  if (ownBody) {
+    // Overline: its own car's body on the LC26 vehicle model, where LibreCorsa's LC26 isn't listed
+    // fitted as its vehicle model fits a ported body (vehicle-models.ts: rigConfig)
+    const config = kind === 'lc25' ? LC25_CAR_CONFIG : F12026_CAR_CONFIG;
+    rig = createPortedCarRig({
+      url: ownBody,
+      chassis: config.chassis,
+      steerLockDeg: CAR_WHEEL_LOCKS_DEG[kind === 'lc25' ? 'lc25' : 'lc26'] / 2,
+      floor: staticFloorOf(config),
+      opponent: true,
+      skin: null,
+    });
+  } else if (kind === 'f1') {
     rig = createF1Car2026(livery, 'medium', undefined, { opponent: true });
   } else if (kind === 'lc25') {
     rig = createF1Car2026(livery, 'medium', LC25_MODEL_URL, { opponent: true, chassis: LC25_CAR_CONFIG.chassis });

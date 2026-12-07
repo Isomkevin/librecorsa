@@ -362,7 +362,8 @@
     "mpsPreset1": "Preajuste MPS 1 (Clasificación)",
     "mpsPreset2": "Preajuste MPS 2 (Carrera)",
     "mpsPreset3": "Preajuste MPS 3 (Vuelta de salida)",
-    "mpsPreset4": "Preajuste MPS 4 (Lluvia / Ahorro)"
+    "mpsPreset4": "Preajuste MPS 4 (Lluvia / Ahorro)",
+    "engineerRadio": "Radio the race engineer"
   },
   "padActions": {
     "shiftUp": "Subir marcha",
