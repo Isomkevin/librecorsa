@@ -115,7 +115,7 @@
   "profile.refreshLabel": "Screen-reader name of the refresh button.",
   "profile.refresh": "Tooltip on the refresh button.",
   "table.viewProfile": "Tooltip on a driver's name on a lap board. {name}: the driver's name.",
-  "driverBadges.legend.creator": "Legend line for the Creator badge: the person who made LibreCorsa.",
+  "driverBadges.legend.creator": "Legend line for the Creator badge: the person who made Overline.",
   "driverBadges.legend.goat": "Key entry: the GOAT badge marks the driver at the top of the Hall of Fame's Most decorated list (most weekly challenge medals). Same words as hallOfFame.mostDecorated, about a driver.",
   "driverBadges.legend.supporter": "Badge key line: what the Supporter badge means. Very short.",
   "profile.safety": "Line in a driver's profile under their open race record: their safety rating as a letter grade (A best, E worst), the exact number out of 100, and how many online races it is based on.",

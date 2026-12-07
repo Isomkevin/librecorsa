@@ -1,13 +1,13 @@
-# LibreCorsa Türkçe Çeviri Sözlüğü ve Stil Rehberi
+# Overline Türkçe Çeviri Sözlüğü ve Stil Rehberi
 
 ## Stil
 
 - **Dil ve üslup:** Standart Türkiye Türkçesi (İstanbul Türkçesi). Oyuncuya her yerde samimi "sen" diliyle hitap edilir (modern Türkçe oyunlarda olduğu gibi). Geliştiricinin kendi sesiyle konuştuğu mesajlarda birinci tekil şahıs korunur. Metinler, Türkçe konuşan bir sim yarışçısının yazdığı kadar doğal ve akıcı olmalıdır.
 - **Buton ve etiketler:** Türkçe yazılımlarda alışılagelmiş kısa biçimler kullanılır (`Kaydet`, `Devam`, `Ayarlar`, `Sıfırla`, `Çık`, `Sür`). Tasarım gereği büyük harf çizilen etiketler normal harf düzeniyle yazılır (Türkçe `ı/I`, `i/İ` kurallarına her zaman dikkat edilir).
 - **HUD kısaltmaları:** HUD panelleri dardır; metinler olabildiğince kısa tutulur. `FL`, `PB`, `ELEC`, `TYRE`, `L{lap}`, `T{turn}` gibi Latin kısaltmalar ya aynen bırakılır ya da çok kısa tam Türkçe kelime kullanılır; yeni kısaltma uydurulmaz.
-- **Korunan terimler:** Araç, pist ve pilot adları, `LibreCorsa`, `DRS`, `ERS`, `ABS`, `TC`, `MFD`, `HUD`, `FFB`, `km/h`, `mph`, `rpm`, `S1/S2/S3`, `P1/P2`, klavye tuş adları (`Esc`, `Shift`, `Enter`, `Space`, `F8`, `WASD`, `Ctrl+V`) ve kontrolcü tuş adları (`Cross`, `Circle`, `A`, `B`, `L3`, `R2`, `LB`...) aynen korunur.
+- **Korunan terimler:** Araç, pist ve pilot adları, `Overline`, `DRS`, `ERS`, `ABS`, `TC`, `MFD`, `HUD`, `FFB`, `km/h`, `mph`, `rpm`, `S1/S2/S3`, `P1/P2`, klavye tuş adları (`Esc`, `Shift`, `Enter`, `Space`, `F8`, `WASD`, `Ctrl+V`) ve kontrolcü tuş adları (`Cross`, `Circle`, `A`, `B`, `L3`, `R2`, `LB`...) aynen korunur.
 - **Sayılar ve çoğullar:** Türkçede sayıdan sonra gelen ad her zaman tekil kalır (`3 tur`, asla `3 turlar`). ICU plural dallarında `one` ve `other` ikisi de tekil adla yazılır (`{count, plural, one {# tur} other {# tur}}`); İngilizcede `=0` veya `=1` dalı varsa korunur.
-- **Noktalama ve kesme işareti:** ASCII kesme işareti (`'`) kesinlikle kullanılmaz; özel adlara, kısaltmalara ve sayılara gelen eklerde her zaman tipografik kesme işareti (`’`) kullanılır (`LibreCorsa’da`, `F1’de`, `P1’e`, `DRS’yi`).
+- **Noktalama ve kesme işareti:** ASCII kesme işareti (`'`) kesinlikle kullanılmaz; özel adlara, kısaltmalara ve sayılara gelen eklerde her zaman tipografik kesme işareti (`’`) kullanılır (`Overline’da`, `F1’de`, `P1’e`, `DRS’yi`).
 
 ## Terimler
 

@@ -18,7 +18,7 @@ export default function PlayPage() {
     <main translate="no" className="h-dvh w-screen overflow-hidden bg-lc-void">
       <NoBrowserTranslate />
       {/* Read by screen readers and search engines; the game itself draws to a canvas */}
-      <h1 className="sr-only">Play LibreCorsa: free open-source racing simulator in your browser</h1>
+      <h1 className="sr-only">Play Overline: free open-source racing simulator in your browser</h1>
       <p className="sr-only">{SITE_DESCRIPTION}</p>
       {/* In another site's frame, a card that sends the player to librecorsa.org instead of the game */}
       <OfficialSiteGate>

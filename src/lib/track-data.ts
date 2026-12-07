@@ -262,8 +262,8 @@ export const LIVERIES: LiveryConfig[] = [
   // ---- House originals
   {
     id: "librecorsa",
-    name: "LibreCorsa #26",
-    team: "LibreCorsa",
+    name: "Overline #26",
+    team: "Overline",
     primary: "#ccff00",
     secondary: "#11131a",
     accent: "#ff2a3c",
@@ -285,7 +285,7 @@ export const LIVERIES: LiveryConfig[] = [
       numberColor: "#ccff00",
       carbonExposure: 0.85,
       sponsors: {
-        title: "LIBRECORSA",
+        title: "OVERLINE",
         wing: "APEX LABS",
         nose: "VELOX",
         halo: "KRONOS",
@@ -986,7 +986,7 @@ export const LIVERIES: LiveryConfig[] = [
 ];
 
 export const LIVERY_CATEGORY_LABELS: Readonly<Record<Exclude<LiveryCategory, "custom">, string>> = {
-  house: "LibreCorsa",
+  house: "Overline",
   get grid2026() { return tx("game.livery.grid2026"); },
   get retro() { return tx("game.livery.retro"); },
   get mod() { return tx("game.carQuality.mod"); },
@@ -1057,7 +1057,7 @@ export function buildCustomLivery(colors: CustomLiveryColors): LiveryConfig {
       numberColor: clean.accent,
       carbonExposure: 0.75,
       sponsors: {
-        title: "LIBRECORSA",
+        title: "OVERLINE",
         wing: "APEX LABS",
         nose: "VELOX",
         halo: "KRONOS",

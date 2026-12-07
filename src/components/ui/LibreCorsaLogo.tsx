@@ -1,4 +1,5 @@
 import React from "react";
+import { SITE_NAME } from "@/lib/site";
 import {
   EMBLEM,
   EMBLEM_GRADIENTS,
@@ -21,7 +22,7 @@ export type { LogoTone };
 
 export interface LibreCorsaLogoProps {
   /**
-   * - "full": emblem + LIBRECORSA wordmark + bars and tagline
+   * - "full": emblem + OVERLINE wordmark + bars and tagline
    * - "compact": emblem + wordmark (headers, the HUD)
    * - "mark": the emblem alone (favicon, wheel badge)
    */
@@ -30,7 +31,7 @@ export interface LibreCorsaLogoProps {
   size?: "sm" | "md" | "lg";
   className?: string;
   subtitle?: string;
-  /** "on-dark" (default), "on-light" (LIBRE in void) or "mono" (everything in the current text colour) */
+  /** "on-dark" (default), "on-light" (OVER in void) or "mono" (everything in the current text colour) */
   tone?: LogoTone;
 }
 
@@ -40,7 +41,7 @@ export interface LibreCorsaMarkProps {
   title?: string;
   tone?: LogoTone;
   /**
-   * "auto" (default) draws the small emblem (no kerb, no streaks, heavier L and C) when the mark is under 32 px wide
+   * "auto" (default) draws the small emblem (no kerb, no streaks, heavier O and overline) when the mark is under 32 px wide
    * and the full one from 32 px up; "full" and "small" force one.
    */
   detail?: "auto" | "full" | "small";
@@ -57,23 +58,23 @@ const SIZES = {
   },
 } as const;
 
-const TONES: Record<LogoTone, { libre: string; corsa: string; word: string; bars: readonly string[]; tagline: string }> = {
+const TONES: Record<LogoTone, { lead: string; tail: string; word: string; bars: readonly string[]; tagline: string }> = {
   "on-dark": {
-    libre: "fill-lc-chalk",
-    corsa: "fill-lc-volt",
+    lead: "fill-lc-chalk",
+    tail: "fill-lc-volt",
     // keeps the wordmark legible where the lock-up sits over the scene
     word: "drop-shadow-[0_2px_18px_color-mix(in_srgb,var(--color-lc-void)_60%,transparent)]",
     bars: ["bg-lc-volt", "bg-lc-cyan", "bg-lc-crimson"],
     tagline: "text-lc-slate",
   },
   "on-light": {
-    libre: "fill-lc-void",
-    corsa: "fill-lc-volt",
+    lead: "fill-lc-void",
+    tail: "fill-lc-volt",
     word: "",
     bars: ["bg-lc-volt", "bg-lc-cyan", "bg-lc-crimson"],
     tagline: "text-lc-slate",
   },
-  mono: { libre: "fill-current", corsa: "fill-current", word: "", bars: ["bg-current", "bg-current", "bg-current"], tagline: "" },
+  mono: { lead: "fill-current", tail: "fill-current", word: "", bars: ["bg-current", "bg-current", "bg-current"], tagline: "" },
 };
 
 const paint = (p: Paint | undefined, ns: string) =>
@@ -163,13 +164,13 @@ function EmblemSvg({
 }
 
 /**
- * The LC emblem: a forward-leaning volt "L" with a white "C" nested in its corner like a car taking an apex. The C's
- * apex is painted as a red / white kerb and a cyan streak leaves the exit. Under 32 px it switches to the small
- * drawing by itself (a container query on its own width), so HUD badges stay sharp.
+ * The O emblem: a chalk O with a volt racing line drawn over it (the overline), a kerb on the O's apex and a cyan
+ * streak off the line's end. Under 32 px it switches to the small drawing by itself (a container query on its own
+ * width), so HUD badges stay sharp.
  */
 export const LibreCorsaMark: React.FC<LibreCorsaMarkProps> = ({
   className = "h-10 w-10",
-  title = "LibreCorsa",
+  title = SITE_NAME,
   tone = "on-dark",
   detail = "auto",
 }) => {
@@ -210,7 +211,7 @@ const Tagline = ({ text }: { text: string }) => {
   );
 };
 
-/** LIBRECORSA as outlines (Orbitron 900, slanted 12 degrees): one em tall, so the text size class sizes it */
+/** OVERLINE as outlines (Orbitron 900, slanted 12 degrees): one em tall, so the text size class sizes it */
 const Wordmark = ({ tone }: { tone: LogoTone }) => {
   const t = TONES[tone];
   return (
@@ -220,10 +221,10 @@ const Wordmark = ({ tone }: { tone: LogoTone }) => {
       className={`block h-[1em] shrink-0 overflow-visible ${t.word}`}
       style={{ width: `${WORDMARK.width / WORDMARK.em}em` }}
       role="img"
-      aria-label="LibreCorsa"
+      aria-label={SITE_NAME}
     >
-      <path d={WORDMARK.libre} className={t.libre} />
-      <path d={WORDMARK.corsa} className={t.corsa} />
+      <path d={WORDMARK.lead} className={t.lead} />
+      <path d={WORDMARK.tail} className={t.tail} />
     </svg>
   );
 };

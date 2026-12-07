@@ -1,6 +1,6 @@
 import type { CarDefinition } from "@/lib/cars/car-registry";
 import { supportOf, type SupportLink } from "@/lib/modder-support";
-import { REPO_URL, SUPPORT_URL } from "@/lib/site";
+import { REPO_URL } from "@/lib/site";
 import type { TrackInfo } from "@/lib/track-registry";
 
 /**
@@ -35,7 +35,8 @@ const RISE_SOURCE: ModelSource = {
   license: "All rights reserved",
   licenseUrl: `${REPO_URL}/blob/main/docs/licenses/rise-motordrome.md`,
   note: "Built for LibreCorsa and released for Assetto Corsa on OverTake, the only two games it may be played in. Its trees are the acacia by evolveduk and the shrub by Natural_Disbuster, both CC BY 4.0.",
-  support: { url: SUPPORT_URL, via: "Buy Me a Coffee" },
+  // RISE Motordrome is Alp Yalay's own circuit: his tip page, credited like any modder's
+  support: { url: "https://buymeacoffee.com/alpyalayg", via: "Buy Me a Coffee" },
 };
 
 /** A car's source: the credited modder's work first, and the model's own origin after it when that is someone else's */

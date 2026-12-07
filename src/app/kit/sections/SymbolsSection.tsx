@@ -413,7 +413,7 @@ export function SymbolsSection() {
           </Panel>
           <Panel title="Provenance" caption="Labels, tones and descriptions come from the registries' wrappers.">
             <div className="flex flex-wrap items-center gap-2">
-              <QualityBadge label="Original" tone="info" description="Built for LibreCorsa with its own surfaces, kerbs, elevation and scenery." />
+              <QualityBadge label="Original" tone="info" description="Built for Overline with its own surfaces, kerbs, elevation and scenery." />
               <QualityBadge label="Sim grade" tone="good" description="A hand-built sim circuit." />
               <QualityBadge label="Scan" tone="warn" description="Converted automatically from a community 3D model." />
               <QualityBadge label="Own physics" tone="good" />

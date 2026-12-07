@@ -63,7 +63,7 @@ import { useBestLapSummaries } from "@/lib/sim/use-best-laps";
 import { TIME_OF_DAY_LABELS, WEATHER_LABELS } from "@/lib/sim/weather";
 import { LibreCorsaLogo } from "@/components/ui/LibreCorsaLogo";
 import { AI_SKILL_DEFAULT, aiSkillLabel } from "@/lib/sim/ai-tuning";
-import { DOCS_URL, REPO_URL, SUBREDDIT_NAME, SUBREDDIT_URL, TAKEDOWN_URL } from "@/lib/site";
+import { DOCS_URL, DONATIONS_ENABLED, REPO_URL, SUBREDDIT_NAME, SUBREDDIT_URL, TAKEDOWN_URL } from "@/lib/site";
 import { HOSTED_CONTENT, carListed } from "@/lib/hosted-content";
 import { useStoreBuild } from "@/lib/use-store-build";
 import { APPLE_APP } from "@/lib/store-mode";
@@ -387,7 +387,8 @@ const Credits: React.FC = () => {
       <p className="m-0 max-w-[760px] text-[18px] leading-snug font-semibold text-lc-chalk sm:text-[20px]">{tx("intro")}</p>
 
       <ModderSupport />
-      <CreditSupporters />
+      {/* The supporters' names are upstream LibreCorsa's: none in a build that takes no donations of its own */}
+      {DONATIONS_ENABLED ? <CreditSupporters /> : null}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-x-8">
         <div>
@@ -1081,8 +1082,9 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       panel: "request",
       run: () => openPanel("request"),
     },
-    // The support page (src/app/support), in a new tab; not in the Android app (store-mode.ts)
-    ...(storeBuild
+    // The support page (src/app/support), in a new tab; not in the Android app (store-mode.ts), nor in a build that
+    // takes no donations (site.ts)
+    ...(storeBuild || !DONATIONS_ENABLED
       ? []
       : [{ id: "support", label: t("support"), icon: "support" as const, href: withBasePath("/support"), run: () => countSupportPress("title-menu", "page") }]),
     {
@@ -1623,7 +1625,10 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
                   ["reddit", SUBREDDIT_NAME, SUBREDDIT_URL],
                   ["github", "GitHub", REPO_URL],
                 ] as const
-              ).map(([id, label, href]) => (
+              )
+                // a link this build has no address for (the community link, unset) is left out
+                .filter(([, label, href]) => label && href)
+                .map(([id, label, href]) => (
                 <a key={id} data-bar-link={id} href={href} target="_blank" rel="noopener" className={BAR_LINK}>
                   {label}
                   <span className="sr-only"> {tcommon("newTab")}</span>

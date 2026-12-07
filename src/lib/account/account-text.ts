@@ -70,7 +70,7 @@ function browserOf(ua: string): string {
 export function deviceLabelFor(userAgent: string, opts: { maxTouchPoints?: number; storeBuild?: boolean } = {}): string {
   const system = systemOf(userAgent, opts.maxTouchPoints ?? 0);
   const app = /Electron\//.test(userAgent) || opts.storeBuild === true;
-  if (app) return `LibreCorsa app on ${system ?? (opts.storeBuild ? "Android" : "a computer")}`;
+  if (app) return `Overline app on ${system ?? (opts.storeBuild ? "Android" : "a computer")}`;
   const browser = browserOf(userAgent);
   return system ? `${browser} on ${system}` : browser;
 }

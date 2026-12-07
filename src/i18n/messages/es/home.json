@@ -27,7 +27,7 @@
     "unread": "(actualizaciones sin leer)",
     "sections": "Secciones",
     "skip": "Saltar al contenido",
-    "heading": "LibreCorsa: simulador de carreras gratuito y de código abierto en tu navegador",
+    "heading": "Overline: simulador de carreras gratuito y de código abierto en tu navegador",
     "drive": "Conducir",
     "prompts": {
       "move": "Mover",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Donar",
-      "hint": "Para que LibreCorsa siga gratis y sus servidores en marcha",
-      "label": "Donar: apoya a LibreCorsa con el formulario de propinas de Buy Me a Coffee, que se abre sobre esta página"
+      "hint": "Para que Overline siga gratis y sus servidores en marcha",
+      "label": "Donar: apoya a Overline con el formulario de propinas de Buy Me a Coffee, que se abre sobre esta página"
     },
     "whatsNew": {
       "intro": "Notas de versión y actualizaciones recientes.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Simulador de carreras en el navegador, gratuito y de código abierto.",
       "addMod": "Agrega tu mod",
-      "addModText": "¿Hiciste un mod de auto o de circuito y quieres verlo en LibreCorsa? Escríbeme a <mail>{email}</mail> con un enlace. Cada modder recibe crédito con su nombre en el juego.",
+      "addModText": "¿Hiciste un mod de auto o de circuito y quieres verlo en Overline? Escríbeme a <mail>{email}</mail> con un enlace. Cada modder recibe crédito con su nombre en el juego.",
       "modders": "Los modders",
       "moddersText": "Los circuitos y los autos son obra suya. Los créditos indican cómo se incluye cada uno: con el permiso de su autor, bajo la licencia con la que se publicó o sin licencia indicada. Si disfrutas alguno, puedes darle las gracias directamente a su autor.",
       "contributors": "Colaboradores de código",

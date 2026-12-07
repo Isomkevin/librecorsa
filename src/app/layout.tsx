@@ -6,7 +6,7 @@ import { buildIdFromEnv } from "@/lib/build-id";
 import { FORWARD_TO_GAME } from "@/lib/home/forward-to-game";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { LauncherHeartbeat } from "@/components/launcher/LauncherHeartbeat";
-import { AUTHOR_PROFILES, DOCS_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, SUBREDDIT_URL } from "@/lib/site";
+import { AUTHOR_PROFILES, DOCS_URL, PUBLISHER_NAME, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, SUBREDDIT_URL } from "@/lib/site";
 
 /*
  * The UI fonts ship with the app (Latin subsets, as Google Fonts serves them; SIL OFL 1.1, licences in ./fonts). Geist
@@ -63,11 +63,11 @@ export const metadata: Metadata = {
     "force feedback",
     "WebGL",
   ],
-  authors: [{ name: "KhazP", url: "https://github.com/KhazP" }],
-  creator: "KhazP",
+  authors: [{ name: PUBLISHER_NAME, url: AUTHOR_PROFILES[0] }],
+  creator: PUBLISHER_NAME,
   category: "games",
   // The patch notes as RSS (src/app/feed.xml): pages with their own alternates leave it to the home page
-  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: "LibreCorsa: What's new" }] } },
+  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: "Overline: What's new" }] } },
   robots: {
     index: true,
     follow: true,
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
       { url: withBasePath("/favicon.ico"), sizes: "16x16 32x32 48x48" },
       { url: withBasePath("/branding/favicon-32.png"), sizes: "32x32", type: "image/png" },
       { url: withBasePath("/branding/favicon-16.png"), sizes: "16x16", type: "image/png" },
-      { url: withBasePath("/branding/librecorsa-mark.svg"), type: "image/svg+xml" },
+      { url: withBasePath("/branding/overline-mark.svg"), type: "image/svg+xml" },
     ],
     apple: [{ url: withBasePath("/branding/apple-touch-icon.png"), sizes: "180x180" }],
   },
@@ -110,11 +110,10 @@ export const viewport: Viewport = {
 // schema.org description for search results: the site (its name in results), the game and who makes them, linked by
 // id. Naming this site and my accounts here is what tells search engines which LibreCorsa site is the game's own
 const AUTHOR = {
-  "@type": "Person",
+  "@type": "Organization",
   "@id": `${SITE_URL}/#author`,
-  name: "KhazP",
-  alternateName: "Alp Yalay",
-  url: "https://github.com/KhazP",
+  name: PUBLISHER_NAME,
+  url: AUTHOR_PROFILES[0],
   sameAs: AUTHOR_PROFILES,
 };
 const WEBSITE = {
@@ -143,8 +142,7 @@ const GAME = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   license: "https://www.gnu.org/licenses/agpl-3.0.html",
   codeRepository: REPO_URL,
-  // The subreddit too, so search ties r/librecorsa to this site rather than to the sites copying the name
-  sameAs: [REPO_URL, DOCS_URL, SUBREDDIT_URL],
+  sameAs: [REPO_URL, DOCS_URL, SUBREDDIT_URL].filter(Boolean),
   author: { "@id": AUTHOR["@id"] },
   publisher: { "@id": AUTHOR["@id"] },
 };

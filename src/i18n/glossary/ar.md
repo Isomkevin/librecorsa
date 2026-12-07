@@ -1,4 +1,4 @@
-# LibreCorsa Arabic Glossary (`ar`)
+# Overline Arabic Glossary (`ar`)
 
 ## Style
 
@@ -6,7 +6,7 @@
 - **Addressing the player:** Masculine singular imperative for instructions and prompts (e.g. اضغط، اختر، أعد المحاولة), and concise verbal nouns (مصادر) for buttons, menu items, and settings labels (e.g. متابعة، حفظ، إعادة التشغيل، القيادة).
 - **HUD brevity:** Keep `hud.` and `hudStyles.` strings as concise as possible. Preserve Latin HUD codes (FL, PB, ELEC, TYRE, L{lap}, T{turn}) where no short Arabic equivalent fits cleanly; never invent Arabic letter abbreviations.
 - **Punctuation:** Use Arabic punctuation (`،` `؛` `؟`) with standard `.` and `:`. Never use the ASCII apostrophe `'`.
-- **Preserved Latin terms:** Keep car names, circuit names, driver names, LibreCorsa, DRS, ERS, ABS, TC, MFD, HUD, FFB, km/h, mph, rpm, S1/S2/S3, P1/P2, keyboard keys (Esc, Shift, Enter, Space, F8, WASD, Ctrl+V), and controller buttons (Cross, Circle, A, B, L3, R2, LB…) in Latin.
+- **Preserved Latin terms:** Keep car names, circuit names, driver names, Overline, DRS, ERS, ABS, TC, MFD, HUD, FFB, km/h, mph, rpm, S1/S2/S3, P1/P2, keyboard keys (Esc, Shift, Enter, Space, F8, WASD, Ctrl+V), and controller buttons (Cross, Circle, A, B, L3, R2, LB…) in Latin.
 - **Plurals:** Every ICU plural includes all six Arabic CLDR categories (`zero` or `=0`, `one`, `two`, `few`, `many`, `other`) with proper Arabic grammar (singular for 1, dual for 2, plural genitive for 3–10, singular accusative for 11–99, singular genitive for 100+).
 
 ## Terms

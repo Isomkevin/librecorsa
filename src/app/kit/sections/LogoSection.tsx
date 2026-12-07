@@ -176,7 +176,7 @@ export function LogoSection() {
             <figcaption className="lc-hint">Apple touch, 180 px</figcaption>
           </figure>
           <figure className="flex flex-col items-center gap-2 text-lc-chalk">
-            <img src={withBasePath("/branding/librecorsa-mark-mono.svg")} width={64} height={64} alt="Monochrome icon" className="size-16 rounded-lc-nub bg-lc-chalk p-1" />
+            <img src={withBasePath("/branding/overline-mark-mono.svg")} width={64} height={64} alt="Monochrome icon" className="size-16 rounded-lc-nub bg-lc-chalk p-1" />
             <figcaption className="lc-hint">Monochrome</figcaption>
           </figure>
         </div>

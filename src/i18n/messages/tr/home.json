@@ -27,7 +27,7 @@
     "unread": "(okunmamış güncellemeler)",
     "sections": "Bölümler",
     "skip": "İçeriğe geç",
-    "heading": "LibreCorsa: tarayıcında ücretsiz, açık kaynaklı yarış simülatörü",
+    "heading": "Overline: tarayıcında ücretsiz, açık kaynaklı yarış simülatörü",
     "drive": "Sür",
     "prompts": {
       "move": "Gezin",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Bağış yap",
-      "hint": "LibreCorsa ücretsiz kalsın, sunucular çalışsın",
-      "label": "Bağış yap: LibreCorsa’yı, bu sayfanın üzerinde açılan Buy Me a Coffee bağış formuyla destekle"
+      "hint": "Overline ücretsiz kalsın, sunucular çalışsın",
+      "label": "Bağış yap: Overline’yı, bu sayfanın üzerinde açılan Buy Me a Coffee bağış formuyla destekle"
     },
     "whatsNew": {
       "intro": "Yama notları ve son güncellemeler.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Ücretsiz, açık kaynaklı tarayıcı yarış simülatörü.",
       "addMod": "Modunu ekle",
-      "addModText": "Bir araç veya pist modu yaptın ve LibreCorsa’da görmek mi istiyorsun? Bağlantısıyla birlikte bana <mail>{email}</mail> adresinden e-posta gönder. Her mod yapımcısı oyunda adıyla anılır.",
+      "addModText": "Bir araç veya pist modu yaptın ve Overline’da görmek mi istiyorsun? Bağlantısıyla birlikte bana <mail>{email}</mail> adresinden e-posta gönder. Her mod yapımcısı oyunda adıyla anılır.",
       "modders": "Mod yapımcıları",
       "moddersText": "Pistler ve araçlar onların emeği. Emeği Geçenler bölümü her birinin oyuna nasıl dahil edildiğini söylüyor: yapımcısının izniyle, yayımlandığı lisansla ya da belirtilmiş bir lisans olmadan. Beğendiğin bir iş varsa yapımcısına doğrudan teşekkür edebilirsin.",
       "contributors": "Koda katkıda bulunanlar",

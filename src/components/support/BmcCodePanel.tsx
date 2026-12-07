@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { DONATIONS_ENABLED } from "@/lib/site";
 import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl/react";
 import { Button } from "@/components/ui/Button";
@@ -39,7 +40,7 @@ function readCode(): Promise<SupporterCode | null> {
  * popup.
  */
 export function BmcCodePanel() {
-  const store = useStoreBuild();
+  const store = useStoreBuild() || !DONATIONS_ENABLED;
   const open = useSyncExternalStore(subscribeBmcPopup, bmcPopupOpen, () => false);
   const t = useTranslations("game.support.codePanel");
   const titleId = useId();

@@ -735,7 +735,7 @@ function FeedbackGroup({ onToast }: { onToast: (message: string, tone: ToastTone
       <ConfirmDialog
         open={explain}
         tone="info"
-        title="Add LibreCorsa to your Home Screen"
+        title="Add Overline to your Home Screen"
         confirmLabel="Got it"
         cancelLabel="Don't show again"
         icon={<Smartphone size={24} strokeWidth={2} />}

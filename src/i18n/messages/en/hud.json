@@ -30,7 +30,7 @@
     "cancelJoin": "Cancel",
     "practise": "Practise until the start",
     "practiseHint": "Drive the race's circuit and car while you wait. You're put on the grid 30 s before the lights.",
-    "donations": "Online races run on servers that donations help pay for. <link>Support LibreCorsa</link>"
+    "donations": "Online races run on servers that donations help pay for. <link>Support Overline</link>"
   },
   "raceRules": {
     "region": "Race rules",
@@ -305,7 +305,7 @@
       "newRoom": "New room",
       "codeTooShort": "Enter at least 3 characters.",
       "joinFailed": "Couldn't join that room. Check the code.",
-      "shareTitle": "LibreCorsa race",
+      "shareTitle": "Overline race",
       "shareText": "Join my race",
       "racingAs": "Racing as {name}",
       "edit": "Edit"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "Keep LibreCorsa free and support modders",
+    "title": "Keep Overline free and support modders",
     "body": "Donations keep online races and the lap boards running, and the cars and circuits come from modders.",
     "monthly": "Support monthly",
     "donate": "Donate",
@@ -765,7 +765,7 @@
       "recordingSoundNote": "The replay plays at normal speed while its sound is recorded. The picture is recorded next, frame by frame.",
       "ready": "The clip is ready ({size} MB).",
       "share": "Share",
-      "shareTitle": "LibreCorsa replay",
+      "shareTitle": "Overline replay",
       "save": "Save",
       "stopped": "The recording stopped before the end: the replay closed. Nothing was saved.",
       "failed": "This browser could not record the clip. Nothing was saved.",

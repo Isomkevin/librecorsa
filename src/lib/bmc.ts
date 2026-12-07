@@ -1,4 +1,4 @@
-import { SUPPORT_URL } from "@/lib/site";
+import { DONATIONS_ENABLED, SUPPORT_URL } from "@/lib/site";
 
 /**
  * Buy Me a Coffee's own tip popup, over the page instead of a new tab. Its script loads on the first press of a Donate
@@ -79,7 +79,9 @@ function onKey(e: KeyboardEvent): void {
  * Opens the tip popup, loading its script on the first press.
  * @param description the line under the name in the popup, in the page's language
  */
-export function openBmcPopup(description = "Keep LibreCorsa free and its servers running"): void {
+export function openBmcPopup(description = "Keep Overline free and its servers running"): void {
+  // A build that takes no donations never opens the upstream author's tip widget (site.ts)
+  if (!DONATIONS_ENABLED) return;
   const button = document.getElementById("bmc-wbtn");
   if (button) {
     button.click();

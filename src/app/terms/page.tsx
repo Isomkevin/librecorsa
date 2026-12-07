@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LEAD, READ, SiteIntro, SitePage, SiteSection, TEXT_LINK } from "@/components/home/SitePage";
-import { CONTACT_EMAIL, REPO_URL, SITE_NAME, TAKEDOWN_URL } from "@/lib/site";
+import { CONTACT_EMAIL, PUBLISHER_NAME, REPO_URL, SITE_NAME, TAKEDOWN_URL, UPSTREAM_AUTHOR, UPSTREAM_LICENSE, UPSTREAM_NAME } from "@/lib/site";
 
-// Plain-language terms for librecorsa.org, its online features and the apps.
-// Keep this page in sync with what the site and online API actually do.
-const DESCRIPTION = "Terms for using LibreCorsa, its online boards, open races, accounts and apps.";
-const UPDATED = "1 December 2026";
+// Overline's terms while it is in development. Before Overline runs online services for the public (boards, races,
+// accounts), these need replacing with terms its publisher has had reviewed (REBRANDING.md).
+const DESCRIPTION = `Terms for using ${SITE_NAME}.`;
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -16,123 +14,39 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: `Terms | ${SITE_NAME}`, description: DESCRIPTION },
 };
 
-const LIST = "lc-body m-0 flex max-w-[68ch] list-disc flex-col gap-3 ps-5 text-[16px] leading-[1.6] marker:text-lc-dim";
-const B = "font-semibold text-lc-chalk";
-
 export default function TermsPage() {
   return (
     <SitePage>
-      <SiteIntro title="Terms of service">
+      <SiteIntro title="Terms">
         <p className={LEAD}>
-          These are the terms for using librecorsa.org, its online features (lap boards, open races, multiplayer rooms
-          and optional accounts) and the LibreCorsa apps. By playing online or creating an account, you agree to them.
+          {SITE_NAME} is in development by {PUBLISHER_NAME}. These are its working terms; full terms will be published before
+          it offers online services to the public.
         </p>
-        <p className="lc-hint m-0">Last changed {UPDATED}</p>
       </SiteIntro>
-
-      <SiteSection id="game" title="The game and its licences">
+      <SiteSection id="licence" title="Licence">
         <p className={READ}>
-          LibreCorsa is free and made as an independent, non-commercial project by Alp Yalay. Its source code is
-          licensed under the{" "}
-          <a href={`${REPO_URL}/blob/main/LICENSE`} className={TEXT_LINK}>
-            GNU AGPL v3.0 or later
-          </a>{" "}
-          (code released before 15 November 2026 under MIT). Cars, circuits, textures and sounds keep their own licences
-          or author permissions (see{" "}
-          <a href={`${REPO_URL}/blob/main/CREDITS.md`} className={TEXT_LINK}>
-            CREDITS.md
+          {SITE_NAME}&apos;s code is free software under the {UPSTREAM_LICENSE}: you may use, change and share it under that
+          licence, and anyone who runs a changed version for others to use over a network must offer them its source. The
+          source of this build is on{" "}
+          <a href={REPO_URL} className={TEXT_LINK}>
+            GitHub
           </a>
-          ), and the LibreCorsa name and logos are covered by the{" "}
-          <a href={`${REPO_URL}/blob/main/TRADEMARK.md`} className={TEXT_LINK}>
-            trademark policy
-          </a>
-          .
-        </p>
-        <p className={READ}>
-          LibreCorsa is unofficial and is not affiliated with Formula 1, the FIA, any automaker, racing team or circuit.
+          . It is a fork of {UPSTREAM_NAME} by {UPSTREAM_AUTHOR}; the {UPSTREAM_NAME} name and logos are his trademarks and are
+          not licensed to {SITE_NAME}. Third-party assets keep their own licences, listed in the game&apos;s credits.
         </p>
       </SiteSection>
-
-      <SiteSection id="online" title="Online play, accounts and conduct">
-        <ul className={LIST}>
-          <li>
-            <span className={B}>Accounts and driver keys.</span> You don’t need an account to play. If you create one,
-            you are responsible for keeping your sign-in method and driver key safe.
-          </li>
-          <li>
-            <span className={B}>Fair play.</span> Don’t submit cheated or tampered lap times, deliberately wreck or
-            grief other drivers in open races, use abusive or impersonating driver names or liveries, or abuse the API,
-            report system or servers.
-          </li>
-          <li>
-            <span className={B}>Moderation.</span> I may remove laps, apply safety-rating penalties, reject or rename
-            abusive driver names, or ban a driver name, driver key or account from the boards and open races if these
-            rules are broken.
-          </li>
-        </ul>
-      </SiteSection>
-
-      <SiteSection id="content" title="Your content and mods">
+      <SiteSection id="warranty" title="No warranty">
         <p className={READ}>
-          Laps, car setups, ghost recordings and race results you post to the boards or open races are public and may be
-          shown to and raced against by other players.
-        </p>
-        <p className={READ}>
-          If you import third-party mods locally in the browser or desktop app, they stay on your device, and you are
-          responsible for having the right to use them.
+          {SITE_NAME} is provided as is, with no warranty of any kind, as the licence sets out.
         </p>
       </SiteSection>
-
-      <SiteSection id="support" title="Voluntary support">
+      <SiteSection id="contact" title="Contact and takedowns">
         <p className={READ}>
-          One-off tips and monthly support go through Buy Me a Coffee under its own terms. Support is voluntary, helps
-          pay for servers, and unlocks nothing in the game apart from the cosmetic Supporter badge.
-        </p>
-        <p className={READ}>
-          Monthly support can be cancelled at any time from your Buy Me a Coffee account. For refund requests or help
-          with a Supporter badge, email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
-            {CONTACT_EMAIL}
-          </a>
-          .
-        </p>
-      </SiteSection>
-
-      <SiteSection id="warranty" title="No warranty and limits on liability">
-        <p className={READ}>
-          LibreCorsa is provided “as is”, with no guarantee that the site, online boards, cloud saves or multiplayer
-          servers will always be available, error-free or kept forever.
-        </p>
-        <p className={READ}>
-          Force-feedback steering wheels can exert strong forces; configure strength safely for your hardware and hands.
-          To the extent permitted by law, Alp Yalay is not liable for hardware damage, data loss or indirect damages
-          arising from using the game or third-party mods.
-        </p>
-      </SiteSection>
-
-      <SiteSection id="rights" title="Rights holders and takedowns">
-        <p className={READ}>
-          If you hold rights to a model, texture, sound or other asset shown on the site and want it credited, corrected
-          or removed, open a{" "}
+          If your work appears here without the right credit or licence,{" "}
           <a href={TAKEDOWN_URL} className={TEXT_LINK}>
-            rights or takedown request
+            open an issue
           </a>{" "}
           or email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
-            {CONTACT_EMAIL}
-          </a>
-          . Requests are normally handled within 7 days.
-        </p>
-      </SiteSection>
-
-      <SiteSection id="changes" title="Privacy, changes and contact">
-        <p className={READ}>
-          What the site stores and how to delete your data is explained on the{" "}
-          <Link href="/privacy" className={TEXT_LINK}>
-            privacy page
-          </Link>
-          . I may update these terms when the game or its online side changes; continuing to use the online features
-          after a change means you accept the updated terms. For questions, email{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
             {CONTACT_EMAIL}
           </a>

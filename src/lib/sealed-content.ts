@@ -142,13 +142,13 @@ export async function openSealed(data: ArrayBuffer, keys?: readonly ContentKey[]
   if (!isSealed(data)) return data;
   const started = typeof performance !== "undefined" ? performance.now() : 0;
   const head = new Uint8Array(data, 0, HEADER_BYTES);
-  if (head[4] !== VERSION) fail("format", `a sealed model of format ${head[4]}: this build of LibreCorsa reads format ${VERSION}; reload the page for the newest build`);
+  if (head[4] !== VERSION) fail("format", `a sealed model of format ${head[4]}: this build of Overline reads format ${VERSION}; reload the page for the newest build`);
   const s = subtle();
   if (!s) fail("no-crypto", "a sealed model can't be opened on this page: WebCrypto needs https or localhost (this page is on plain http)");
   const ring = keys ?? (await bundledKeys());
-  if (!ring.length) fail("no-key", "a sealed model can't be opened: this build of LibreCorsa has no content key (LIBRECORSA_CONTENT_KEY, docs/HOSTED-CONTENT.md)");
+  if (!ring.length) fail("no-key", "a sealed model can't be opened: this build of Overline has no content key (LIBRECORSA_CONTENT_KEY, docs/HOSTED-CONTENT.md)");
   const candidates = ring.filter((k) => k.id === head[5]);
-  if (!candidates.length) fail("wrong-key", "a sealed model was sealed with a key this build of LibreCorsa doesn't have");
+  if (!candidates.length) fail("wrong-key", "a sealed model was sealed with a key this build of Overline doesn't have");
 
   const iv = new Uint8Array(data, 6, 12);
   const additionalData = new Uint8Array(data, 0, HEADER_BYTES);

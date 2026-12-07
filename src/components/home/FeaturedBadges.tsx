@@ -20,7 +20,13 @@ const ThreeJsResourcesMark = () => (
 );
 
 // The badges' own words stay as their sites hand them out; only what a screen reader adds is translated
-export const FeaturedBadges: React.FC<{ className?: string }> = ({ className }) => {
+/**
+ * Overline: the badges below are upstream LibreCorsa's own listings (Product Hunt, three.js resources), so the fork
+ * shows none until it has listings of its own. Kept, unrendered, so a merge from upstream stays small.
+ */
+export const FeaturedBadges: React.FC<{ className?: string }> = () => null;
+
+export const UpstreamFeaturedBadges: React.FC<{ className?: string }> = ({ className }) => {
   const tc = useTranslations("common");
   return (
     <div className={cx("flex flex-wrap gap-3", className)}>
@@ -49,7 +55,7 @@ export const FeaturedBadges: React.FC<{ className?: string }> = ({ className }) 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={withBasePath("/press/featured/product-hunt-dark.svg")}
-          alt="LibreCorsa - Free, open-source 500 Hz racing sim in a browser tab | Product Hunt"
+          alt="Overline - Free, open-source 500 Hz racing sim in a browser tab | Product Hunt"
           width={250}
           height={54}
           loading="lazy"

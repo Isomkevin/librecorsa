@@ -1,5 +1,5 @@
 """
-Outlines the LIBRECORSA wordmark and the tagline from the fonts the app ships, so no rendition of the logo needs a
+Outlines the OVERLINE wordmark and the tagline from the fonts the app ships, so no rendition of the logo needs a
 webfont. Run it with the system Python (fontTools 4.62) after changing the wordmark's face, tracking or slant:
 
     python3 -I scripts/site/brand/outline-text.py
@@ -30,7 +30,8 @@ TAGLINE_OUT = os.path.join(ROOT, "scripts", "site", "brand", "tagline-outline.ts
 
 SLANT_DEG = 12  # the one slant of the logo: emblem, wordmark and bars
 WORD_TRACKING = 0.05  # em, as `.font-f1-display` sets it in the app
-TAGLINE = "Open-source 500 Hz motorsport sim"
+LEAD, TAIL = "OVER", "LINE"
+TAGLINE = "AI-driven 500 Hz motorsport sim"
 TAGLINE_TRACKING = 0.24  # em
 
 
@@ -136,12 +137,12 @@ def outline(font: TTFont, text: str, tracking_em: float, slant_deg: float, x0: f
 
 def main() -> None:
     orbitron = load("orbitron-variable.woff2", 900)
-    libre, x_libre, base, upm = outline(orbitron, "LIBRE", WORD_TRACKING, SLANT_DEG)
-    # the browser kerns across the colour change too, so the pair E C counts
+    lead, x_lead, base, upm = outline(orbitron, LEAD, WORD_TRACKING, SLANT_DEG)
+    # the browser kerns across the colour change too, so the pair across the two halves counts
     pairs = kern_pairs(orbitron)
     cmap = orbitron.getBestCmap()
-    x_corsa = x_libre + pairs.get((cmap[ord("E")], cmap[ord("C")]), 0)
-    corsa, width, _, _ = outline(orbitron, "CORSA", WORD_TRACKING, SLANT_DEG, x_corsa)
+    x_tail = x_lead + pairs.get((cmap[ord(LEAD[-1])], cmap[ord(TAIL[0])]), 0)
+    tail, width, _, _ = outline(orbitron, TAIL, WORD_TRACKING, SLANT_DEG, x_tail)
     cap = orbitron["OS/2"].sCapHeight
     overhang = cap * math.tan(math.radians(SLANT_DEG))
 
@@ -151,14 +152,14 @@ def main() -> None:
             "export const WORDMARK = {",
             f"  /** One em, in font units; the box is one em tall with the baseline where `line-height: 1` puts it */",
             f"  em: {upm},",
-            f"  /** Advance of the ten letters with their tracking ({WORD_TRACKING} em after each, the last one too) */",
+            f"  /** Advance of the letters with their tracking ({WORD_TRACKING} em after each, the last one too) */",
             f"  width: {fmt(width)},",
             f"  baseline: {fmt(base)},",
             f"  capHeight: {cap},",
             f"  /** How far the slanted capitals reach right of the advance box at cap height */",
             f"  overhang: {fmt(overhang)},",
-            f"  libre: \"{libre}\",",
-            f"  corsa: \"{corsa}\",",
+            f"  lead: \"{lead}\",",
+            f"  tail: \"{tail}\",",
             "} as const;",
             "// </wordmark:generated>",
         ]

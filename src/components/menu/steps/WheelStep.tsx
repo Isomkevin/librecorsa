@@ -506,7 +506,7 @@ function CopyHidDiagnostics() {
       report = await webHidFfb.diagnose();
     } catch (e) {
       // The report goes into a bug report: it stays in English
-      report = `LibreCorsa WebHID diagnostics failed: ${e instanceof Error ? e.message : String(e)}`;
+      report = `Overline WebHID diagnostics failed: ${e instanceof Error ? e.message : String(e)}`;
     }
     if (!alive.current) return;
     try {

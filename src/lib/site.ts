@@ -1,29 +1,47 @@
-/** Public address of the hosted game, for canonical URLs, the sitemap and share cards */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://librecorsa.org").replace(/\/+$/, "");
-
-export const SITE_NAME = "LibreCorsa";
-export const SITE_TITLE = "LibreCorsa: free open-source racing simulator in your browser";
-export const SITE_DESCRIPTION =
-  "Free, open-source sim racing in your browser: 500 Hz physics, open-wheelers, GT3s, prototypes, road cars and a kart, rain, AI races, online races and wheel force feedback. Nothing to install.";
-export const REPO_URL = "https://github.com/librecorsa/librecorsa";
-/** Where a rights holder asks for an asset to be credited, corrected or removed */
-export const TAKEDOWN_URL = `${REPO_URL}/issues/new?template=takedown-request.yml`;
-/** Voluntary tips (same as .github/FUNDING.yml); unlocks nothing in the game but the Supporter badge, the assets are non-commercial */
-export const SUPPORT_URL = "https://buymeacoffee.com/alpyalayg";
-/** Monthly support: the membership levels on the same page */
-export const SUPPORT_MONTHLY_URL = "https://buymeacoffee.com/alpyalayg/membership";
-/** Where to write to me: the press page, privacy requests and mods sent in from the home page's About section */
-export const CONTACT_EMAIL = "contact@alpyalay.org";
-/** Where press and creators write: interviews, questions, footage and coverage to list on the press page */
-export const PRESS_EMAIL = "press@librecorsa.org";
 /**
- * The game's subreddit, which I moderate: players' clips, setups, lap times and questions. Bugs still go to GitHub.
- * Its name is its label on every link, the same in every language
+ * Who this game is. Overline is a Dungeon & Games project, a renamed fork of LibreCorsa by Alp Yalay (AGPL-3.0-or-later;
+ * see TRADEMARK.md for why the fork carries its own name and logo). Anything that can differ per deployment comes from
+ * NEXT_PUBLIC_* variables, so a local build and a hosted one share this file.
  */
-export const SUBREDDIT_URL = "https://www.reddit.com/r/librecorsa/";
-export const SUBREDDIT_NAME = "r/librecorsa";
-/** Porting guides, app IDs and how the physics work (docs-site/, built from docs/) */
-export const DOCS_URL = "https://docs.librecorsa.org";
+
+/** Public address of the hosted game, for canonical URLs, the sitemap and share cards */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+
+export const SITE_NAME = "Overline";
+/** The umbrella project Overline belongs to */
+export const PUBLISHER_NAME = "Dungeon & Games";
+export const SITE_TITLE = "Overline: an AI-driven racing simulator in your browser";
+export const SITE_DESCRIPTION =
+  "Open-source sim racing in your browser, with 500 Hz physics, AI rivals that learn, and circuits generated on demand. Nothing to install.";
+export const REPO_URL = (process.env.NEXT_PUBLIC_REPO_URL || "https://github.com/Isomkevin/librecorsa").replace(/\/+$/, "");
+
+/** The project Overline is built on, credited wherever the game says where it comes from */
+export const UPSTREAM_NAME = "LibreCorsa";
+export const UPSTREAM_AUTHOR = "Alp Yalay";
+export const UPSTREAM_URL = "https://github.com/librecorsa/librecorsa";
+export const UPSTREAM_LICENSE = "AGPL-3.0-or-later";
+
+/** Where a rights holder asks for an asset to be credited, corrected or removed */
+export const TAKEDOWN_URL = `${REPO_URL}/issues/new`;
+/**
+ * Voluntary tips. Empty (the default) turns every donation prompt off: the fork takes no money through the upstream
+ * author's page, so a deployment that wants tips sets NEXT_PUBLIC_SUPPORT_URL to its own
+ */
+export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL || "";
+export const SUPPORT_MONTHLY_URL = process.env.NEXT_PUBLIC_SUPPORT_MONTHLY_URL || SUPPORT_URL;
+/** Whether this build asks for donations at all */
+export const DONATIONS_ENABLED = SUPPORT_URL !== "";
+/**
+ * Where to write: privacy requests, mods and press. Set NEXT_PUBLIC_CONTACT_EMAIL before publishing; the default is a
+ * reserved, undeliverable address so nothing goes to the upstream author by mistake
+ */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@overline.invalid";
+export const PRESS_EMAIL = process.env.NEXT_PUBLIC_PRESS_EMAIL || CONTACT_EMAIL;
+/** The game's community link and its label; empty hides it */
+export const SUBREDDIT_URL = process.env.NEXT_PUBLIC_COMMUNITY_URL || "";
+export const SUBREDDIT_NAME = process.env.NEXT_PUBLIC_COMMUNITY_NAME || "";
+/** Engine docs: Overline runs LibreCorsa's engine, so its porting guides, controls and physics notes still apply */
+export const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL || "https://docs.librecorsa.org";
 /** The docs pages players look for most (docs-site/pages.mjs slugs), linked from the home page */
 export const DOCS_FAQ_URL = `${DOCS_URL}/faq/`;
 export const DOCS_CONTROLS_URL = `${DOCS_URL}/playing/controls/`;
@@ -44,18 +62,10 @@ export function lapReportUrl(lap: { driver: string; circuit: string; car: string
   });
   return `${REPO_URL}/issues/new?${q.toString()}`;
 }
-/** My own accounts, where I post about the game; they link back to the site */
-export const AUTHOR_LINKS = [
-  { label: "YouTube", href: "https://www.youtube.com/@KhazAlp" },
-  { label: "X", href: "https://x.com/alpyalay" },
-] as const;
+/** The publisher's accounts, where the game is posted about; they link back to the site */
+export const AUTHOR_LINKS: readonly { label: string; href: string }[] = [{ label: "GitHub", href: "https://github.com/Isomkevin" }];
 /**
  * Every account of mine, for search engines only (the schema.org data in the root layout): tying them to the site
- * tells search which LibreCorsa site is mine. The pages themselves link AUTHOR_LINKS alone
+ * tells search which site is the publisher's. The pages themselves link AUTHOR_LINKS alone
  */
-export const AUTHOR_PROFILES = [
-  "https://github.com/KhazP",
-  ...AUTHOR_LINKS.map(({ href }) => href),
-  "https://www.tiktok.com/@alpyalay",
-  "https://www.reddit.com/user/qwertyalp1020",
-] as const;
+export const AUTHOR_PROFILES: readonly string[] = AUTHOR_LINKS.map(({ href }) => href);

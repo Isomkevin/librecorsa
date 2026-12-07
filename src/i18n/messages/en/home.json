@@ -27,7 +27,7 @@
     "unread": "(unread updates)",
     "sections": "Sections",
     "skip": "Skip to content",
-    "heading": "LibreCorsa: free open-source racing simulator in your browser",
+    "heading": "Overline: free open-source racing simulator in your browser",
     "drive": "Drive",
     "prompts": {
       "move": "Move",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Donate",
-      "hint": "Keep LibreCorsa free and its servers running",
-      "label": "Donate: support LibreCorsa with Buy Me a Coffee’s tip form, which opens over this page"
+      "hint": "Keep Overline free and its servers running",
+      "label": "Donate: support Overline with Buy Me a Coffee’s tip form, which opens over this page"
     },
     "whatsNew": {
       "intro": "Patch notes and recent updates.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Free, open-source browser racing simulator.",
       "addMod": "Add your mod",
-      "addModText": "Made a car or track mod and want to see it in LibreCorsa? Email me at <mail>{email}</mail> with a link to it. Every modder gets credited by name in the game.",
+      "addModText": "Made a car or track mod and want to see it in Overline? Email me at <mail>{email}</mail> with a link to it. Every modder gets credited by name in the game.",
       "modders": "The modders",
       "moddersText": "The circuits and cars are their work. The credits say how each one is included: with its maker's permission, under the licence it was released with, or with no licence stated. If you enjoy one, you can thank its maker directly.",
       "contributors": "Code contributors",

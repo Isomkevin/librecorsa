@@ -709,12 +709,12 @@ function createProceduralRunoffTexture(): THREE.CanvasTexture {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "rgba(248, 250, 252, 0.82)";
-      ctx.fillText("LIBRECORSA.ORG", 0, -28);
+      ctx.fillText("OVERLINE", 0, -28);
       ctx.fillStyle = "rgba(204, 255, 0, 0.9)";
       ctx.fillRect(-390, 24, 780, 10);
       ctx.font = "700 32px system-ui, -apple-system, sans-serif";
       ctx.fillStyle = "rgba(204, 255, 0, 0.85)";
-      ctx.fillText("FREE BROWSER RACING SIM  •  LIBRECORSA.ORG", 0, 62);
+      ctx.fillText("AI RACING SIM  •  DUNGEON & GAMES", 0, 62);
       ctx.restore();
     }
   }
@@ -750,18 +750,19 @@ function createProceduralBoardTexture(): THREE.CanvasTexture {
     const drawWordmark = (panelX: number, mainColor: string, orgColor: string) => {
       ctx.font = "900 96px system-ui, -apple-system, sans-serif";
       ctx.textBaseline = "middle";
-      const wMain = ctx.measureText("LIBRECORSA").width;
-      const wOrg = ctx.measureText(".ORG").width;
+      // the game's wordmark in two colours, as the logo draws it (OVER + LINE)
+      const wMain = ctx.measureText("OVER").width;
+      const wOrg = ctx.measureText("LINE").width;
       const startX = panelX + 540 - (wMain + wOrg) * 0.5;
       ctx.textAlign = "left";
       ctx.fillStyle = mainColor;
-      ctx.fillText("LIBRECORSA", startX, 132);
+      ctx.fillText("OVER", startX, 132);
       ctx.fillStyle = orgColor;
-      ctx.fillText(".ORG", startX + wMain, 132);
+      ctx.fillText("LINE", startX + wMain, 132);
     };
     drawWordmark(0, "#f8fafc", "#ccff00");
 
-    // Panel 2 (1024..2048): crisp white + dark LIBRECORSA.ORG with red accent
+    // Panel 2 (1024..2048): crisp white + dark OVERLINE with red accent
     ctx.fillStyle = "#f4f7fb";
     ctx.fillRect(1024, 0, 1024, 256);
     ctx.fillStyle = "#11151d";
@@ -809,8 +810,8 @@ function createProceduralGroundTexture(): THREE.CanvasTexture {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(236, 245, 228, 0.22)";
-    ctx.fillText("LIBRECORSA.ORG", 512, 340);
-    ctx.fillText("LIBRECORSA.ORG", 512, 720);
+    ctx.fillText("OVERLINE", 512, 340);
+    ctx.fillText("OVERLINE", 512, 720);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

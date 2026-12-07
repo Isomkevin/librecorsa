@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GAME_FACTS } from "@/components/home/home-data";
 import { LEAD, READ, SiteIntro, SitePage, SiteSection, TEXT_LINK } from "@/components/home/SitePage";
-import enHome from "@/i18n/messages/en/home.json";
-import { CONTACT_EMAIL, DOCS_URL, REPO_URL, SITE_NAME } from "@/lib/site";
+import {
+  CONTACT_EMAIL,
+  DOCS_URL,
+  PUBLISHER_NAME,
+  REPO_URL,
+  SITE_NAME,
+  UPSTREAM_AUTHOR,
+  UPSTREAM_LICENSE,
+  UPSTREAM_NAME,
+  UPSTREAM_URL,
+} from "@/lib/site";
 
-// What LibreCorsa is and what signing in is for, as a page that reads the same without running any script: the home
-// page's About tab says the same only once the page runs. It is also the home page link on Google's sign-in consent
-// screen, which Google's review reads this way.
-const DESCRIPTION = "What LibreCorsa is, what is in it, and what signing in is for.";
+// What Overline is and where it comes from, as a page that reads the same without running any script.
+const DESCRIPTION = `What ${SITE_NAME} is, what it adds, and the project it is built on.`;
 
 export const metadata: Metadata = {
   title: "About",
@@ -23,88 +29,51 @@ export default function AboutPage() {
     <SitePage>
       <SiteIntro title={`About ${SITE_NAME}`}>
         <p className={LEAD}>
-          {SITE_NAME} is a free, open-source racing simulator that runs in your browser. Drive hot laps, career seasons, time
-          trials and races against AI, join multiplayer rooms and post lap times online, on a computer, phone or tablet, with
-          nothing to install.
+          {SITE_NAME} is an open-source racing simulator that runs in your browser, built around AI: rivals that learn how
+          you drive, a race director that shapes each session, and circuits generated on demand. It is a {PUBLISHER_NAME}{" "}
+          project.
         </p>
       </SiteIntro>
 
-      <SiteSection id="game" title="What is in it">
+      <SiteSection id="upstream" title="Built on LibreCorsa">
         <p className={READ}>
-          Every{" "}
-          <Link href="/cars" className={TEXT_LINK}>
-            car
-          </Link>{" "}
-          and{" "}
-          <Link href="/circuits" className={TEXT_LINK}>
-            circuit
-          </Link>{" "}
-          has its own list, with who made it.
-        </p>
-        <dl className="m-0 flex max-w-[68ch] flex-col">
-          {GAME_FACTS.map((fact) => {
-            const { label, text } = enHome.hub.facts[fact];
-            return (
-              <div key={fact} className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-5 border-t border-lc-line py-3.5 max-sm:grid-cols-1 max-sm:gap-y-1">
-                <dt className="lc-lbl pt-0.5">{label}</dt>
-                <dd className="lc-body m-0 text-[16px] text-lc-chalk">{text}</dd>
-              </div>
-            );
-          })}
-        </dl>
-      </SiteSection>
-
-      <SiteSection id="accounts" title="Accounts and sign-in">
-        <p className={READ}>
-          You don’t need an account to play. An account is optional: signing in with Google, Discord, Steam or a passkey
-          keeps your driver names and save the same on every device you play on.
+          {SITE_NAME} is a renamed fork of{" "}
+          <a href={UPSTREAM_URL} className={TEXT_LINK}>
+            {UPSTREAM_NAME}
+          </a>{" "}
+          by {UPSTREAM_AUTHOR}, whose 500 Hz vehicle physics, AI field, multiplayer and HUDs it runs on. Like {UPSTREAM_NAME}, its
+          code is licensed under the {UPSTREAM_LICENSE}. {SITE_NAME} is not made, approved or sponsored by {UPSTREAM_AUTHOR}; the{" "}
+          {UPSTREAM_NAME} name and logos belong to him, which is why this fork carries its own.
         </p>
         <p className={READ}>
-          Signing in with Google asks only for Google’s basic sign-in. {SITE_NAME} keeps the id Google gives your account
-          and uses it only to sign you in. It never receives or stores your email, name or photo, and nothing about your
-          account is shared, sold or used for advertising.{" "}
-          <Link href="/privacy" className={TEXT_LINK}>
-            The privacy policy
-          </Link>{" "}
-          says what an account stores and how to delete it.
+          The cars and circuits shown on {UPSTREAM_NAME}&apos;s own site are not part of its code and are not shipped here. Their
+          makers are credited in the game&apos;s credits wherever their work appears.
         </p>
       </SiteSection>
 
-      <SiteSection id="maker" title="Who makes it">
+      <SiteSection id="maker" title="Source and contact">
         <p className={READ}>
-          {SITE_NAME} is a one-person project. Its code is open source on{" "}
+          The full source of this build is on{" "}
           <a href={REPO_URL} className={TEXT_LINK}>
             GitHub
           </a>
-          , and the{" "}
+          . The engine&apos;s{" "}
           <a href={DOCS_URL} className={TEXT_LINK}>
             docs
           </a>{" "}
-          explain how it works. For questions, email{" "}
+          explain how the physics and controls work. For questions, email{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
             {CONTACT_EMAIL}
           </a>
           .
         </p>
         <p className={READ}>
-          This site, librecorsa.org, is the only official one. librecorsa.com and other guide sites using the name are run
-          by other people.
-        </p>
-        <p className={READ}>
-          <Link href="/stats" className={TEXT_LINK}>
-            Public stats
-          </Link>
-          {" · "}
-          <Link href="/press" className={TEXT_LINK}>
-            Press &amp; media
-          </Link>
-          {" · "}
           <Link href="/privacy" className={TEXT_LINK}>
-            Privacy policy
+            Privacy
           </Link>
           {" · "}
           <Link href="/terms" className={TEXT_LINK}>
-            Terms of service
+            Terms
           </Link>
         </p>
       </SiteSection>

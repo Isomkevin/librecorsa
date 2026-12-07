@@ -1,4 +1,4 @@
-# Glosarium Lokalisasi Bahasa Indonesia (`id`) — LibreCorsa
+# Glosarium Lokalisasi Bahasa Indonesia (`id`) — Overline
 
 ## Style
 

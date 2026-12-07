@@ -506,7 +506,7 @@ export function createAccountStore(makeEnv: () => AccountStoreEnv | null): Accou
       const e = env;
       if (!e || !accountsOn) return NOT_READY;
       const naming = mode === "create" || mode === "add";
-      const opts = await e.api.passkeyOptions({ mode, ...(naming ? { displayName: e.driverName() ?? "LibreCorsa driver" } : {}) });
+      const opts = await e.api.passkeyOptions({ mode, ...(naming ? { displayName: e.driverName() ?? "Overline driver" } : {}) });
       if (!opts.ok) return opts.error;
       let response: unknown;
       try {

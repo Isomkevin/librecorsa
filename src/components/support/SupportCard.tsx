@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useRef } from "react";
+import { DONATIONS_ENABLED } from "@/lib/site";
 import { useTranslations } from "use-intl/react";
 import { focusOnHover } from "@/components/menu/useFocusNav";
 import { DonateButton, MonthlyButton } from "@/components/support/support-parts";
@@ -57,7 +58,7 @@ const thank = (maker: string) => {
  * Every button and link takes the D-pad and Tab cursor of the screen it sits on; none starts with it.
  */
 export function SupportCard({ offer, className }: { offer: SupportCardOffer; className?: string }) {
-  const storeBuild = useStoreBuild();
+  const storeBuild = useStoreBuild() || !DONATIONS_ENABLED;
   const t = useTranslations("hud.supportCard");
   const ts = useTranslations("game.support");
   const titleId = useId();

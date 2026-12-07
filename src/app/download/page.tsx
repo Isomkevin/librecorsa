@@ -4,13 +4,13 @@ import { LEAD, SiteIntro, SitePage } from "@/components/home/SitePage";
 import { SITE_NAME } from "@/lib/site";
 
 const DESCRIPTION =
-  "Download LibreCorsa for Windows, macOS, Linux and Android. The free, open-source 500 Hz racing simulator as a desktop app that plays offline and takes mods, and a fullscreen Android app.";
+  "Download Overline for Windows, macOS, Linux and Android. The free, open-source 500 Hz racing simulator as a desktop app that plays offline and takes mods, and a fullscreen Android app.";
 
 const SHARE_IMAGE = {
   url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "A LibreCorsa open-wheeler on the start-finish straight of the Rwanda International Circuit",
+  alt: "A Overline open-wheeler on the start-finish straight of the Rwanda International Circuit",
 };
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export default function DownloadPage() {
   return (
     <SitePage>
-      <SiteIntro title="Download LibreCorsa">
+      <SiteIntro title="Download Overline">
         <p className={LEAD}>
           The desktop app plays offline and takes mods. The Android app runs the game full screen. Or skip both and play in
           your browser.

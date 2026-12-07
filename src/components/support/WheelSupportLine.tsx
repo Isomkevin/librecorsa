@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { DONATIONS_ENABLED } from "@/lib/site";
 import { useTranslations } from "use-intl/react";
 import { withBasePath } from "@/lib/base-path";
 import { isStoreBuild } from "@/lib/store-mode";
@@ -19,7 +20,7 @@ const LINK = "text-lc-chalk underline decoration-lc-keyline underline-offset-2 h
  * Supporter badge (support-card.ts). Without storage, never: "once" couldn't be kept.
  */
 function lineDue(): boolean {
-  if (isStoreBuild()) return false;
+  if (isStoreBuild() || !DONATIONS_ENABLED) return false;
   try {
     const store = window.localStorage;
     if (store.getItem(WHEEL_SUPPORT_LINE_KEY)) return false;

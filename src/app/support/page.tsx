@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { READ, SitePage, SiteSection, TEXT_LINK } from "@/components/home/SitePage";
 import { SupportButton } from "@/components/SupportButton";
-import { DonateButton, ModderName, ModderPicture, MonthlyButton, OutsideStore, PlayLink, SupporterBadgeSection, SupporterThanks, SupportGoal } from "@/components/support/support-parts";
-import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
+import { DonateButton, ModderName, ModderPicture, MonthlyButton, OutsideStore, PlayLink } from "@/components/support/support-parts";
+import { CONTACT_EMAIL, DONATIONS_ENABLED, SITE_NAME, UPSTREAM_AUTHOR, UPSTREAM_NAME, UPSTREAM_URL } from "@/lib/site";
 import { supportModders, worksLine, type ModderRole, type SupportModder } from "@/lib/support-page";
 
-// Where the title menu's and the home page's Donate lead: a note from me with my tip link, then the modders
-// whose circuits and cars the game is built on, each with their own donation link
-const DESCRIPTION = "Support LibreCorsa and the modders who made its circuits and cars.";
+// Where the title menu's and the home page's Donate lead: who Overline is built on, then the modders whose circuits and
+// cars the game uses, each with their own donation link
+const DESCRIPTION = "Support the people Overline is built on: LibreCorsa's author and the modders who made its circuits and cars.";
+
+/** The upstream author's own tip page, credited like any modder's */
+const UPSTREAM_SUPPORT_URL = "https://buymeacoffee.com/alpyalayg";
 
 export const metadata: Metadata = {
   title: "Support",
@@ -45,51 +48,34 @@ export default function SupportPage() {
       <article className="flex max-w-[68ch] flex-col gap-5">
         <h1 className="lc-h1 text-balance">Thanks for driving</h1>
         <p className={READ}>
-          I’m Alp. I make LibreCorsa on my own, as a side project, and it’s free for everyone, with no ads.
+          {SITE_NAME} takes no donations{DONATIONS_ENABLED ? " beyond the buttons on this page" : ""}. It is built on{" "}
+          <a href={UPSTREAM_URL} className={TEXT_LINK}>
+            {UPSTREAM_NAME}
+          </a>{" "}
+          by {UPSTREAM_AUTHOR}, and on the work of the modders below. If you enjoy the driving, support them directly:{" "}
+          <a href={UPSTREAM_SUPPORT_URL} className={TEXT_LINK}>
+            {UPSTREAM_AUTHOR}&apos;s tip page
+          </a>
+          , and each modder&apos;s own page.
         </p>
         <OutsideStore>
-          <p className={READ}>
-            The servers behind everything online cost money every month: the lap time boards, multiplayer races, accounts,
-            and the downloads for every circuit and car, and the game has grown a lot. If you play often, monthly
-            support is what keeps it going.
-          </p>
-          <SupportGoal />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-3 pt-1">
             <MonthlyButton placement="support-page" />
             <DonateButton variant="secondary" placement="support-page" />
           </div>
           <p className="lc-hint m-0 text-[14px]">
-            Payments go through Buy Me a Coffee. Support is voluntary, monthly support can be cancelled anytime in your
-            Buy Me a Coffee account, and for refund questions you can email{" "}
+            Support is voluntary. For questions, email{" "}
             <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
               {CONTACT_EMAIL}
             </a>
-            . See{" "}
-            <Link href="/terms#support" className={TEXT_LINK}>
-              terms
-            </Link>
             .
           </p>
         </OutsideStore>
-        <p className={READ}>
-          The game also wouldn’t be possible without the modders. Most of the circuits and cars here are their work, shared
-          so I could bring it to the browser. If you enjoy a circuit or a car, you can support the person who made it too.{" "}
-          <a href="#modders" className={TEXT_LINK}>
-            Their names are below.
-          </a>
-        </p>
-        <p className="lc-body m-0 pt-2 text-[16px] text-lc-slate">Alp</p>
       </article>
-
-      <OutsideStore>
-        <SupporterBadgeSection />
-      </OutsideStore>
-
-      <SupporterThanks />
 
       <SiteSection id="modders" title="The modders">
         <OutsideStore>
-          <p className={READ}>Each button goes straight to the modder’s own page. Nothing goes through me.</p>
+          <p className={READ}>Each button goes straight to the modder’s own page.</p>
         </OutsideStore>
         <div className="flex flex-col gap-10 pt-2">
           {GROUPS.map((g) => {

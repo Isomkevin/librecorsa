@@ -29,7 +29,7 @@ import { carModelSource, carPermissionBy, trackModelSource, trackPermissionBy } 
 import { moddersList } from "@/lib/modders";
 import { pressPieces } from "@/lib/press";
 import { homeQualityText } from "@/lib/home/quality";
-import { CONTACT_EMAIL, REPO_URL } from "@/lib/site";
+import { CONTACT_EMAIL, DONATIONS_ENABLED, REPO_URL } from "@/lib/site";
 import { CIRCUIT_TYPE_LABELS, CIRCUIT_VENUES, DEFAULT_TRACK_ID, VENUE_HERO_WIDTHS, circuitModder, circuitType, venueHeroUrl } from "@/lib/track-registry";
 
 /** Written by scripts/site/build-home-outlines.ts, so its shape is LapOutline's (JSON reads a tuple as an array) */
@@ -119,8 +119,9 @@ export default function HomePage() {
   if (CARS.length === 0) return <HostedOnlyPage missing="cars" />;
   const missing = CIRCUIT_VENUES.flatMap((v) => v.layouts.filter((t) => !OUTLINES[t.id]).map((t) => t.id));
   if (missing.length) console.warn(`Home page: no outline for ${missing.join(", ")} (npm run home-outlines)`);
-  // The press page's articles and creators' videos together
-  const pieces = pressPieces();
+  // The press pieces in src/lib/press.ts are coverage of upstream LibreCorsa, not of Overline: none are listed until
+  // Overline has its own, and the press card and section stay hidden while the list is empty
+  const pieces: ReturnType<typeof pressPieces> = [];
   const boardCarList = [...boardCarsByVehicle()];
 
   const data: HomeData = {
@@ -168,7 +169,8 @@ export default function HomePage() {
     coverageCount: pieces.length,
     contactEmail: CONTACT_EMAIL,
     repoUrl: REPO_URL,
-    supportUrl: withBasePath("/support"),
+    // no tip tile and no support link in a build that takes no donations (site.ts)
+    supportUrl: DONATIONS_ENABLED ? withBasePath("/support") : "",
     modders: moddersList(),
     boardCars: Object.fromEntries(VEHICLE_MODEL_IDS.map((v) => [v, carBoardTag(v)])),
     // A board two cars share is named for the first, with the other under it

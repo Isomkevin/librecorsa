@@ -2415,7 +2415,7 @@ export class WebHidFfb {
    * described in full ({@link describeHidDevice}), and the last setup / teardown reports sent ({@link HidTrace}).
    */
   async diagnose(): Promise<string> {
-    const out: string[] = ["LibreCorsa WebHID force-feedback diagnostics", `Time: ${new Date().toISOString()}`];
+    const out: string[] = ["Overline WebHID force-feedback diagnostics", `Time: ${new Date().toISOString()}`];
     if (typeof navigator !== "undefined" && typeof navigator.userAgent === "string") out.push(`Browser: ${navigator.userAgent}`);
     const hid = this.hidApi();
     out.push(`WebHID: ${hid ? "available" : `unavailable (${UNSUPPORTED_BROWSER})`}`);

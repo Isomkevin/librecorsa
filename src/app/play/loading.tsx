@@ -34,14 +34,14 @@ export default function Loading() {
             <Meter label="Starting up" value={0} tone="info" stacked />
             {/* Before any script runs, so plain markup: a page with JavaScript off, or a game that never started */}
             <noscript>
-              <p className="max-w-[46ch] text-base text-lc-chalk">LibreCorsa needs JavaScript. Turn it on for this site, then reload the page.</p>
+              <p className="max-w-[46ch] text-base text-lc-chalk">Overline needs JavaScript. Turn it on for this site, then reload the page.</p>
             </noscript>
             <p className="lc-shell-late max-w-[46ch] text-sm text-lc-fog">
               Still on 0%? On a slow connection the first start can take a minute. If this screen doesn&apos;t move,{" "}
               <a href="" className="text-lc-chalk underline decoration-lc-keyline underline-offset-4">
                 reload the page
               </a>
-              . LibreCorsa runs in an up-to-date Chrome, Edge, Firefox or Safari, with JavaScript and WebGL 2 on.
+              . Overline runs in an up-to-date Chrome, Edge, Firefox or Safari, with JavaScript and WebGL 2 on.
             </p>
           </div>
         </div>

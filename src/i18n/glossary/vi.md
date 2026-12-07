@@ -1,4 +1,4 @@
-# Bảng thuật ngữ bản địa hóa tiếng Việt — LibreCorsa
+# Bảng thuật ngữ bản địa hóa tiếng Việt — Overline
 
 ## Phong cách (Style)
 
@@ -6,7 +6,7 @@
 - **Nút bấm & nhãn giao diện:** Ngắn gọn, trực diện theo phong cách game đua xe (động từ hoặc danh từ ngắn: *Lái xe*, *Tiếp tục*, *Đặt lại*). Viết hoa đầu câu bình thường, không viết HOA toàn bộ dù thiết kế hiển thị chữ hoa.
 - **HUD trong cuộc đua:** Giữ ngắn tối đa cho các khóa `hud.` và `hudStyles.`. Giữ nguyên các mã viết tắt Latin (`FL`, `PB`, `ELEC`, `TYRE`, `L{lap}`, `T{turn}`, `S1/S2/S3`, `P1/P2`, `DRS`, `ERS`, `ABS`, `TC`, `MFD`, `HUD`, `FFB`, `km/h`, `mph`, `rpm`) hoặc dùng từ tiếng Việt thật ngắn, không tự chế ký hiệu viết tắt mới.
 - **Dấu câu & định dạng:** Dấu câu tiếng Việt tiêu chuẩn. Tuyệt đối không dùng dấu nháy đơn ASCII `'`; dùng dấu nháy cong `’` nếu thực sự cần (ví dụ tên riêng) hoặc diễn đạt lại. Số nhiều ICU dùng duy nhất nhánh `other` (giữ nguyên các nhánh chính xác `=0`, `=1` nếu bản tiếng Anh có).
-- **Giữ nguyên tiếng Anh/Latin:** Tên xe, tên đường đua, tên tay đua, *LibreCorsa*, tên phím (`Esc`, `Shift`, `Enter`, `Space`, `F8`, `WASD`, `Ctrl+V`), nút tay cầm (`Cross`, `Circle`, `A`, `B`, `L3`, `R2`, `LB`…).
+- **Giữ nguyên tiếng Anh/Latin:** Tên xe, tên đường đua, tên tay đua, *Overline*, tên phím (`Esc`, `Shift`, `Enter`, `Space`, `F8`, `WASD`, `Ctrl+V`), nút tay cầm (`Cross`, `Circle`, `A`, `B`, `L3`, `R2`, `LB`…).
 
 ## Bảng thuật ngữ (Glossary)
 

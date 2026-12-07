@@ -1,6 +1,7 @@
 "use client";
 
 import { CareerScreen } from "@/components/career/CareerScreen";
+import { DONATIONS_ENABLED } from "@/lib/site";
 import { careerStartPending, useCareerDrive } from "@/components/career/useCareerDrive";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "use-intl/react";
@@ -3236,7 +3237,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     cardSession.current.raced = true;
     const modders = cardModders([carMaker(carId), circuitMaker(trackId)]);
     let live = true;
-    void offerCard({ store: cardStorage(), sessionId, happy: over === "over", now: Date.now(), storeBuild: isStoreBuild(), askSupporter }).then(
+    void offerCard({ store: cardStorage(), sessionId, happy: over === "over", now: Date.now(), storeBuild: isStoreBuild() || !DONATIONS_ENABLED, askSupporter }).then(
       (show) => {
         if (live && show) setSupportCard({ id: sessionId, modders, where: "results" });
       }
@@ -3277,7 +3278,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
       setSupportNote(null);
       setSupportCard(null);
     }
-    if (phase !== "title" || was !== "driving" || isStoreBuild()) return;
+    if (phase !== "title" || was !== "driving" || isStoreBuild() || !DONATIONS_ENABLED) return;
     // A room or a race entry takes the title's place: a note written as shown there would never have been seen
     if (roomLobby !== null || inScheduledRace) return;
     const items: PromptItem[] = [];

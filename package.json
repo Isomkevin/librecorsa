@@ -1,7 +1,7 @@
 {
-  "name": "librecorsa",
+  "name": "overline",
   "version": "0.2.0",
-  "description": "Open-source, browser-based motorsport simulator with 500 Hz vehicle dynamics.",
+  "description": "Overline (Dungeon & Games): an AI-driven, open-source browser racing sim built on LibreCorsa.",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "scripts": {
@@ -21,6 +21,8 @@
     "launcher:keygen": "go -C launcher run ./tools/release keygen",
     "content-seal": "node scripts/site/content-seal.mjs",
     "compress-tracks": "node scripts/tracks/compress-track-glb.mjs --all",
+    "tracks:generate": "node --import tsx scripts/tracks/generate-tracks.ts",
+    "tracks:verify": "node --disable-warning=THREE_CJS_DEPRECATED --import tsx scripts/tracks/verify-generated.ts",
     "upload-hosted": "node scripts/site/upload-hosted.mjs",
     "seal-hosted": "node scripts/site/seal-hosted.mjs",
     "fetch-dev-content": "node scripts/site/fetch-dev-content.mjs",

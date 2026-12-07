@@ -5,7 +5,7 @@ import { AdminStats } from "./AdminStats";
 // until the key opens it. The page holds no data: it asks the online side with the key (cloudflare/api/admin.ts),
 // which answers no one else
 export const metadata: Metadata = {
-  title: { absolute: "LibreCorsa" },
+  title: { absolute: "Overline" },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
 };
 

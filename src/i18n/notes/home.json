@@ -32,7 +32,7 @@
   "hub.press.label": "Screen-reader name of the press tile. {count} picks the plural form; {n}: the same number.",
   "hub.press.count": "{count} picks the plural form; {n}: the same number.",
   "hub.press.onPlatform": "Link to one article or video. {outlet}: who published it; {platform}: where (YouTube, Instagram). Not translated.",
-  "hub.donateTile.title": "Home page tile that opens Buy Me a Coffee's tip form over the page (one-off donations to LibreCorsa). One short verb, like the title menu's Donate.",
+  "hub.donateTile.title": "Home page tile that opens Buy Me a Coffee's tip form over the page (one-off donations to Overline). One short verb, like the title menu's Donate.",
   "hub.donateTile.hint": "Line under Donate on that tile: what a donation does. Short, it sits in a small tile.",
   "hub.donateTile.label": "Screen-reader name of that tile. The form is Buy Me a Coffee's (a brand name, not translated) and opens over the home page, not in a new tab.",
   "hub.whatsNew.commits": "Code changes on that day, linking to them on GitHub. A commit is one saved change to the code.",

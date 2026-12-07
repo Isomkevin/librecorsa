@@ -1101,7 +1101,7 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
         </div>
       ) : null}
 
-      {/* Bottom-left: LibreCorsa badge and key hints */}
+      {/* Bottom-left: Overline badge and key hints */}
       {/* data-hud-floor: the lap board above this corner keeps clear of it */}
       <div data-hud-floor className="absolute bottom-3 start-3 flex flex-col items-start gap-2 sm:bottom-4 sm:start-4" style={anchor(scale, "bottom left")}>
         {showKeyHints ? (

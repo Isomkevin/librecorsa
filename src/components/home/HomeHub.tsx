@@ -520,6 +520,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                 {/* The whole card opens /press: a link stretched under the words is the cursor's one stop, and the card
                     wears its cursor. A piece posted on several platforms is one row with a link to each, which Tab
                     reaches and the arrows and the pad pass over (as a tile's source chip) */}
+                {data.coverageCount === 0 ? null : (
                 <div className={cx(TILE, LINK_CARD_CURSOR, "flex min-h-[230px] flex-col gap-3 p-5 lg:min-h-0 lg:flex-1")}>
                   <a
                     href={withBasePath("/press")}
@@ -567,6 +568,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                     <Icon name="next" />
                   </span>
                 </div>
+                )}
                 {/* Career, which players didn't find from the title menu alone (#21): opens the game on its career screen */}
                 <a
                   href={CAREER_HREF}
@@ -580,7 +582,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                   </span>
                   <span className="lc-hint text-[13px] leading-snug lg:[@media(max-height:60rem)]:hidden">{tx("careerTile.hint")}</span>
                 </a>
-                {storeBuild ? null : (
+                {storeBuild || !data.supportUrl ? null : (
                   <a
                     href={data.supportUrl}
                     onPointerEnter={focusOnHover}
@@ -1022,6 +1024,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                     </ul>
                   </section>
                 </div>
+                {data.coverageCount === 0 ? null : (
                 <section aria-labelledby="press-and-media" className="flex min-w-0 flex-col gap-5">
                   <h2 id="press-and-media" className="lc-h2">
                     {tx("press.title")}
@@ -1068,10 +1071,13 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                       [tx("about.links.terms"), withBasePath("/terms")],
                       ["GitHub", data.repoUrl],
                       [SUBREDDIT_NAME, SUBREDDIT_URL],
-                      // Not in the Android app (store-mode.ts)
-                      ...(storeBuild ? [] : [[tx("about.links.support"), data.supportUrl]]),
+                      // Not in the Android app (store-mode.ts), nor in a build that takes no donations
+                      ...(storeBuild || !data.supportUrl ? [] : [[tx("about.links.support"), data.supportUrl]]),
                       ...AUTHOR_LINKS.map(({ label, href }) => [label, href]),
-                    ].map(([label, href]) => (
+                    ]
+                      // a link this build has no address for (the community link, unset) is left out
+                      .filter(([label, href]) => label && href)
+                      .map(([label, href]) => (
                       <a key={href} href={href} onPointerEnter={focusOnHover} className={`inline-flex items-center pointer-coarse:min-h-11 ${TEXT_LINK}`}>
                         {label}
                       </a>
@@ -1079,6 +1085,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                   </div>
                   <FeaturedBadges className="pt-2" />
                 </section>
+                )}
               </div>
             ) : null}
           </div>
@@ -1103,7 +1110,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                 [tx("about.links.controls"), DOCS_CONTROLS_URL, true, "max-[1366px]:hidden"],
                 [tx("tabs.circuits"), withBasePath("/circuits"), false, "max-[1600px]:hidden"],
                 [tx("tabs.cars"), withBasePath("/cars"), false, "max-[1600px]:hidden"],
-                [td("signingPolicy"), RELEASE_LINKS.codeSigningPolicyUrl, true, ""],
+                // Overline: SignPath signs upstream LibreCorsa's releases, not this fork's, so no code signing policy link
                 [tm("stats"), withBasePath("/stats"), false, ""],
                 [tm("privacy"), withBasePath("/privacy"), false, ""],
                 [tm("terms"), withBasePath("/terms"), false, ""],

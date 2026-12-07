@@ -121,7 +121,7 @@ export function resolveLiveryVisual(livery: LiveryConfig): LiveryVisualSpec {
     numberColor: livery.accent,
     carbonExposure: 0.7,
     sponsors: {
-      title: livery.team.toUpperCase().slice(0, 12) || "LIBRECORSA",
+      title: livery.team.toUpperCase().slice(0, 12) || "OVERLINE",
       wing: "APEX LABS",
       nose: "VELOX",
       halo: "KRONOS",

@@ -183,7 +183,7 @@ export function PublicStats() {
           <p className={NOTE}>
             {hasOnline
               ? "The stats can’t be read right now. Try again in a moment."
-              : "This copy of LibreCorsa has no online side, so there are no numbers to show."}
+              : "This copy of Overline has no online side, so there are no numbers to show."}
           </p>
         </Card>
       ) : (

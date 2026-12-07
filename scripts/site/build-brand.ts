@@ -2,11 +2,11 @@
  * Writes every logo file from the one geometry (src/components/ui/logo/geometry.ts): `npm run brand`.
  *
  * public/branding/
- *   librecorsa-mark.svg          the emblem; switches to the small drawing below 32 px (favicon use)
- *   librecorsa-mark-mono.svg     the emblem in one colour (currentColor, black on its own); the manifest's monochrome icon
- *   librecorsa-logo.svg          full lock-up for dark backgrounds, wordmark and tagline as outlines
- *   librecorsa-logo-on-light.svg full lock-up for light backgrounds (LIBRE in void)
- *   librecorsa-logo-mono.svg     full lock-up in one colour
+ *   overline-mark.svg          the emblem; switches to the small drawing below 32 px (favicon use)
+ *   overline-mark-mono.svg     the emblem in one colour (currentColor, black on its own); the manifest's monochrome icon
+ *   overline-logo.svg          full lock-up for dark backgrounds, wordmark and tagline as outlines
+ *   overline-logo-on-light.svg full lock-up for light backgrounds (OVER in void)
+ *   overline-logo-mono.svg     full lock-up in one colour
  *   icon-192.png, icon-512.png   "any" app icons: the emblem edge to edge on transparency
  *   icon-maskable-192.png, icon-maskable-512.png
  *                                full-bleed void square, emblem inside the 80 % safe circle
@@ -70,16 +70,16 @@ async function main(): Promise<void> {
     );
   };
 
-  put(join(BRANDING, "librecorsa-mark.svg"), emblemSvg("color", "adaptive"));
+  put(join(BRANDING, "overline-mark.svg"), emblemSvg("color", "adaptive"));
   put(
-    join(BRANDING, "librecorsa-mark-mono.svg"),
+    join(BRANDING, "overline-mark-mono.svg"),
     emblemSvg("mono", "adaptive"),
   );
 
   for (const [tone, file] of [
-    ["on-dark", "librecorsa-logo.svg"],
-    ["on-light", "librecorsa-logo-on-light.svg"],
-    ["mono", "librecorsa-logo-mono.svg"],
+    ["on-dark", "overline-logo.svg"],
+    ["on-light", "overline-logo-on-light.svg"],
+    ["mono", "overline-logo-mono.svg"],
   ] as const) {
     const l = fullLockup(tone);
     put(

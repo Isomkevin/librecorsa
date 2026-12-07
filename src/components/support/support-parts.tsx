@@ -8,7 +8,7 @@ import { SiteSection } from "@/components/home/SitePage";
 import { withBasePath } from "@/lib/base-path";
 import type { SupportLink } from "@/lib/modder-support";
 import { getOrCreateDriverKey } from "@/lib/net/driver-key";
-import { SUPPORT_MONTHLY_URL, SUPPORT_URL } from "@/lib/site";
+import { DONATIONS_ENABLED, SUPPORT_MONTHLY_URL, SUPPORT_URL } from "@/lib/site";
 import { fetchSupporterCode, fetchSupporterCredits, fetchSupportProgress, setSupporterCredit, type SupporterCode, type SupportProgress } from "@/lib/support-goal";
 import type { SupportPlacement } from "@/lib/support-placements";
 import { countSupportPress } from "@/lib/support-press";
@@ -39,7 +39,7 @@ export function DonateButton({
   children?: React.ReactNode;
 }) {
   const store = useStoreBuild();
-  if (store) return null;
+  if (store || !DONATIONS_ENABLED) return null;
   return (
     <Button
       href={SUPPORT_URL}
@@ -82,7 +82,7 @@ export function MonthlyButton({
   children?: React.ReactNode;
 }) {
   const store = useStoreBuild();
-  if (store) return null;
+  if (store || !DONATIONS_ENABLED) return null;
   return (
     <Button
       href={SUPPORT_MONTHLY_URL}
@@ -229,7 +229,8 @@ export function SupporterCodeBox({ className }: { className?: string }) {
 
 /** Rendered only outside the Android app: the lines around a tip link that read wrong without one */
 export function OutsideStore({ children }: { children: React.ReactNode }) {
-  return useStoreBuild() ? null : <>{children}</>;
+  const store = useStoreBuild();
+  return store || !DONATIONS_ENABLED ? null : <>{children}</>;
 }
 
 /**
@@ -308,7 +309,7 @@ export function SupporterThanks() {
   return (
     <SiteSection id="thanks" title="Thank you">
       <p className="lc-body m-0 max-w-[68ch] text-[17px] leading-relaxed text-lc-fog">
-        To everyone who supports LibreCorsa, and by name to those who asked:
+        To everyone who supports Overline, and by name to those who asked:
       </p>
       <ul className="m-0 flex max-w-[68ch] list-none flex-wrap gap-x-5 gap-y-1.5 p-0">
         {names.map((n) => (
