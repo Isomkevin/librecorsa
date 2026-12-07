@@ -15,8 +15,8 @@ export default defineConfig({
       description:
         "Documentation for LibreCorsa: controls and wheels, driving, setups, and career, triple screens and VR, online racing and time trials, telemetry, downloads, modding, painting liveries, porting, translating, physics validation, and race AI.",
       logo: {
-        dark: "./src/assets/brand/librecorsa-logo.svg",
-        light: "./src/assets/brand/librecorsa-logo-on-light.svg",
+        dark: "./src/assets/brand/overline-logo.svg",
+        light: "./src/assets/brand/overline-logo-on-light.svg",
         replacesTitle: true,
       },
       favicon: "/favicon.svg",

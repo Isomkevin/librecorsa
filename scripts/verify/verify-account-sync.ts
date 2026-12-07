@@ -434,8 +434,8 @@ function main1(): void {
     check("Edge on Windows", deviceLabelFor(edge) === "Edge on Windows");
     check("Firefox on Linux", deviceLabelFor(firefox) === "Firefox on Linux");
     check("Chrome on Android", deviceLabelFor(android) === "Chrome on Android");
-    check("the desktop app", deviceLabelFor(electron) === "LibreCorsa app on Windows");
-    check("the store app", deviceLabelFor(android, { storeBuild: true }) === "LibreCorsa app on Android");
+    check("the desktop app", deviceLabelFor(electron) === "Overline app on Windows");
+    check("the store app", deviceLabelFor(android, { storeBuild: true }) === "Overline app on Android");
 
     check("accounts are off unless the server says true", !parseOnlineConfig({ board: true }).accounts && !parseOnlineConfig({ accounts: "yes" }).accounts && !parseOnlineConfig(null).accounts);
     const cfg = parseOnlineConfig({ board: true, accounts: true, accountProviders: ["steam", "myspace", "passkey", "steam", 3] });

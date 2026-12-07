@@ -282,7 +282,7 @@ export class ShowroomGarage {
     logo.position.set(0, 4.4, -HALL_D / 2 + 0.08);
     logo.visible = false;
     g.add(logo);
-    new THREE.TextureLoader().load(withBasePath("/branding/librecorsa-logo.svg"), (tex) => {
+    new THREE.TextureLoader().load(withBasePath("/branding/overline-logo.svg"), (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       this.keep(tex);
       const img = tex.image as { width?: number; height?: number };

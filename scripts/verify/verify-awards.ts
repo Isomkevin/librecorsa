@@ -900,7 +900,7 @@ async function main(): Promise<void> {
       "creator: parsed, named and sorted first by the game",
       parsed?.alp.map((b) => b.type).join(",") === "creator,og" &&
         badgeLabel({ type: "creator", count: 1 }) === "Creator" &&
-        badgeDetail({ type: "creator", count: 1 }) === "Made LibreCorsa" &&
+        badgeDetail({ type: "creator", count: 1 }) === "Made Overline" &&
         sortBadges(mixed).map((b) => b.type).join(",") === "creator,weekly_gold,og",
     );
     check("creator: roomNameBadges drops it and keeps the rest", roomNameBadges(mixed).map((b) => b.type).join(",") === "og,weekly_gold");

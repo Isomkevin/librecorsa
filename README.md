@@ -57,6 +57,13 @@ npm run race:headless -- --track gen_04zkdax --car amg-gt3 --laps 5 --cars 8 --s
 
 The same seed replays the same race, exactly.
 
+## Credits
+
+Overline stands on LibreCorsa and on everyone who built it. The full credits for code, physics references, models,
+sounds and fonts are in [CREDITS.md](CREDITS.md) and in the game's own credits.
+
+LibreCorsa's code contributors: thank you to [**adamikoo**](https://github.com/adamikoo) for the Grand Prix HUD layout, the live HUD layout editor and start reaction timer, frame-loop scratches and Windows ARM GPU detection, live multiplayer livery sync, the voice spotter, lap telemetry analysis, Driver Profile 2.0 career totals, and HUD radar/panel visibility toggles ([#162](https://github.com/librecorsa/librecorsa/pull/162), [#182](https://github.com/librecorsa/librecorsa/pull/182), [#192](https://github.com/librecorsa/librecorsa/pull/192), [#193](https://github.com/librecorsa/librecorsa/pull/193), [#198](https://github.com/librecorsa/librecorsa/pull/198), [#200](https://github.com/librecorsa/librecorsa/pull/200), [#201](https://github.com/librecorsa/librecorsa/pull/201), [#202](https://github.com/librecorsa/librecorsa/pull/202)), [**dardalo-si**](https://github.com/dardalo-si) for the tyre gas law fix ([#17](https://github.com/librecorsa/librecorsa/pull/17)), [**hskl18**](https://github.com/hskl18) for Controls guide screenshots ([#205](https://github.com/librecorsa/librecorsa/pull/205)), and [**Ravi Giri**](https://github.com/Ravigiri2022) for the parallel verify runner ([#130](https://github.com/librecorsa/librecorsa/pull/130)).
+
 ## Licence
 
 Code: [AGPL-3.0-or-later](LICENSE), as LibreCorsa's (code released by LibreCorsa before 15 November 2026 was MIT).

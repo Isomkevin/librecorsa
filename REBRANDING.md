@@ -25,7 +25,7 @@ it is a fork being worked on, which LibreCorsa's [trademark policy](TRADEMARK.md
 | What | Where | Why |
 |---|---|---|
 | Contact email | `NEXT_PUBLIC_CONTACT_EMAIL` (and `NEXT_PUBLIC_PRESS_EMAIL`) | The default is a reserved, undeliverable `.invalid` address |
-| Domain | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, share cards and the sitemap default to localhost |
+| Domain | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, share cards, security.txt and the sitemap default to the reserved placeholder `https://overline.invalid` |
 | Repository URL | `NEXT_PUBLIC_REPO_URL`, if the repo is renamed | Defaults to github.com/Isomkevin/librecorsa |
 | Terms and privacy policy, reviewed | `src/app/terms`, `src/app/privacy` | The current pages are honest placeholders for a build with no online side |
 | Online services | `NEXT_PUBLIC_ONLINE_API` and `cloudflare/` | Boards, accounts and race servers are off; turning them on needs Overline's own servers and a full privacy policy |

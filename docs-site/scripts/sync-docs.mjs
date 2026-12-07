@@ -135,9 +135,9 @@ function splitTitle(text, source) {
 }
 
 const SITE_ASSETS = [
-  ["public/branding/librecorsa-logo.svg", join(BRAND, "librecorsa-logo.svg")],
-  ["public/branding/librecorsa-logo-on-light.svg", join(BRAND, "librecorsa-logo-on-light.svg")],
-  ["public/branding/librecorsa-mark.svg", join(SITE, "public/favicon.svg")],
+  ["public/branding/overline-logo.svg", join(BRAND, "overline-logo.svg")],
+  ["public/branding/overline-logo-on-light.svg", join(BRAND, "overline-logo-on-light.svg")],
+  ["public/branding/overline-mark.svg", join(SITE, "public/favicon.svg")],
   ["public/branding/apple-touch-icon.png", join(SITE, "public/apple-touch-icon.png")],
   ["src/app/opengraph-image.jpg", join(SITE, "public/opengraph-image.jpg")],
 ];

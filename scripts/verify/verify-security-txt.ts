@@ -1,11 +1,11 @@
 /**
  * /.well-known/security.txt (src/lib/security-txt.ts) against RFC 9116: the required fields once each, an Expires
- * under a year ahead that a deploy renews, https everywhere and the canonical address on librecorsa.org.
+ * under a year ahead that a deploy renews, https everywhere and the canonical address on the site (SITE_URL).
  *
  *   npx tsx scripts/verify/verify-security-txt.ts
  */
 import { SECURITY_TXT_VALID_DAYS, securityTxt } from '../../src/lib/security-txt';
-import { CONTACT_EMAIL, SECURITY_REPORT_URL } from '../../src/lib/site';
+import { CONTACT_EMAIL, SECURITY_REPORT_URL, SITE_URL } from '../../src/lib/site';
 
 const failures: string[] = [];
 const check = (name: string, ok: boolean, detail = '') => {
@@ -39,7 +39,7 @@ check('Expires is the valid-days window after the build', Math.abs(days - SECURI
 check('Expires is under a year ahead (RFC 9116 2.5.5)', days > 0 && days < 365);
 
 const canonical = all('Canonical');
-check('Canonical is the file on librecorsa.org', canonical.length === 1 && canonical[0] === 'https://librecorsa.org/.well-known/security.txt', canonical.join(', '));
+check('Canonical is the file on the site', canonical.length === 1 && canonical[0] === `${SITE_URL}/.well-known/security.txt`, canonical.join(', '));
 check('Policy points at SECURITY.md', all('Policy').length === 1 && all('Policy')[0].endsWith('/SECURITY.md'));
 check('Preferred-Languages appears at most once', all('Preferred-Languages').length <= 1);
 

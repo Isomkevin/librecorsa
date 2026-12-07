@@ -457,7 +457,7 @@ async function main(): Promise<void> {
     const source = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'admin', 'page.tsx'), 'utf8');
     const meta = /export const metadata[^=]*=\s*(\{[\s\S]*?\n\});/.exec(source)?.[1] ?? '';
     check('page: noindex, nofollow, Googlebot included', /index: false/.test(meta) && /follow: false/.test(meta) && /googleBot: \{ index: false, follow: false/.test(meta), meta.replace(/\s+/g, ' '));
-    check('page: the title says nothing about the page', /title: \{ absolute: "LibreCorsa" \}/.test(meta) && !/numbers|admin|stats/i.test(meta.replace(/robots[\s\S]*/, '')));
+    check('page: the title says nothing about the page', /title: \{ absolute: "Overline" \}/.test(meta) && !/numbers|admin|stats/i.test(meta.replace(/robots[\s\S]*/, '')));
   }
 
   if (failures.length > 0) {

@@ -5,7 +5,8 @@
  */
 
 /** Public address of the hosted game, for canonical URLs, the sitemap and share cards */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+/** Set NEXT_PUBLIC_SITE_URL to Overline's domain before publishing; the default is a reserved, unreachable placeholder */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://overline.invalid").replace(/\/+$/, "");
 
 export const SITE_NAME = "Overline";
 /** The umbrella project Overline belongs to */

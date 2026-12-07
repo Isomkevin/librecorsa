@@ -25,11 +25,11 @@ const SHOTS = join(PUBLIC, "press/screenshots");
 const THUMBS = join(SHOTS, "thumbs");
 // The logo files come from `npm run brand` (scripts/site/build-brand.ts); run it first when the logo changes
 const LOGOS = [
-  "branding/librecorsa-logo.svg",
-  "branding/librecorsa-logo-on-light.svg",
-  "branding/librecorsa-logo-mono.svg",
-  "branding/librecorsa-mark.svg",
-  "branding/librecorsa-mark-mono.svg",
+  "branding/overline-logo.svg",
+  "branding/overline-logo-on-light.svg",
+  "branding/overline-logo-mono.svg",
+  "branding/overline-mark.svg",
+  "branding/overline-mark-mono.svg",
   "branding/icon-512.png",
   "press/banner.png",
 ];

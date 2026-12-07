@@ -40,7 +40,10 @@ const modelsRoot = opt("--models") ?? (opt("--dir") ? undefined : ".");
 const valueAt = new Set(["--dir", "--models"].filter((o) => optAt(o) >= 0).map((o) => optAt(o) + 1));
 const only = args.filter((a, i) => !a.startsWith("--") && !valueAt.has(i));
 const dataOf = (id: string) => `${dir}/${id}/track_data.json`;
-const ids = (only.length ? only : existsSync(dir) ? readdirSync(dir) : []).filter((id) => existsSync(dataOf(id))).sort();
+// Overline's generated circuits (gen_*) have no pit lane by design, so there is no pit guide to check on them
+const ids = (only.length ? only : existsSync(dir) ? readdirSync(dir) : [])
+  .filter((id) => existsSync(dataOf(id)) && !id.startsWith("gen_"))
+  .sort();
 
 /** The start lies on the drawn racing line within (m) */
 const ON_LINE_M = 0.5;
