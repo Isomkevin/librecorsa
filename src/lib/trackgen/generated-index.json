@@ -1,0 +1,378 @@
+[
+  {
+    "info": {
+      "id": "gen_1rmm9wq",
+      "name": "Elderhill Raceway",
+      "layout": "High speed",
+      "country": "Overline",
+      "city": "Elderhill",
+      "lengthM": 5200,
+      "turns": 9,
+      "direction": "clockwise",
+      "dataUrl": "/tracks/gen_1rmm9wq/track_data.json",
+      "credit": {
+        "title": "Elderhill Raceway",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "top-speed",
+      "lengthM": 5200,
+      "widthM": 13,
+      "corners": 9,
+      "character": "fast",
+      "direction": "clockwise",
+      "elevationM": 6
+    },
+    "stats": {
+      "lengthM": 5200,
+      "turns": 9,
+      "kinds": {
+        "hairpin": 0,
+        "medium": 3,
+        "fast": 6,
+        "chicane": 0
+      },
+      "longestStraightM": 694,
+      "minRadiusM": 30.3,
+      "elevationM": 6,
+      "minClearanceM": 66.5,
+      "refLapS": 73.61,
+      "attempts": 9
+    }
+  },
+  {
+    "info": {
+      "id": "gen_0wejrfq",
+      "name": "Goldlake Autodrome",
+      "layout": "Flowing",
+      "country": "Overline",
+      "city": "Goldlake",
+      "lengthM": 4400,
+      "turns": 13,
+      "direction": "clockwise",
+      "dataUrl": "/tracks/gen_0wejrfq/track_data.json",
+      "credit": {
+        "title": "Goldlake Autodrome",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "long-ridge",
+      "lengthM": 4400,
+      "widthM": 13,
+      "corners": 13,
+      "character": "flowing",
+      "direction": "clockwise",
+      "elevationM": 30
+    },
+    "stats": {
+      "lengthM": 4400,
+      "turns": 13,
+      "kinds": {
+        "hairpin": 1,
+        "medium": 5,
+        "fast": 7,
+        "chicane": 0
+      },
+      "longestStraightM": 1009,
+      "minRadiusM": 14.3,
+      "elevationM": 30,
+      "minClearanceM": 60.1,
+      "refLapS": 77.8,
+      "attempts": 31
+    }
+  },
+  {
+    "info": {
+      "id": "gen_0yunqf0",
+      "name": "Ironmarsh Raceway",
+      "layout": "Technical",
+      "country": "Overline",
+      "city": "Ironmarsh",
+      "lengthM": 2100,
+      "turns": 10,
+      "direction": "anticlockwise",
+      "dataUrl": "/tracks/gen_0yunqf0/track_data.json",
+      "credit": {
+        "title": "Ironmarsh Raceway",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "hillside",
+      "lengthM": 2100,
+      "widthM": 13,
+      "corners": 10,
+      "character": "technical",
+      "direction": "anticlockwise",
+      "elevationM": 24
+    },
+    "stats": {
+      "lengthM": 2100,
+      "turns": 10,
+      "kinds": {
+        "hairpin": 2,
+        "medium": 6,
+        "fast": 0,
+        "chicane": 2
+      },
+      "longestStraightM": 536,
+      "minRadiusM": 18.3,
+      "elevationM": 18.2,
+      "minClearanceM": 56.6,
+      "refLapS": 49.59,
+      "attempts": 57
+    }
+  },
+  {
+    "info": {
+      "id": "gen_1j8dmfr",
+      "name": "Ironwick Motor Park",
+      "layout": "High speed",
+      "country": "Overline",
+      "city": "Ironwick",
+      "lengthM": 3800,
+      "turns": 8,
+      "direction": "anticlockwise",
+      "dataUrl": "/tracks/gen_1j8dmfr/track_data.json",
+      "credit": {
+        "title": "Ironwick Motor Park",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "slipstream",
+      "lengthM": 3800,
+      "widthM": 13,
+      "corners": 8,
+      "character": "fast",
+      "direction": "anticlockwise",
+      "elevationM": 10
+    },
+    "stats": {
+      "lengthM": 3800,
+      "turns": 8,
+      "kinds": {
+        "hairpin": 0,
+        "medium": 1,
+        "fast": 7,
+        "chicane": 0
+      },
+      "longestStraightM": 511,
+      "minRadiusM": 64.7,
+      "elevationM": 10,
+      "minClearanceM": 82.9,
+      "refLapS": 47.53,
+      "attempts": 29
+    }
+  },
+  {
+    "info": {
+      "id": "gen_1nwgxcb",
+      "name": "Millhurst Speedway",
+      "layout": "Grand Prix",
+      "country": "Overline",
+      "city": "Millhurst",
+      "lengthM": 2400,
+      "turns": 9,
+      "direction": "clockwise",
+      "dataUrl": "/tracks/gen_1nwgxcb/track_data.json",
+      "credit": {
+        "title": "Millhurst Speedway",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "club-day",
+      "lengthM": 2400,
+      "widthM": 13,
+      "corners": 9,
+      "character": "balanced",
+      "direction": "clockwise",
+      "elevationM": 8
+    },
+    "stats": {
+      "lengthM": 2400,
+      "turns": 9,
+      "kinds": {
+        "hairpin": 1,
+        "medium": 4,
+        "fast": 2,
+        "chicane": 2
+      },
+      "longestStraightM": 989,
+      "minRadiusM": 21.1,
+      "elevationM": 8,
+      "minClearanceM": 46.4,
+      "refLapS": 47.62,
+      "attempts": 10
+    }
+  },
+  {
+    "info": {
+      "id": "gen_1godwb8",
+      "name": "Millmere Park Circuit",
+      "layout": "Technical",
+      "country": "Overline",
+      "city": "Millmere",
+      "lengthM": 3000,
+      "turns": 14,
+      "direction": "clockwise",
+      "dataUrl": "/tracks/gen_1godwb8/track_data.json",
+      "credit": {
+        "title": "Millmere Park Circuit",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "twisty",
+      "lengthM": 3000,
+      "widthM": 13,
+      "corners": 14,
+      "character": "technical",
+      "direction": "clockwise",
+      "elevationM": 20
+    },
+    "stats": {
+      "lengthM": 3000,
+      "turns": 14,
+      "kinds": {
+        "hairpin": 3,
+        "medium": 4,
+        "fast": 1,
+        "chicane": 6
+      },
+      "longestStraightM": 435,
+      "minRadiusM": 17.7,
+      "elevationM": 20,
+      "minClearanceM": 29.9,
+      "refLapS": 66.18,
+      "attempts": 44
+    }
+  },
+  {
+    "info": {
+      "id": "gen_0jp1s0g",
+      "name": "Whiteton Park Circuit",
+      "layout": "Flowing",
+      "country": "Overline",
+      "city": "Whiteton",
+      "lengthM": 2800,
+      "turns": 10,
+      "direction": "clockwise",
+      "dataUrl": "/tracks/gen_0jp1s0g/track_data.json",
+      "credit": {
+        "title": "Whiteton Park Circuit",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "parkland",
+      "lengthM": 2800,
+      "widthM": 13,
+      "corners": 10,
+      "character": "flowing",
+      "direction": "clockwise",
+      "elevationM": 12
+    },
+    "stats": {
+      "lengthM": 2800,
+      "turns": 10,
+      "kinds": {
+        "hairpin": 0,
+        "medium": 5,
+        "fast": 3,
+        "chicane": 2
+      },
+      "longestStraightM": 833,
+      "minRadiusM": 28.7,
+      "elevationM": 12,
+      "minClearanceM": 70.3,
+      "refLapS": 53.34,
+      "attempts": 8
+    }
+  },
+  {
+    "info": {
+      "id": "gen_04zkdax",
+      "name": "Whitewood Motor Park",
+      "layout": "Grand Prix",
+      "country": "Overline",
+      "city": "Whitewood",
+      "lengthM": 3600,
+      "turns": 12,
+      "direction": "clockwise",
+      "dataUrl": "/tracks/gen_04zkdax/track_data.json",
+      "credit": {
+        "title": "Whitewood Motor Park",
+        "author": "Overline track generator",
+        "url": "https://github.com/Isomkevin/librecorsa/tree/main/src/lib/trackgen",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "quality": "generated",
+      "generated": true
+    },
+    "spec": {
+      "seed": "grand-prix",
+      "lengthM": 3600,
+      "widthM": 13,
+      "corners": 12,
+      "character": "balanced",
+      "direction": "clockwise",
+      "elevationM": 15
+    },
+    "stats": {
+      "lengthM": 3600,
+      "turns": 12,
+      "kinds": {
+        "hairpin": 2,
+        "medium": 6,
+        "fast": 2,
+        "chicane": 2
+      },
+      "longestStraightM": 540,
+      "minRadiusM": 15.6,
+      "elevationM": 15,
+      "minClearanceM": 40.5,
+      "refLapS": 72.88,
+      "attempts": 1
+    }
+  }
+]

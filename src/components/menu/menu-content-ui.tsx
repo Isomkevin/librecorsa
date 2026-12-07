@@ -34,7 +34,7 @@ import { focusOnHover } from "./useFocusNav";
 const BADGE_SIZE: Record<ChipSize, BadgeSize> = { md: "md", sm: "sm", xs: "sm" };
 
 /** Where a circuit's model comes from, by meaning (signed off: an original circuit is information, not volt) */
-const CIRCUIT_TONE: Record<CircuitQuality, Exclude<BadgeTone, "player">> = { original: "info", sim: "good", sketchfab: "warn", mod: "neutral" };
+const CIRCUIT_TONE: Record<CircuitQuality, Exclude<BadgeTone, "player">> = { original: "info", sim: "good", sketchfab: "warn", mod: "neutral", generated: "info" };
 
 /** How a car's physics are graded */
 const CAR_TONE: Record<CarQuality, Exclude<BadgeTone, "player">> = { own: "good", shared: "warn", era: "neutral", mod: "neutral" };

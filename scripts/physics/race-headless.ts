@@ -90,7 +90,8 @@ const track: BuiltTrackData = getActiveTrackData(1200);
 const lc26Engine = opt('lc26-engine', '');
 if (lc26Engine === 'rigid' || lc26Engine === 'classic') setLc26OnRigidBody(lc26Engine === 'rigid');
 // (the LC26's older engine laps the track data alone, as it always has here)
-const root = carKind === 'lc26' && !lc26OnRigidBody() ? null : loadGlbGeometry(`public${track.meshUrl}`);
+// a circuit with no model (the Test Pad, a generated circuit) is driven on its track data's own surface, as in the game
+const root = (carKind === 'lc26' && !lc26OnRigidBody()) || !track.meshUrl ? null : loadGlbGeometry(`public${track.meshUrl}`);
 
 function makeTemplate(): SimulatorCar {
   if (carKind === 'amg-gt3') return createAmgGt3Sim(track, root);

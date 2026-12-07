@@ -11,6 +11,8 @@ import { trackListed } from "@/lib/hosted-content";
 import { DEFAULT_TRACK_ID, setActiveTrack, type RawTrackJson } from "@/lib/track-data";
 import { TIME_OF_DAY_PRESETS, type TimeOfDayId } from "@/lib/sim/weather";
 import { resolveModTrackUrls } from "@/lib/mods/mod-urls";
+import generatedIndex from "@/lib/trackgen/generated-index.json";
+import type { GeneratedIndexEntry } from "@/lib/trackgen/listing";
 
 export { DEFAULT_TRACK_ID };
 
@@ -33,8 +35,9 @@ export interface TrackCredit {
  * - "sim": a hand-built sim circuit (an Assetto Corsa track) with its own road, kerb and barrier meshes
  * - "sketchfab": a community 3D model converted automatically, its road, kerbs and barriers traced from the mesh
  * - "mod": a circuit from a mod package the player installed (src/lib/mods), nothing the game itself has checked
+ * - "generated": built by Overline's track generator (src/lib/trackgen), drawn on the procedural road
  */
-export type CircuitQuality = "original" | "sim" | "sketchfab" | "mod";
+export type CircuitQuality = "original" | "sim" | "sketchfab" | "mod" | "generated";
 
 export interface CircuitQualityMeta {
   /** Badge on cards and next to track names */
@@ -75,6 +78,13 @@ export const CIRCUIT_QUALITY_META: Record<CircuitQuality, CircuitQualityMeta> = 
     color: "#B388FF",
     variant: "outline",
     get description() { return tx("game.circuitQuality.modDetail"); },
+  },
+  generated: {
+    get badge() { return tx("game.circuitQuality.generatedBadge"); },
+    get filterLabel() { return tx("game.circuitQuality.generated"); },
+    color: "#00E5FF",
+    variant: "soft",
+    get description() { return tx("game.circuitQuality.generatedDetail"); },
   },
 };
 
@@ -119,6 +129,8 @@ export interface TrackInfo {
   unlisted?: boolean;
   /** The mod package it comes from; absent for the game's own circuits */
   mod?: ModOrigin;
+  /** Built by Overline's track generator (src/lib/trackgen): listed in every build, from generated-index.json */
+  generated?: boolean;
 }
 
 /** "hillclimb": a road from a start line to a finish line somewhere else, driven as one timed run */
@@ -249,7 +261,17 @@ const DEV_TRACKS: readonly TrackInfo[] =
  * On librecorsa.org every circuit; in a clone of the repository only the ones it carries (`hosted-content.ts`).
  * Unlisted ones included: an id resolves wherever it comes from, and only the lists leave them out (`LISTED_TRACKS`).
  */
-export const TRACKS: TrackInfo[] = [...(trackIndex as TrackInfo[]).filter((t) => trackListed(t.id)), ...DEV_TRACKS];
+/**
+ * Overline's generated circuits (`npm run tracks:generate`, src/lib/trackgen): in the repository and in every build,
+ * so a clone has circuits to drive without any hosted content
+ */
+export const GENERATED_TRACKS: readonly TrackInfo[] = (generatedIndex as GeneratedIndexEntry[]).map((e) => e.info);
+
+export const TRACKS: TrackInfo[] = [
+  ...(trackIndex as TrackInfo[]).filter((t) => trackListed(t.id)),
+  ...GENERATED_TRACKS,
+  ...DEV_TRACKS,
+];
 
 /** `?track=<id>`: the circuit a link opens. Read in the browser only, so the static pages (home) list without it */
 export const LINKED_TRACK_ID: string | null = (() => {

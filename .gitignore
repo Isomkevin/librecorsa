@@ -69,6 +69,8 @@ UI-RESEARCH-*.md
 # (src/lib/hosted-content.ts); `npm run fetch-dev-content` puts RISE Motordrome, the LC26 and the LC25 here for the scripts
 /public/tracks/*
 !/public/tracks/index.json
+# Overline: circuits from the track generator (src/lib/trackgen), CC0, built by `npm run tracks:generate`
+!/public/tracks/gen_*/
 /public/cars/*
 /public/gt3/
 # The LC26's first engine bank (src/lib/sim/lc26-audio.ts) and its car pictures, hosted with the car

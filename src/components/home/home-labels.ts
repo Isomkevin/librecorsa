@@ -18,6 +18,11 @@ export function useLocalizedHome(data: HomeData): HomeData {
         sim: { badge: t("circuitQuality.simBadge"), filterLabel: t("circuitQuality.sim"), description: t("circuitQuality.simDetail") },
         sketchfab: { badge: t("circuitQuality.scanBadge"), filterLabel: t("circuitQuality.scan"), description: t("circuitQuality.scanDetail") },
         mod: { badge: t("circuitQuality.modBadge"), filterLabel: t("circuitQuality.mod"), description: t("circuitQuality.modDetail") },
+        generated: {
+          badge: t("circuitQuality.generatedBadge"),
+          filterLabel: t("circuitQuality.generated"),
+          description: t("circuitQuality.generatedDetail"),
+        },
       },
       cars: {
         own: { badge: t("carQuality.ownBadge"), filterLabel: t("carQuality.own"), description: t("carQuality.ownDetail") },

@@ -181,7 +181,7 @@ export const CircuitBrowser: React.FC<{
   const moddersOf = (v: CircuitVenue) => new Set(v.layouts.map(circuitModder));
 
   /** The graded kinds this copy lists a circuit of, for the Quality filter */
-  const qualities = useMemo(() => (["sim", "sketchfab"] as const).filter((q) => venues.some((v) => hasQuality(v, q))), [venues]);
+  const qualities = useMemo(() => (["sim", "sketchfab", "generated"] as const).filter((q) => venues.some((v) => hasQuality(v, q))), [venues]);
 
   const filterGroups = useMemo<BrowserFilterGroup<CircuitVenue>[]>(() => {
     const countries = [...new Set(venues.map((v) => v.country))].sort((a, b) => a.localeCompare(b));
@@ -249,6 +249,7 @@ export const CircuitBrowser: React.FC<{
       groupOrder: [
         CIRCUIT_QUALITY_META.sim.filterLabel,
         CIRCUIT_QUALITY_META.original.filterLabel,
+        CIRCUIT_QUALITY_META.generated.filterLabel,
         CIRCUIT_QUALITY_META.sketchfab.filterLabel,
       ],
       compare: byName,
