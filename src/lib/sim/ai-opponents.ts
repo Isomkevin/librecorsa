@@ -42,6 +42,7 @@ import {
 } from '@/lib/sim/ai-tuning';
 import { AI_TUNING_LIBRARY } from '@/lib/sim/ai-tuning-data';
 import { fitClone, type CloneProfile } from '@/lib/ai/clone/clone-fit';
+import { transferClone } from '@/lib/ai/overlord/player-model';
 import { AiSectionLearner, loadLearnedCorners, saveLearnedCorners, type LearnedCorner } from '@/lib/sim/ai-learning';
 import type { InterpolatedPeerState } from '@/lib/sim/multiplayer-sync';
 import type { SimulatorCar } from '@/lib/sim/simulator-car';
@@ -1352,6 +1353,8 @@ export class AiOpponentField implements AiRace {
       // A clone: fitted here from the player's laps against this car's own limit profile (null with too few laps: then
       // it is an ordinary AI driver)
       if (d.cloneLaps?.length && car.hooks) car.clone = fitClone(d.cloneLaps, this.corners, track.totalLengthM, car.hooks.base, car.hooks.env);
+      // The Overlord's clone of the player on a circuit they have not driven: their way with each kind of corner
+      if (!car.clone && d.clonePlayer && car.hooks) car.clone = transferClone(d.clonePlayer, this.corners, car.hooks.base, track.totalLengthM);
       this.cars.push(car);
     }
     this.tuning = tuning ?? new AiTrackTuning(track, resolveAiTuning({ classId: this.classId, trackId: this.trackId }, library));

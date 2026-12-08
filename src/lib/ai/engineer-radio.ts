@@ -195,18 +195,30 @@ export function radioText(raw: string): string {
 
 const trimUrl = (url: string) => url.trim().replace(/\/+$/, "").replace(/\/v1$/, "");
 
-async function askAi(question: string, ctx: RaceContext, cfg: EngineerAiConfig, signal: AbortSignal): Promise<string> {
-  const messages = [
-    { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: `RACE_STATE: ${JSON.stringify(ctx)}\n\nDriver: ${question}` },
-  ];
+export interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+/**
+ * One reply from the player's local AI (Ollama, or any OpenAI-compatible server such as LM Studio): its raw text.
+ * Throws on any failure; callers fall back to the game's own answer
+ */
+export async function chatLocalAi(
+  messages: ChatMessage[],
+  cfg: EngineerAiConfig,
+  signal: AbortSignal,
+  opts: { maxTokens?: number; temperature?: number } = {}
+): Promise<string> {
+  const maxTokens = opts.maxTokens ?? 90;
+  const temperature = opts.temperature ?? 0.3;
   const base = trimUrl(cfg.url);
   if (cfg.provider === "ollama") {
     const res = await fetch(`${base}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal,
-      body: JSON.stringify({ model: cfg.model, messages, stream: false, keep_alive: "15m", options: { temperature: 0.3, num_predict: 90 } }),
+      body: JSON.stringify({ model: cfg.model, messages, stream: false, keep_alive: "15m", options: { temperature, num_predict: maxTokens } }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const j = (await res.json()) as { message?: { content?: string } };
@@ -216,14 +228,27 @@ async function askAi(question: string, ctx: RaceContext, cfg: EngineerAiConfig, 
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal,
-    body: JSON.stringify({ model: cfg.model, messages, temperature: 0.3, max_tokens: 90, stream: false }),
+    body: JSON.stringify({ model: cfg.model, messages, temperature, max_tokens: maxTokens, stream: false }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   return j.choices?.[0]?.message?.content ?? "";
 }
 
-const errorText = (e: unknown) =>
+const askAi = (question: string, ctx: RaceContext, cfg: EngineerAiConfig, signal: AbortSignal): Promise<string> =>
+  chatLocalAi(
+    [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: `RACE_STATE: ${JSON.stringify(ctx)}\n\nDriver: ${question}` },
+    ],
+    cfg,
+    signal
+  );
+
+/** Whether the local AI is set up enough to try */
+export const localAiOn = (cfg: EngineerAiConfig): boolean => cfg.provider !== "off" && cfg.model.trim() !== "" && cfg.url.trim() !== "";
+
+export const errorText = (e: unknown) =>
   e instanceof DOMException && e.name === "AbortError"
     ? "timed out"
     : e instanceof TypeError

@@ -57,6 +57,8 @@ import { CarBrowser } from "./CarBrowser";
 import { TrackOutline } from "./circuit-outline";
 import { ConditionsPanel } from "./ConditionsPanel";
 import { RaceSetupPanel } from "./RaceSetupPanel";
+import { OverlordCard } from "./OverlordCard";
+import { DEFAULT_ENGINEER_AI, type EngineerAiConfig } from "@/lib/ai/engineer-radio";
 import { DEFAULT_RACE_SETUP, raceStartSuffix } from "@/lib/sim/race-setup";
 import { bestLapForCircuit } from "@/lib/sim/ghost-store";
 import { useBestLapSummaries } from "@/lib/sim/use-best-laps";
@@ -145,6 +147,8 @@ export interface TitleMenuProps extends PauseMenuProps {
   trackId?: string;
   /** Switches circuit (reloads the scene); settles when the load fails or lands */
   onSelectTrack?: (id: string) => void | Promise<void>;
+  /** Overline: the player's local AI (the race engineer's), which the Overlord may ask to choose a race */
+  engineerAi?: EngineerAiConfig;
   /** This week's challenge (only with an online board) */
   challengePanel?: ChallengePanelProps;
   /** Career mode: its screen (career/CareerScreen.tsx) opens over the menu, as Settings does */
@@ -1369,6 +1373,24 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
             <section ref={panelRef} className="min-h-0 min-w-0 scroll-mt-4" data-nav-zone="panel" aria-label={panelTitle}>
               <div key={panel}>
                 <PanelFrame subtitle={panelSubtitle[panel]} title={panelTitle} onClose={closePanel}>
+                  {panel === "race" && props.onChangeRaceSetup && props.vehicleModel ? (
+                    <div className="mb-4">
+                      <OverlordCard
+                        vehicle={props.vehicleModel}
+                        opponents={raceSetup.opponents}
+                        engineerAi={props.engineerAi ?? DEFAULT_ENGINEER_AI}
+                        onApply={(plan) => {
+                          // Only what the player could set themselves: the race's rows, the AI level, the circuit
+                          props.onChangeRaceSetup?.({ laps: plan.laps, grid: plan.grid, aiGrid: "qualifying" });
+                          props.onChangeAiSkill?.(plan.aiSkill);
+                          if (plan.trackId !== trackId && onSelectTrack) {
+                            resumeHere("race", "race", plan.trackId);
+                            void onSelectTrack(plan.trackId);
+                          }
+                        }}
+                      />
+                    </div>
+                  ) : null}
                   {panel === "race" && props.onChangeRaceSetup ? (
                     <RaceSetupPanel
                       setup={raceSetup}

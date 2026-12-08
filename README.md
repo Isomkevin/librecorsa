@@ -41,14 +41,25 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
   wrong. It races, defends and passes like any AI car. Measured headless (`scripts/ai/clone-experiment.ts`): clones
   of AI "teachers" at three skills land within 0.6 % of their teacher's lap time and 1.2 % of its corner speeds, in
   their teachers' order. Race setup → Your clone.
+- **The Overlord builds your next race.** An AI game master on the Race panel
+  ([`src/lib/ai/overlord`](src/lib/ai/overlord)). It pools every clone you have into a model of how you drive by kind of
+  corner (slow, medium, fast, against the car's limit), so it knows how you would drive a circuit you have never
+  driven. It finds where you lose most, shortlists the circuits richest in that kind of corner, times your clone and
+  the field on each, then races your clone there headless, from the back, moving the AI level until the race is close
+  (a head start when even the slowest field is too quick). You see why it chose the race and how the test went, and
+  "Use this race" sets the circuit, laps, start and AI level: nothing you couldn't set yourself. With a local AI set
+  up, the AI chooses among the tested races and says why; its choice is checked and anything off the list falls back
+  to the game's. It runs in its own worker in about a minute and a half; a failure leaves your setup as it was.
+  Measured headless (`scripts/ai/overlord-experiment.ts`): a planted weakness is found and read back within about 1 %, and a
+  clone carried to a circuit it never saw laps within 0.6 % of its driver there.
 - **A cockpit to sit in.** Both cars have a seat, a padded rim, headrest pads, a scuttle over the driver's legs and a
   steering column to the wheel.
 - **Developer overlay.** `?debug=telemetry` on the game's URL shows this frame's values beside the HUD's commit, the
   race state and clocks, the commit's number and age, the race engineer's last event and queue, and the radio AI's
   last question, who answered it, how long it took and why the AI didn't, when it didn't.
-- Coming next, in this order: the **AI Overlord** (an AI race director that shapes each session and orders new
-  circuits from the generator), AI that runs on any PC with optional WebGPU and local-model upgrades, **ghost-clone
-  rivals** learned from recorded laps, and reinforcement-learning training on the deterministic headless simulator.
+- Coming next: the Overlord ordering new circuits from the generator and remembering rivalries, clones of your
+  lines, local speech recognition, the local MCP bridge, and reinforcement-learning training on the deterministic
+  headless simulator.
 
 ## Run it
 

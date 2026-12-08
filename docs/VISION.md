@@ -12,7 +12,8 @@ from it on AI, not on content: LibreCorsa will always have more circuits; Overli
 
 1. **Proofs of concept that are playable.** Every AI idea ships as something you can drive against, talk to or race
    on, not a paper. Today: the race engineer you can ask questions (answered by a local AI), procedurally generated
-   circuits, cars and venues, a generated engine sound. Next: clones of your own driving, then the Overlord.
+   circuits, cars and venues, a generated engine sound, clones of your own driving, and the Overlord that builds your
+   next race.
 2. **An AI-in-games SDK, proven here first.** The race engineer, the ghost clones and the Overlord are not tied to
    racing. They are built so they can be lifted out into a Dungeon & Games SDK that other studios license, with
    Overline as its live demo. So Overline has to work, and work well.
@@ -103,7 +104,7 @@ is both unenforceable and a breach of trust. The boundary is a **network API**:
 
 ## Roadmap
 
-Done: the fork renamed; generated circuits and venues; parametric ghost clones; generated cars (OR-26, OR-25) with a cockpit and a live wheel;
+Done: the fork renamed; generated circuits and venues; parametric ghost clones; the Overlord (first version); generated cars (OR-26, OR-25) with a cockpit and a live wheel;
 our own engine sounds (V6, V8); the race engineer and its radio answered by local AI; openly licensed content from
 LibreCorsa, fetched fail-tolerantly; a developer overlay.
 
@@ -112,9 +113,12 @@ Next, in order:
 1. **Ghost clones**: an AI driver that drives like you, learned from your laps. The parametric clone is in (8 December
    2026: your corner speeds, braking, consistency and mistakes, per corner, within 0.6 % of its teacher's lap time);
    next, your lines, then a small neural clone for stronger PCs, then clones you can share.
-2. **The Overlord**: an AI game master that builds your next race (a circuit aimed at your weaknesses, the field, the
-   conditions, rivalries with memory), and tests its plans before handing them over, by racing your clone against
-   them headless until the race is close.
+2. **The Overlord**: an AI game master that builds your next race and tests it against your clone before you drive it.
+   The first version is in (8 December 2026): it models how you drive by kind of corner, so your clone carries to
+   circuits you never drove (within 0.6 % of lap time in the experiment); it picks circuits rich in your weakest kind
+   of corner, calibrates the field against your clone, races the clone there headless until the race is close, and
+   lets a local AI choose among the tested races within checked limits. Next: conditions and rivals with memory,
+   ordering a new circuit from the generator, and racing your carried-over clone in the race it built.
 3. **Local speech recognition** for the radio, so voice questions stay on the machine.
 4. **The local MCP bridge**, then the **Overline Services** protocol and a first Overline Cloud service (coaching).
 5. **The research environment**: Overline as a packaged environment for agents and world models.

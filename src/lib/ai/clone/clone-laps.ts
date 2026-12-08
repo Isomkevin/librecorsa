@@ -131,3 +131,8 @@ export function clearCloneLaps(trackId?: string, vehicle?: string): void {
 
 /** Whether a clone of the player can race on this circuit in this car */
 export const cloneReady = (laps: readonly CloneLap[]): boolean => laps.filter((l) => l.valid).length >= CLONE_MIN_LAPS;
+
+/** Every circuit and car's laps, keyed `trackId|vehicle` (the Overlord reads them all) */
+export function allCloneLaps(): Record<string, CloneLap[]> {
+  return read();
+}

@@ -3911,6 +3911,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
           // The support card, in the note's place: not under the career screen, where it would never be seen
           supportCard={supportCard?.where === "title" && roomLobby === null && !inScheduledRace && !career.open ? supportCardOffer : null}
           onSupportThanked={supportThanked}
+          engineerAi={settings.audio.engineerAi}
           onCycleCamera={cycleCamera}
           onShowroomCamera={handleShowroomCamera}
           onShowroomNudge={handleShowroomNudge}
