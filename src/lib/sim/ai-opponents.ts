@@ -41,6 +41,7 @@ import {
   type TrackSection,
 } from '@/lib/sim/ai-tuning';
 import { AI_TUNING_LIBRARY } from '@/lib/sim/ai-tuning-data';
+import { fitClone, type CloneProfile } from '@/lib/ai/clone/clone-fit';
 import { AiSectionLearner, loadLearnedCorners, saveLearnedCorners, type LearnedCorner } from '@/lib/sim/ai-learning';
 import type { InterpolatedPeerState } from '@/lib/sim/multiplayer-sync';
 import type { SimulatorCar } from '@/lib/sim/simulator-car';
@@ -702,6 +703,8 @@ interface FieldCar {
   consistencyBias: number;
   hooks: AiDriveHooks | null;
   learner: AiSectionLearner | null;
+  /** Overline: a clone of a player's driving (ai/clone): its own corners and consistency instead of the skill's */
+  clone: CloneProfile | null;
   rng: () => number;
   /** This lap's braking-point error per corner (share of braking held back), and the corner of a mistake (-1: none) */
   cornerBrakeErr: Float32Array;
@@ -1346,6 +1349,9 @@ export class AiOpponentField implements AiRace {
       car.consistencyBias = clamp(d.consistencyBias ?? 0, -0.2, 0.2);
       car.displayName = d.name;
       car.hooks = driveHooksFor(sim, track);
+      // A clone: fitted here from the player's laps against this car's own limit profile (null with too few laps: then
+      // it is an ordinary AI driver)
+      if (d.cloneLaps?.length && car.hooks) car.clone = fitClone(d.cloneLaps, this.corners, track.totalLengthM, car.hooks.base, car.hooks.env);
       this.cars.push(car);
     }
     this.tuning = tuning ?? new AiTrackTuning(track, resolveAiTuning({ classId: this.classId, trackId: this.trackId }, library));
@@ -1381,7 +1387,7 @@ export class AiOpponentField implements AiRace {
     for (const car of this.cars) {
       if (!car.ai) continue;
       car.ai.aiSkill = this.skillLevel;
-      car.basePace = Math.min(1.035, (1 - (1 - car.defPace) * this.mods.spread) * this.mods.paceMult * this.tuning.params.pace);
+      car.basePace = car.clone ? 1 : Math.min(1.035, (1 - (1 - car.defPace) * this.mods.spread) * this.mods.paceMult * this.tuning.params.pace);
       car.pace = car.basePace;
     }
   }
@@ -1394,7 +1400,7 @@ export class AiOpponentField implements AiRace {
 
   /** A new lap for an AI car: this lap's inconsistency (pace, braking points, maybe a mistake), then its target speed */
   private newLap(car: FieldCar): void {
-    const spread = 1 - clamp(this.tuning.params.consistency + car.consistencyBias, 0, 1);
+    const spread = 1 - clamp(car.clone ? car.clone.consistency : this.tuning.params.consistency + car.consistencyBias, 0, 1);
     const m = this.mods;
     car.pace = car.basePace * (1 + clamp(gaussian(car.rng) * m.lapPaceSigma * spread, -0.03, 0.03));
     for (let k = 0; k < car.cornerBrakeErr.length; k++) {
@@ -1402,7 +1408,7 @@ export class AiOpponentField implements AiRace {
     }
     // A proper mistake (into one corner too hot, late lockup, or exit snap); its chance is rated at the default
     // consistency 0.85. None on the in-lap after the flag, which would otherwise still count in the race's mistake stats
-    const mistake = car.finishTimeS === null && car.rng() < m.mistakesPerLap * (spread / 0.15);
+    const mistake = car.finishTimeS === null && car.rng() < (car.clone ? car.clone.mistakesPerLap : m.mistakesPerLap * (spread / 0.15));
     car.mistakeCorner = mistake && this.corners.length ? Math.floor(car.rng() * this.corners.length) : -1;
     if (car.mistakeCorner >= 0) {
       const r = car.rng();
@@ -1438,6 +1444,15 @@ export class AiOpponentField implements AiRace {
               : MISTAKE_APEX_SCALE
           : 1;
         const lockBrakeErr = isMistakeCorner && car.mistakeKind === 'lockup' ? -0.04 : 0;
+        // A clone takes each corner as the player does: their braking and their speed, with this lap's error on top
+        const cc = car.clone && k >= 0 ? car.clone.corners[k] : null;
+        if (car.clone) {
+          return {
+            brakeMargin: Math.max(0, (cc?.brakeMargin ?? 0) + err + lockBrakeErr),
+            apexScale: (cc?.apexScale ?? 1) * hot,
+            bumpCaution: T.at('bumpCaution', s),
+          };
+        }
         return {
           brakeMargin: Math.max(0, T.at('brakeMargin', s) + m.brakeMarginAdd + (learnt?.brakeMargin ?? 0) + err + lockBrakeErr),
           apexScale: T.at('apexSpeedScale', s) * m.apexMult * (1 + (learnt?.apex ?? 0)) * hot,
@@ -1446,7 +1461,7 @@ export class AiOpponentField implements AiRace {
       },
       hooks.env
     );
-    if (car.ai?.vehicleId === 'lc26' && car.ai.aiPlan) return;
+    if (car.ai?.vehicleId === 'lc26' && car.ai.aiPlan && !car.clone) return;
     hooks.setTarget(target);
   }
 
@@ -1500,6 +1515,12 @@ export class AiOpponentField implements AiRace {
   private refreshPlan(car: FieldCar): void {
     const sim = car.ai;
     if (!sim || !AiOpponentField.tracksPlans(sim)) return;
+    // A clone drives its own corners (its target profile), never the class's plan
+    if (car.clone) {
+      sim.aiPlan = null;
+      car.heldPlan = null;
+      return;
+    }
     // Lap 1 on its own driver: a plan already driven is held back for it, and driven again from lap 2
     const hold = this.holdsPlan(car);
     if (hold && sim.aiPlan) {
@@ -1688,7 +1709,7 @@ export class AiOpponentField implements AiRace {
       car.contact = false;
       car.defending = false;
       car.inWallHit = false;
-      car.learner = this.learning ? new AiSectionLearner(this.corners, L) : null;
+      car.learner = this.learning && !car.clone ? new AiSectionLearner(this.corners, L) : null;
       car.damage.level = this.damageLevel;
       car.damage.rng = seededRng((this.seed + this.raceCount * 0x9e37) ^ hashString(car.code) ^ 0x5bd1e995);
       car.damage.reset();
@@ -1924,6 +1945,7 @@ export class AiOpponentField implements AiRace {
       consistencyBias: 0,
       hooks: null,
       learner: null,
+      clone: null,
       rng: Math.random,
       cornerBrakeErr: new Float32Array(0),
       mistakeCorner: -1,
@@ -2069,7 +2091,7 @@ export class AiOpponentField implements AiRace {
         car.contact = false;
         car.defending = false;
         car.inWallHit = false;
-        car.learner = this.learning
+        car.learner = this.learning && !car.clone
           ? new AiSectionLearner(
               this.corners,
               L,

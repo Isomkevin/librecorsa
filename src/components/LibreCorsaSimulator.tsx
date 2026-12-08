@@ -178,6 +178,7 @@ import { StallPrompt } from "@/components/hud/StallPrompt";
 import { centreFrame, setUiFrame, UI_FRAME_ID, ultrawideFrame, type UiFrame } from "@/lib/display/ui-frame";
 import { physicalVerticalFovDeg, screenRig, tripleFits } from "@/lib/display/screen-layout";
 import { accountActions, getAccountState, useAccountState } from "@/lib/account/account-store";
+import { recordCloneLap } from "@/lib/ai/clone/clone-laps";
 
 const DEFAULT_ASSIST_PRESET: AssistPreset = DEFAULT_PLAYER_SETTINGS.assistPreset;
 /** A lap record's car: records are per vehicle model, named after its first car */
@@ -1648,6 +1649,8 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
         // The driver's totals (driver-stats.ts): the lap's distance
         recordLapDistance(recording.trackLengthM ?? 0);
         const valid = summary.valid && !summary.autopilot;
+        // Overline's ghost clone learns from the player's own laps (a cut one counts as a mistake; never the autopilot's)
+        if (!summary.autopilot) recordCloneLap(recording, summary.valid);
         setSessionLaps((prev) => [{ recording, valid, lapNumber: summary.lapNumber }, ...prev].slice(0, 20));
         setLatestLap(recording);
         // A mod car's laps would be kept as its vehicle model's

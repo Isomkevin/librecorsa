@@ -1,7 +1,16 @@
 import { text as t } from "@/lib/text";
 import type { LiveryFinish, VehicleModelId } from "@/types/f1";
 import type { CarClassRule } from "@/lib/net/wire";
-import { BMW_M4_GT3_SOUND, F1_2026_SOUND, type CarSoundSource } from "@/lib/sim/CarAudio";
+import {
+  BMW_M4_GT3_SOUND,
+  F1_2026_SOUND,
+  OVERLINE_F1_25_SOUND,
+  OVERLINE_F1_SOUND,
+  OVERLINE_V8_GT3_SOUND,
+  OVERLINE_V8_LMDH_SOUND,
+  type CarSoundSource,
+} from "@/lib/sim/CarAudio";
+export { OVERLINE_F1_SOUND } from "@/lib/sim/CarAudio";
 import { LC25_SOUND } from "@/lib/sim/f12025-car/Lc25Sim";
 import { AMG_GT3_SOUND } from "@/lib/sim/gt3/AmgGt3Sim";
 import { BMW_M6_GT3_SOUND } from "@/lib/sim/gt3/BmwM6Gt3Sim";
@@ -26,7 +35,7 @@ import { LC_LMDH_SKINS } from "./lmdh-skins";
 import { LIANA_SKINS } from "./liana-skins";
 import type { PortedSkin } from "@/lib/car-builder-2026";
 import { overtakingRulesForSeason, type OvertakingRules } from "@/lib/sim/overtaking-rules";
-import { carListed, HOSTED_CONTENT } from "@/lib/hosted-content";
+import { carListed, HOSTED_CONTENT, openCar } from "@/lib/hosted-content";
 import type { ModOrigin } from "@/lib/track-registry";
 import type { CarSimProfile } from "@/lib/sim/f12026-car/F12026CarSim";
 
@@ -419,11 +428,6 @@ const OVERLINE_GENERATED_CREDIT = (title: string): CarCredit => ({
   licenseUrl: "https://www.gnu.org/licenses/agpl-3.0.html",
 });
 
-/**
- * The open-wheel engine sound for Overline's own cars: the project's own synthesised V6 bank (public/cars/overline-f1/audio,
- * scripts/audio), and the bundled synthesised loops while it is missing
- */
-export const OVERLINE_F1_SOUND: CarSoundSource = { id: "overline-f1", assetDir: "/cars/overline-f1/audio/", limiterRpm: 12500 };
 
 const BUILT_IN_CARS: readonly CarDefinition[] = [
   {
@@ -820,7 +824,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     year: 2025,
     modelUrl: "/cars/overline-or25/model/overline-or25.glb",
     ownTyreSidewall: true,
-    sound: OVERLINE_F1_SOUND,
+    sound: OVERLINE_F1_25_SOUND,
   },
 ];
 
@@ -834,7 +838,38 @@ export const OPEN_CAR_IDS: ReadonlySet<string> = new Set(["ka100"]);
 export const BUILT_IN_CAR_IDS: ReadonlySet<string> = new Set(BUILT_IN_CARS.map((c) => c.id));
 
 /** Every car the game knows: its own, then those of the installed mod packages (refilled by `registerModCars`) */
-const ALL_CARS: CarDefinition[] = [...BUILT_IN_CARS];
+/**
+ * Overline: LibreCorsa's openly licensed cars as Overline lists them (`npm run fetch-open-content`): under names of
+ * its own (LibreCorsa's car names are its trademarks), with Overline's engine sound (the sounds LibreCorsa plays are
+ * licensed to it alone), without the tyre art and liveries given to LibreCorsa by their authors. The models' own
+ * credits stay, as their licences ask
+ */
+const OPEN_CAR_LOOK: Record<string, Partial<CarDefinition>> = {
+  lc26: { title: "Overline C-26", sub: "2026 concept by Qvist Designs · active aero", badge: "C-26" },
+  lc25: { title: "Overline C-25", sub: "2025 model by shunqi · V6 hybrid", badge: "C-25" },
+  "lc-lmdh": { title: "Overline LMDh", sub: "LMDh prototype by kilianhoffmann13", badge: "LMDH" },
+  // the models' own paint is a team's (Red Bull's): Overline's livery painted over it instead
+  "amg-gt3": { skins: [{ id: "overline_amg_01", name: "#01 Overline", swatch: ["#0e101a", "#ccff00", "#29d3ff"], procedural: "overline_amg_01" }] },
+  "bmw-m4-gt3": { skins: [{ id: "overline_bmw_01", name: "#01 Overline", swatch: ["#0e101a", "#ccff00", "#29d3ff"], procedural: "overline_bmw_01" }] },
+};
+/** Each open car's engine sound: Overline's V6 on the F1 models, its V8 on the GT3s and the LMDh */
+const OPEN_CAR_SOUND: Record<string, CarSoundSource> = {
+  lc26: OVERLINE_F1_SOUND,
+  lc25: OVERLINE_F1_25_SOUND,
+  "lc-lmdh": OVERLINE_V8_LMDH_SOUND,
+  "amg-gt3": OVERLINE_V8_GT3_SOUND,
+  "bmw-m4-gt3": OVERLINE_V8_GT3_SOUND,
+};
+const asOpenCar = (c: CarDefinition): CarDefinition =>
+  openCar(c.id)
+    ? (() => {
+        const look = { ...c, ...OPEN_CAR_LOOK[c.id] };
+        // a livery's own sound (LibreCorsa's banks) gives way to Overline's too
+        const skins = look.skins?.map((k) => ({ ...k, sound: undefined }));
+        return { ...look, skins, sound: OPEN_CAR_SOUND[c.id] ?? OVERLINE_F1_SOUND, soundCredit: undefined, tyreCredit: undefined, ownTyreSidewall: true };
+      })()
+    : c;
+const ALL_CARS: CarDefinition[] = BUILT_IN_CARS.map(asOpenCar);
 
 /** The cars this copy can drive: all of them on librecorsa.org, the LC26 and LC25 in `npm run dev`, and mod cars */
 const KNOWN_CARS: CarDefinition[] = ALL_CARS.filter((c) => c.mod || carListed(c.id));
@@ -856,7 +891,7 @@ function refill<T>(target: T[], items: readonly T[]): void {
  * whose id the game already has is skipped: a package never stands in for one of the game's own cars.
  */
 export function registerModCars(modCars: readonly CarDefinition[], modSkins: ReadonlyMap<string, readonly CarSkin[]> = new Map()): void {
-  const withSkins = BUILT_IN_CARS.map((c) => {
+  const withSkins = BUILT_IN_CARS.map(asOpenCar).map((c) => {
     const extra = modSkins.get(c.id);
     // A car with no liveries of its own wears its factory paint: a mod livery joins after it, never in its place
     return extra?.length && c.skins?.length ? { ...c, skins: [...c.skins, ...extra] } : c;
@@ -1045,7 +1080,7 @@ export const anyCarForVehicle = (vehicle: VehicleModelId): CarDefinition | undef
  * runs on that model.
  */
 export const ownF1Body = (vehicle: "lc26" | "lc25" = "lc26"): string | null =>
-  carListed(vehicle) ? null : (KNOWN_CARS.find((c) => c.physics === vehicle && !c.mod && c.modelUrl)?.modelUrl ?? null);
+  carListed(vehicle) && !openCar(vehicle) ? null : (KNOWN_CARS.find((c) => c.physics === vehicle && !c.mod && c.modelUrl)?.modelUrl ?? null);
 
 export const carForVehicle = (vehicle: VehicleModelId): CarDefinition =>
   KNOWN_CARS.find((c) => c.physics === vehicle && !c.mod) ?? CARS[0] ?? anyCarForVehicle(vehicle) ?? ALL_CARS[0];

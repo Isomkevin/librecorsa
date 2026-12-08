@@ -1,0 +1,87 @@
+{
+  "origin": "https://librecorsa.org",
+  "about": "Overline: content of LibreCorsa's site that its licences let anyone use, fetched into public/ by `npm run fetch-open-content` (scripts/site/fetch-open-content.mjs). Only unsealed files; the game lists an item only when every one of its files arrived (public/open-content.json).",
+  "items": [
+    {
+      "id": "music",
+      "kind": "music",
+      "licence": "CC0 / public domain",
+      "files": [
+        "music/air.mp3",
+        "music/clair-de-lune.mp3",
+        "music/gymnopedie-1.mp3",
+        "music/cello-suite-1-prelude.mp3",
+        "music/nocturne-op9-2.mp3",
+        "music/pathetique-rondo.mp3",
+        "music/grieg-morning.mp3",
+        "music/goldberg-aria.mp3",
+        "music/suk-meditation.mp3",
+        "music/dvorak-american-lento.mp3",
+        "music/haydn-lark-adagio.mp3",
+        "music/schubert-d664-andante.mp3",
+        "music/hebrides-overture.mp3",
+        "music/william-tell.mp3",
+        "music/toreador.mp3",
+        "music/hall-of-the-mountain-king.mp3",
+        "music/italian-saltarello.mp3",
+        "music/mozart-40-allegro.mp3",
+        "music/figaro-overture.mp3",
+        "music/magic-flute-overture.mp3",
+        "music/brahms-4-giocoso.mp3",
+        "music/tchaikovsky-6-march.mp3",
+        "music/egmont-overture.mp3",
+        "music/canon-in-d.mp3",
+        "music/italian-allegro.mp3",
+        "music/brahms-2-finale.mp3",
+        "music/haydn-lark-allegro.mp3",
+        "music/dvorak-american-finale.mp3",
+        "music/show-new-world.mp3"
+      ],
+      "partial": true
+    },
+    {
+      "id": "lc26",
+      "kind": "car",
+      "licence": "CC BY 4.0",
+      "files": [
+        "cars/f12026/model/f12026.glb",
+        "cars/f12026/model/f12026-livery-envelope.bin"
+      ]
+    },
+    {
+      "id": "lc25",
+      "kind": "car",
+      "licence": "CC BY 4.0",
+      "files": [
+        "cars/lc25/model/lc25.glb",
+        "cars/lc25/model/lc25-livery-envelope.bin"
+      ]
+    },
+    {
+      "id": "lc-lmdh",
+      "kind": "car",
+      "licence": "CC BY 4.0",
+      "files": [
+        "cars/lc-lmdh/model/lc-lmdh.glb"
+      ]
+    },
+    {
+      "id": "amg-gt3",
+      "kind": "car",
+      "licence": "CC BY-NC-SA 4.0",
+      "nonCommercial": true,
+      "files": [
+        "cars/amg-gt3-evo/model/amg-gt3-evo.glb"
+      ]
+    },
+    {
+      "id": "bmw-m4-gt3",
+      "kind": "car",
+      "licence": "CC BY-NC-SA 4.0",
+      "nonCommercial": true,
+      "files": [
+        "cars/bmw-m4-gt3/model/bmw-m4-gt3.glb"
+      ]
+    }
+  ]
+}

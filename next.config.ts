@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
@@ -32,6 +33,29 @@ const devFetched: NextConfig["rewrites"] = async () => ({
 // masked (src/lib/sealed-content.ts reads it), never as written. Without it the game can't open hosted models
 const contentSeal = maskContentKeys(process.env.LIBRECORSA_CONTENT_KEY);
 
+/**
+ * Overline: the openly licensed content `npm run fetch-open-content` put in public/ (scripts/site/open-content.json),
+ * as public/open-content.json lists it, checked again here: an item is listed only when its files are on disk. Nothing
+ * fetched, or nothing listed: the game lists its own content and no more
+ */
+function openContent(): { cars: string; music: string } {
+  try {
+    const m = JSON.parse(readFileSync(path.join(process.cwd(), "public/open-content.json"), "utf8")) as { cars?: unknown; music?: unknown };
+    const list = JSON.parse(readFileSync(path.join(process.cwd(), "scripts/site/open-content.json"), "utf8")) as {
+      items: { id: string; files: string[] }[];
+    };
+    const onDisk = (id: string) => list.items.find((it) => it.id === id)?.files.every((f) => existsSync(path.join(process.cwd(), "public", f))) ?? false;
+    const cars = Array.isArray(m.cars) ? m.cars.filter((id): id is string => typeof id === "string" && onDisk(id)) : [];
+    const music = Array.isArray(m.music)
+      ? m.music.filter((id): id is string => typeof id === "string" && /^[a-z0-9-]+$/.test(id) && existsSync(path.join(process.cwd(), "public/music", `${id}.mp3`)))
+      : [];
+    return { cars: cars.join(","), music: music.join(",") };
+  } catch {
+    return { cars: "", music: "" };
+  }
+}
+const open = openContent();
+
 // One three.js for the whole bundle. Webpack looks for a package in every node_modules up the tree, including a
 // node_modules inside node_modules, which Node skips: a copied node_modules carrying a link to another checkout's then
 // gives the libraries' `three` (takram, postprocessing) a second copy, and their `instanceof WebGLRenderer` fails on the
@@ -53,7 +77,7 @@ const nextConfig = (phase: string): NextConfig => ({
   turbopack: turbopackRoot ? { root: turbopackRoot } : {},
   ...(devOrigins.length ? { allowedDevOrigins: devOrigins } : {}),
   output: "export",
-  env: { LC_CONTENT_SEAL: contentSeal },
+  env: { LC_CONTENT_SEAL: contentSeal, NEXT_PUBLIC_OPEN_CARS: open.cars, NEXT_PUBLIC_OPEN_MUSIC: open.music },
   webpack: (config: { resolve: { alias: Record<string, unknown> } }) => {
     config.resolve.alias = { ...config.resolve.alias, ...oneThree };
     return config;

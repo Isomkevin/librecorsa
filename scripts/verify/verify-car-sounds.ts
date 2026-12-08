@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { CARS, carById, OVERLINE_F1_SOUND, type CarId } from "../../src/lib/cars/car-registry";
+import { OVERLINE_F1_25_SOUND, OVERLINE_V8_GT3_SOUND, OVERLINE_V8_LMDH_SOUND } from "../../src/lib/sim/CarAudio";
 import {
   LC26_SOUND,
   BMW_M4_GT3_SOUND,
@@ -63,7 +64,7 @@ const EXPECTED_SOUNDS: Record<CarId, ExpectedSound> = {
   lc25: { sound: LC25_SOUND, maxIdleRpm: 4200 },
   // Overline's clean-room synthesised V6 bank (scripts/audio/synth_f1_2025_bank.py)
   "overline-or26": { sound: OVERLINE_F1_SOUND, maxIdleRpm: 4200 },
-  "overline-or25": { sound: OVERLINE_F1_SOUND, maxIdleRpm: 4200 },
+  "overline-or25": { sound: OVERLINE_F1_25_SOUND, maxIdleRpm: 4200 },
   "amg-gt3": { sound: AMG_GT3_SOUND, maxIdleRpm: 1600 },
   "bmw-m4-gt3": { sound: BMW_M4_GT3_SOUND, maxIdleRpm: 1600 },
   // Its idle at 2100 rpm [spec engine.ini MINIMUM]
@@ -139,12 +140,21 @@ for (const [carId, exp] of Object.entries(EXPECTED_SOUNDS)) {
   }
 }
 
+// Overline's own banks that the open-content cars play (car-registry.ts OPEN_CAR_SOUND), checked whether or not this
+// copy fetched those cars: the V8 on the GT3s (idle 2100) and the LMDh (idle 2000)
+const OVERLINE_OPEN_BANKS: ExpectedSound[] = [
+  { sound: OVERLINE_V8_GT3_SOUND, maxIdleRpm: 2200 },
+  { sound: OVERLINE_V8_LMDH_SOUND, maxIdleRpm: 2200 },
+];
+for (const exp of OVERLINE_OPEN_BANKS) seenBanks.set(exp.sound.id, exp);
+
 // The repository carries only the banks of its own cars; the others are skipped where a clone lacks them. A repository
 // car can still play a hosted bank (the LC25's RB21 bank in /cars/lc25-v6/, its synthesised one in git being the
 // fallback), so a bank in a git-ignored folder is hosted however its car is listed
-const repoBanks = new Set(
-  [...REPO_CAR_IDS].flatMap((id) => [carById(id as CarId).sound.id, ...(carById(id as CarId).skins ?? []).flatMap((s) => (s.sound ? [s.sound.id] : []))])
-);
+const repoBanks = new Set([
+  ...OVERLINE_OPEN_BANKS.map((b) => b.sound.id),
+  ...[...REPO_CAR_IDS].flatMap((id) => [carById(id as CarId).sound.id, ...(carById(id as CarId).skins ?? []).flatMap((s) => (s.sound ? [s.sound.id] : []))]),
+]);
 const gitIgnored = (path: string): boolean => spawnSync("git", ["check-ignore", "-q", path]).status === 0;
 for (const [bankId, { sound, maxIdleRpm, authorLevels }] of seenBanks) {
   const relDir = join("public", sound.assetDir.replace(/^\/+|\/+$/g, ""));

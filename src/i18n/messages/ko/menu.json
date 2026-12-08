@@ -609,7 +609,11 @@
     "pickToSetUp": "AI 레이스를 준비하려면 출전 차량 수를 고르십시오. 레이스 시작을 누르면 시작됩니다",
     "startWhenReady": "레이스를 설정한 뒤 레이스 시작을 누르십시오. 그때 연습 주행이 끝납니다",
     "readyToRace": "AI 레이스",
-    "startRace": "레이스 시작"
+    "startRace": "레이스 시작",
+    "cloneRival": "Your clone",
+    "cloneRivalHint": "After 3 clean laps of a circuit in a car, an AI driver that drives like you (your corner speeds, your braking, your consistency) takes one AI car's place",
+    "cloneRivalOn": "Races",
+    "cloneRivalOff": "Off"
   },
   "raceSetup": {
     "change": "변경",

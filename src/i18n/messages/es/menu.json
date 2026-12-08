@@ -609,7 +609,11 @@
     "pickToSetUp": "Elige una parrilla para preparar una carrera contra la IA. Empieza cuando pulses Iniciar carrera",
     "startWhenReady": "Prepara la carrera y luego pulsa Iniciar carrera. Ahí termina la práctica",
     "readyToRace": "Carrera contra la IA",
-    "startRace": "Iniciar carrera"
+    "startRace": "Iniciar carrera",
+    "cloneRival": "Your clone",
+    "cloneRivalHint": "After 3 clean laps of a circuit in a car, an AI driver that drives like you (your corner speeds, your braking, your consistency) takes one AI car's place",
+    "cloneRivalOn": "Races",
+    "cloneRivalOff": "Off"
   },
   "raceSetup": {
     "change": "Cambiar",

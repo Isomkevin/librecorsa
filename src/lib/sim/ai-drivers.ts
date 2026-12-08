@@ -2,6 +2,8 @@
  * The AI drivers: codes, colours, pace and temperament. A table of its own so the lobby (room-ai-roster.ts) reads it
  * without the AI field and its physics.
  */
+import type { CloneLap } from '@/lib/ai/clone/clone-laps';
+
 export interface AiDriverDef {
   code: string;
   teamColorHex: string;
@@ -13,6 +15,11 @@ export interface AiDriverDef {
   consistencyBias?: number;
   /** The driver's full name, shown in the results (a career's rivals); absent: the code */
   name?: string;
+  /**
+   * Overline: a clone of the player (ai/clone): the laps it is fitted from, as the field builds it. With too few clean
+   * laps it races as an ordinary AI driver
+   */
+  cloneLaps?: CloneLap[];
 }
 
 /** Field in grid order (pole first); the player lines up behind them */

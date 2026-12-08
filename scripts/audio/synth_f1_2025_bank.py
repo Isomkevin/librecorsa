@@ -74,6 +74,36 @@ ENGINE_ANCHORS: list[tuple[int, int]] = [
 
 TURBO_BOOSTS: list[float] = [0.6, 1.5, 2.5]
 
+# Overline: the engines this synthesizer can voice (`--engine`). Each 720-degree cycle's firings: crank angle and bank.
+# v6: the 2025 F1 90-degree V6 (1-4-3-6-2-5, even 120-degree firing, banks alternating).
+# v8: a cross-plane 90-degree V8 (1-8-4-3-6-5-7-2, even 90-degree firing, but each bank fires unevenly: L R L L R R R L),
+#     the uneven per-bank pulses giving its burble; a GT3 / LMDh prototype rev range.
+#   anchors: (rpm, cycles) with a whole number of cycles in about 2.2 s (5,760,000 / rpm samples per cycle)
+ENGINES: dict[str, dict[str, Any]] = {
+    "v6": {
+        "name": "2025 1.6L V6 Turbo-Hybrid + MGU-H",
+        "fires": [(i * 120.0, i % 2) for i in range(6)],
+        "gain": [1.06, 0.94, 1.02, 0.96, 1.08, 0.93],
+        "phase": [0.0, 2.4, -1.5, 2.9, -1.2, 1.9],
+        "rpm": (4000.0, 13000.0),
+        "anchors": ENGINE_ANCHORS,
+        "formantScale": 1.0,
+        "lift": {"popMinRpm": 8000, "crackleMinRpm": 8800, "downshiftPopChance": 0.55},
+    },
+    "v8": {
+        "name": "cross-plane V8 (GT3 / LMDh)",
+        "fires": [(i * 90.0, b) for i, b in enumerate([0, 1, 0, 0, 1, 1, 1, 0])],
+        "gain": [1.05, 0.95, 1.03, 0.97, 1.07, 0.94, 1.01, 0.98],
+        "phase": [0.0, 2.1, -1.4, 2.6, -1.0, 1.7, -2.2, 0.9],
+        "rpm": (1500.0, 8500.0),
+        "anchors": [(1500, 28), (2500, 46), (4000, 73), (5500, 99), (7000, 133), (8500, 153)],
+        # a bigger engine, a bigger exhaust: its formants sit lower
+        "formantScale": 0.72,
+        "lift": {"popMinRpm": 4500, "crackleMinRpm": 5200, "downshiftPopChance": 0.6},
+    },
+}
+ENGINE = ENGINES["v6"]
+
 
 def rms(x: np.ndarray) -> float:
     return float(np.sqrt(np.mean(np.square(x, dtype=np.float64)))) if len(x) else 0.0
@@ -201,6 +231,7 @@ def _add_evo_pulse(
 
 
 def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: int) -> np.ndarray:
+    # Overline: the engine of `ENGINE` (--engine); the V6 named here is the original voice
     """
     Synthesize a seamless 2025 F1 1.6L 90° V6 turbo-hybrid engine loop.
 
@@ -210,7 +241,10 @@ def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: i
     rng = np.random.default_rng(seed)
     cyc_samples = (RATE * 120.0) / rpm
     n = int(round(n_cycles * cyc_samples))
-    rpm_norm = np.clip((rpm - 4000.0) / 9000.0, 0.0, 1.0)
+    rpm_lo, rpm_hi = ENGINE["rpm"]
+    rpm_norm = np.clip((rpm - rpm_lo) / (rpm_hi - rpm_lo), 0.0, 1.0)
+    fires = ENGINE["fires"]
+    n_cyl = len(fires)
     is_on = layer == "on"
     is_int = view == "int"
 
@@ -219,7 +253,7 @@ def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: i
     bank_r = np.zeros(n, dtype=np.float64)
     env_mod = np.zeros(n, dtype=np.float64)
 
-    fire_interval = cyc_samples / 6.0
+    fire_interval = cyc_samples / n_cyl
     # Pulse sharpness tightens with RPM and load; overrun has broader, hollower blowdown pulses
     pulse_width = fire_interval * (0.21 - 0.045 * rpm_norm if is_on else 0.27 - 0.03 * rpm_norm)
     asymmetry = 0.26 if is_on else 0.36
@@ -228,8 +262,8 @@ def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: i
     ring_amp = 0.26 if is_on else 0.16
 
     # Per-cylinder manufacturing/plenum trim (slight static differences between the 6 cylinders create realistic 0.5x/1.0x/1.5x texture)
-    cyl_gain = np.array([1.06, 0.94, 1.02, 0.96, 1.08, 0.93], dtype=np.float64)
-    cyl_phase_deg = np.array([0.0, 2.4, -1.5, 2.9, -1.2, 1.9], dtype=np.float64)
+    cyl_gain = np.array(ENGINE["gain"], dtype=np.float64)
+    cyl_phase_deg = np.array(ENGINE["phase"], dtype=np.float64)
 
     # Off-throttle F1 ECU cylinder-cut map: certain cylinders fire weak/late or skip intermittently on overrun
     # producing the signature Mercedes/Honda/Ferrari 2025 off-throttle growl & burble
@@ -243,10 +277,10 @@ def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: i
     for cyc in range(n_cycles):
         base_c = cyc * cyc_samples
         ce = cyc_energy[cyc]
-        for cyl in range(6):
-            # Nominal 120° crank spacing (720° / 6) + slight cylinder runner phase + micro combustion jitter
+        for cyl in range(n_cyl):
+            # The firing's crank angle + slight cylinder runner phase + micro combustion jitter
             jitter_deg = rng.normal(0.0, 1.15 if is_on else 2.10)
-            pos = base_c + ((cyl * 120.0 + cyl_phase_deg[cyl] + jitter_deg) / 720.0) * cyc_samples
+            pos = base_c + ((fires[cyl][0] + cyl_phase_deg[cyl] + jitter_deg) / 720.0) * cyc_samples
 
             if is_on:
                 # Occasional hot combustion surge mimics real turbulent flame-front variance
@@ -260,7 +294,7 @@ def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: i
                     pop = rng.uniform(1.35, 1.85) if rng.random() < 0.10 else 1.0
                     amp = ce * cyl_gain[cyl] * pop * rng.uniform(0.70, 1.22)
 
-            target_bank = bank_l if (cyl % 2 == 0) else bank_r
+            target_bank = bank_l if fires[cyl][1] == 0 else bank_r
             _add_evo_pulse(target_bank, pos, amp, pulse_width, asymmetry, runner_ring_hz, ring_amp)
 
             # Positive envelope impulse for modulating broadband exhaust gas turbulence
@@ -292,13 +326,13 @@ def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: i
         freq = k * f_cyc
         if freq < 45.0 or freq > 7200.0:
             continue
-        if k % 6 == 0:
-            # 3x, 6x, 9x, 12x... primary V6 firing series
-            h = k // 6
+        if k % n_cyl == 0:
+            # the primary firing series (V6: 3x, 6x, 9x...; V8: 4x, 8x...)
+            h = k // n_cyl
             w = (1.0 / (h ** (0.90 if is_on else 1.15))) * (1.12 if h % 2 == 1 else 0.90)
-        elif k % 3 == 0:
-            # 1.5x, 4.5x, 7.5x... 90° V6 bank half-orders
-            h = k // 3
+        elif k % (n_cyl // 2) == 0:
+            # the bank half-orders (V6: 1.5x, 4.5x...; cross-plane V8: 2x, 6x..., its uneven banks' burble)
+            h = k // (n_cyl // 2)
             w = (0.58 if is_on else 0.80) / (h ** 0.95)
         elif k % 2 == 0:
             # 1x, 2x, 4x... crank orders (stronger in cockpit for structural monocoque punch)
@@ -338,6 +372,10 @@ def synth_v6_engine_loop(rpm: int, n_cycles: int, view: str, layer: str, seed: i
         ]
         lp_main = (3400.0 + 3600.0 * rpm_norm) if is_on else (2200.0 + 1700.0 * rpm_norm)
         wastegate_share = (0.18 + 0.20 * rpm_norm) if is_on else 0.12
+
+    fs = ENGINE["formantScale"]
+    formants_main = [(f * fs, q, g) for f, q, g in formants_main]
+    lp_main *= fs
 
     def main_tf(freqs: np.ndarray) -> np.ndarray:
         hp = (freqs / 42.0) ** 2 / (1.0 + (freqs / 42.0) ** 2)
@@ -683,7 +721,7 @@ def synth_oneshots(engine_loops: dict[str, np.ndarray]) -> list[tuple[str, str, 
     out.append(("blowoff", "oneshot_blowoff.ogg", prepare_oneshot(blowoff, 0.66, 0.004, 0.04)))
 
     # 8) limiter: 18 Hz ignition/fuel-flow cut bounce derived directly from the top interior engine loop
-    top_loop = engine_loops["engine_int_on_13000.ogg"].astype(np.float64)
+    top_loop = engine_loops[f"engine_int_on_{ENGINE['anchors'][-1][0]}.ogg"].astype(np.float64)
     dur = 0.78
     n = int(dur * RATE)
     seg = np.resize(top_loop, n).copy()
@@ -703,7 +741,7 @@ def synth_oneshots(engine_loops: dict[str, np.ndarray]) -> list[tuple[str, str, 
 def build_bank(out_dir: Path, ffmpeg: str) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, Any] = {
-        "source": "LibreCorsa procedural 2025 1.6L V6 Turbo-Hybrid + MGU-H synthesis (scripts/audio/synth_f1_2025_bank.py)",
+        "source": f"Procedural {ENGINE['name']} synthesis (scripts/audio/synth_f1_2025_bank.py)",
         "sampleRate": RATE,
         "loopSeconds": TARGET_LOOP_S,
         "engine": {"ext": [], "int": []},
@@ -732,7 +770,7 @@ def build_bank(out_dir: Path, ffmpeg: str) -> None:
             "ext": {"peakHz": 880, "peakDb": 1.8, "peakQ": 1.1, "shelfHz": 5200, "shelfDb": 1.5},
         },
         "shift": {"style": "sequential", "cutS": 0.025},
-        "lift": {"popMinRpm": 8000, "crackleMinRpm": 8800, "downshiftPopChance": 0.55},
+        "lift": ENGINE["lift"],
         "limiterRetriggerS": 0.80,
     }
 
@@ -743,7 +781,7 @@ def build_bank(out_dir: Path, ffmpeg: str) -> None:
     seed_i = 202500
     for view in ("ext", "int"):
         for layer in ("on", "off"):
-            for rpm, n_cycles in ENGINE_ANCHORS:
+            for rpm, n_cycles in ENGINE["anchors"]:
                 seed_i += 1
                 fn = f"engine_{view}_{layer}_{rpm}.ogg"
                 wav = synth_v6_engine_loop(rpm, n_cycles, view, layer, seed_i)
@@ -820,7 +858,7 @@ def build_bank(out_dir: Path, ffmpeg: str) -> None:
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     total_bytes = sum(p.stat().st_size for p in out_dir.iterdir() if p.is_file())
     print(
-        f"\nBuilt LC25 Prototype sound bank: {len(written) - 1} Ogg files, "
+        f"\nBuilt {ENGINE['name']} sound bank: {len(written) - 1} Ogg files, "
         f"{total_bytes / (1024 * 1024):.2f} MB -> {out_dir}"
     )
 
@@ -829,7 +867,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Synthesize LC25 Prototype 2025 F1 V6 Hybrid sound bank.")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT_DIR, help="Output directory (default: public/cars/lc25/audio)")
     ap.add_argument("--ffmpeg", default=os.environ.get("FFMPEG", FFMPEG_DEFAULT), help="Path to ffmpeg binary")
+    ap.add_argument("--engine", choices=sorted(ENGINES), default="v6", help="The engine to voice (default: v6)")
     args = ap.parse_args()
+    global ENGINE
+    ENGINE = ENGINES[args.engine]
     build_bank(args.out, args.ffmpeg)
 
 

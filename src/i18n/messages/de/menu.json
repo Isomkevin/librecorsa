@@ -609,7 +609,11 @@
     "pickToSetUp": "Wähle ein Starterfeld, um ein KI-Rennen einzurichten. Es startet, wenn du Rennen starten drückst",
     "startWhenReady": "Richte das Rennen ein und drücke dann Rennen starten. Damit endet das Training",
     "readyToRace": "KI-Rennen",
-    "startRace": "Rennen starten"
+    "startRace": "Rennen starten",
+    "cloneRival": "Your clone",
+    "cloneRivalHint": "After 3 clean laps of a circuit in a car, an AI driver that drives like you (your corner speeds, your braking, your consistency) takes one AI car's place",
+    "cloneRivalOn": "Races",
+    "cloneRivalOff": "Off"
   },
   "raceSetup": {
     "change": "Ändern",

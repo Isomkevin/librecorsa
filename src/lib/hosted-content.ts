@@ -54,7 +54,29 @@ const DEV_LISTED_IDS: ReadonlySet<string> = new Set(
 );
 
 /** Whether this copy lists a car */
-export const carListed = (id: string): boolean => REPO_CAR_IDS.has(id) || DEV_LISTED_IDS.has(id) || hostedListed(id);
+/**
+ * Overline: whether this build is for a commercial release (`NEXT_PUBLIC_COMMERCIAL=1`): then nothing licensed for
+ * non-commercial use only is listed (the CC BY-NC-SA models of open-content.json)
+ */
+export const COMMERCIAL = process.env.NEXT_PUBLIC_COMMERCIAL === "1";
+/** The open-content items licensed for non-commercial use only (scripts/site/open-content.json `nonCommercial`) */
+export const NON_COMMERCIAL_IDS: ReadonlySet<string> = new Set(["amg-gt3", "bmw-m4-gt3"]);
+/**
+ * Overline: LibreCorsa's openly licensed cars that `npm run fetch-open-content` put in public/, as next.config.ts found
+ * them on disk (NEXT_PUBLIC_OPEN_CARS). Fetched or not, the game works: what isn't here isn't listed
+ */
+export const OPEN_CAR_IDS: ReadonlySet<string> = new Set(
+  (process.env.NEXT_PUBLIC_OPEN_CARS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => id && !(COMMERCIAL && NON_COMMERCIAL_IDS.has(id)))
+);
+/** The soundtrack's tracks fetched (NEXT_PUBLIC_OPEN_MUSIC), or null where every track is hosted (librecorsa.org) */
+export const OPEN_MUSIC_IDS: ReadonlySet<string> | null = HOSTED_LISTED ? null : new Set((process.env.NEXT_PUBLIC_OPEN_MUSIC ?? "").split(",").filter(Boolean));
+/** Whether a car comes from the open content (not hosted, not the repository's own): it plays with Overline's sounds */
+export const openCar = (id: string): boolean => OPEN_CAR_IDS.has(id) && !HOSTED_CONTENT && !REPO_CAR_IDS.has(id);
+
+export const carListed = (id: string): boolean => REPO_CAR_IDS.has(id) || DEV_LISTED_IDS.has(id) || OPEN_CAR_IDS.has(id) || hostedListed(id);
 
 /** Whether this copy lists a circuit */
 export const trackListed = (id: string): boolean => REPO_TRACK_IDS.has(id) || DEV_LISTED_IDS.has(id) || hostedListed(id);

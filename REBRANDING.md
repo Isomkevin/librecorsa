@@ -35,7 +35,8 @@ it is a fork being worked on, which LibreCorsa's [trademark policy](TRADEMARK.md
 | Online services | `NEXT_PUBLIC_ONLINE_API` and `cloudflare/` | Boards, accounts and race servers are off; turning them on needs Overline's own servers and a full privacy policy |
 | More classes of car | `scripts/cars/overline`, `src/lib/cars` | Only F1 cars so far; GT3 and other classes need their own generator and specs |
 | Race engineer translations | `src/i18n/messages/*/settings.json` (`rows.raceEngineer*`), `game.json` (`keyActions.engineerRadio`), `race-engineer.ts`, `engineer-radio.ts`, `EngineerAiCard.tsx` | The settings texts, the radio and the engineer's calls are in English in every language |
-| Menu music | `public/music` | The menu's classical recordings are hosted on librecorsa.org; the menu plays silent without them |
+| Open content's home | `scripts/site/open-content.json` | The soundtrack and the open models are fetched from librecorsa.org; mirror them on Overline's own storage |
+| Circuits used with their authors' permission | `CREDITS.md` | Given to LibreCorsa, not to Overline: each author would have to agree before Overline lists them |
 | Desktop app | `launcher/` (Go) | Still named LibreCorsa.exe, updates from LibreCorsa's releases, adds itself to Steam as LibreCorsa |
 | Android and Apple apps | `android/`, `apple/` | Still `org.librecorsa.app` and LibreCorsa's names and URLs |
 | Docs site | `docs-site/`, `DOCS_URL` | Links point to docs.librecorsa.org (engine docs, credited as upstream's) |

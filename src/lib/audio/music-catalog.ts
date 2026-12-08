@@ -7,6 +7,7 @@
 import { text as tx } from "@/lib/text";
 import type { ShowMarkers } from "@/lib/show/show-timeline";
 import { withBasePath } from "@/lib/base-path";
+import { OPEN_MUSIC_IDS } from "@/lib/hosted-content";
 
 /** The menus, a race, the flag and after; and the career's pre-race show (its own cue, never shuffled with the rest) */
 export type MusicPool = "menu" | "race" | "results" | "show";
@@ -39,7 +40,7 @@ export interface MusicTrack {
 const COMMONS = "Wikimedia Commons";
 const MUSOPEN = "Musopen Kickstarter recordings (Internet Archive)";
 
-export const MUSIC_TRACKS: readonly MusicTrack[] = [
+const CATALOG: readonly MusicTrack[] = [
   // The menus: one pool for every menu screen, so a track plays on across them
   { id: "air", title: "Air on the G String", composer: "J.S. Bach", performer: "US Air Force Strings", pool: "menu", gainDb: -0.7, startS: 4.24, endS: 178.8, licence: "Public domain", source: COMMONS, opener: true },
   { id: "clair-de-lune", title: "Clair de Lune", composer: "Claude Debussy", performer: "US Air Force Band of Flight, Wright Brass", pool: "menu", gainDb: -0.1, startS: 0.6, endS: 235.4, licence: "Public domain", source: COMMONS, opener: true },
@@ -81,9 +82,15 @@ export const MUSIC_TRACKS: readonly MusicTrack[] = [
 ];
 
 /** The pre-race show's sections, from its cue */
-export const SHOW_CUE_MARKERS: ShowMarkers | undefined = MUSIC_TRACKS.find((t) => t.pool === "show" && t.show)?.show;
+export const SHOW_CUE_MARKERS: ShowMarkers | undefined = CATALOG.find((t) => t.pool === "show" && t.show)?.show;
 
-export const MUSIC_TRACK_IDS: ReadonlySet<string> = new Set(MUSIC_TRACKS.map((t) => t.id));
+/**
+ * Overline: the tracks this copy has. On librecorsa.org every one; in Overline the ones `npm run fetch-open-content`
+ * fetched (src/lib/hosted-content.ts OPEN_MUSIC_IDS): none fetched, no music, and nothing asked of the network for it
+ */
+export const MUSIC_TRACKS: readonly MusicTrack[] = OPEN_MUSIC_IDS === null ? CATALOG : CATALOG.filter((t) => OPEN_MUSIC_IDS?.has(t.id));
+/** Every track's id, fetched or not: a choice kept in the settings stays when its file is missing for now */
+export const MUSIC_TRACK_IDS: ReadonlySet<string> = new Set(CATALOG.map((t) => t.id));
 
 export const musicTrack = (id: string): MusicTrack | undefined => MUSIC_TRACKS.find((t) => t.id === id);
 

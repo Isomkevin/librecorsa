@@ -302,6 +302,16 @@ export const RaceRules: React.FC<RaceRulesProps> = ({
               onChange={(aggression) => onChange({ aggression })}
             />
           </SettingRow>
+          <SettingRow label={tx("cloneRival")} hint={tx("cloneRivalHint")}>
+            <Segmented<"on" | "off">
+              options={[
+                { id: "on", label: tx("cloneRivalOn") },
+                { id: "off", label: tx("cloneRivalOff") },
+              ]}
+              value={setup.cloneRival ? "on" : "off"}
+              onChange={(v) => onChange({ cloneRival: v === "on" })}
+            />
+          </SettingRow>
           {extraFieldRows}
         </Card>
 

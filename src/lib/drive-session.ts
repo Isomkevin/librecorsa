@@ -5,7 +5,9 @@ import { setDriverBodyOutsideView, setDriverBodyShown } from "@/lib/render/drive
 import * as THREE from "three";
 import { SpotterEngine } from "@/lib/sim/spotter";
 import { EngineerVoice, RaceEngineer } from "@/lib/sim/race-engineer";
+import { openCar } from "@/lib/hosted-content";
 import { TelemetryDebugOverlay } from "@/lib/diagnostics/telemetry-debug";
+import { cloneLapsFor, cloneReady } from "@/lib/ai/clone/clone-laps";
 import { EngineerRadioUi } from "@/lib/render/engineer-radio-ui";
 import { askEngineer, raceContext } from "@/lib/ai/engineer-radio";
 import { FlagCues } from "@/lib/sim/flag-cues";
@@ -627,7 +629,8 @@ const approach = (value: number, target: number, maxStep: number) =>
 
 /** The sound bank each car plays (the F1 cars share one bank) */
 /** The car's sound, or the picked livery's where it brings its own (an F1 2007 team's engine) */
-const soundFor = (car: CarId): CarSoundSource => carSkinFor(car)?.sound ?? carById(car).sound;
+// Overline: a car from the open content plays its own (Overline's) sound whatever its livery would bring
+const soundFor = (car: CarId): CarSoundSource => (openCar(car) ? carById(car).sound : (carSkinFor(car)?.sound ?? carById(car).sound));
 /** A car's own physics (a mod car's physics file) while it drives on the model they were made for; else none */
 const ownProfile = (car: CarId, vehicle: VehicleModelId) => {
   const def = carById(car);
@@ -1418,7 +1421,24 @@ export class DriveSession {
     let raceOverride: RaceOverride | null = null;
     const raceSetupNow = (): RaceSetup => raceSetupFor(raceOverride?.setup ?? settings.race, this.currentRace);
     const aiSkillNow = (): number => raceOverride?.skill ?? settings.aiSkill;
-    const driversNow = (opponents: number): AiDriverDef[] => raceOverride?.drivers ?? aiDriversFor(opponents);
+    /**
+     * Overline's ghost clone (ai/clone): with the race setup's "your clone races" on and enough clean laps of this
+     * circuit in this car, a clone of the player's driving takes the last AI car's place. Its laps go with the driver,
+     * and the field fits it against its car (clone-fit.ts)
+     */
+    const cloneDriver = (): AiDriverDef | null => {
+      if (!raceSetupNow().cloneRival || !trackId) return null;
+      const laps = cloneLapsFor(trackId, vehicleNow);
+      if (!cloneReady(laps)) return null;
+      const name = settings.profile.name?.trim();
+      return { code: "CLN", name: name ? `${name} (clone)` : "Your clone", teamColorHex: "#ccff00", pace: 1, cloneLaps: laps };
+    };
+    const driversNow = (opponents: number): AiDriverDef[] => {
+      if (raceOverride?.drivers) return raceOverride.drivers;
+      const drivers = aiDriversFor(opponents);
+      const clone = cloneDriver();
+      return clone ? [...drivers.slice(0, Math.max(0, drivers.length - 1)), clone] : drivers;
+    };
     this.setRaceOverride = (override) => {
       raceOverride = override;
       // The spare field was built for the player's own race
@@ -1944,12 +1964,14 @@ export class DriveSession {
         aiFieldSpare = null;
         const car = physics;
         const drivers = driversNow(raceSetupNow().opponents);
-        return new WorkerAiField(link, getTrackEnv(), car, drivers.length, aiSkillNow(), () => car.groundQuery ?? null, raceOverride?.drivers);
+        // the worker's field is given the drivers outright when a clone races (its own roster has none)
+        const named = raceOverride?.drivers ?? (drivers.some((d) => d.cloneLaps) ? drivers : undefined);
+        return new WorkerAiField(link, getTrackEnv(), car, drivers.length, aiSkillNow(), () => car.groundQuery ?? null, named);
       }
       const spare = aiFieldSpare;
       aiFieldSpare = null;
       const skill = aiSkillNow();
-      if (!raceOverride && spare && spare.physics === physics && spare.opponents === settings.race.opponents) {
+      if (!raceOverride && !cloneDriver() && spare && spare.physics === physics && spare.opponents === settings.race.opponents) {
         if (spare.field.skill !== skill) spare.field.setSkill(skill);
         return spare.field;
       }

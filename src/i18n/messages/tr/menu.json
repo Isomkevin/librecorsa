@@ -609,7 +609,11 @@
     "pickToSetUp": "Yapay zeka yarışı kurmak için bir grid seç. Yarışı başlat’a bastığında başlar",
     "startWhenReady": "Yarışı kur, sonra Yarışı başlat’a bas. Antrenman o zaman biter",
     "readyToRace": "Yapay zeka yarışı",
-    "startRace": "Yarışı başlat"
+    "startRace": "Yarışı başlat",
+    "cloneRival": "Your clone",
+    "cloneRivalHint": "After 3 clean laps of a circuit in a car, an AI driver that drives like you (your corner speeds, your braking, your consistency) takes one AI car's place",
+    "cloneRivalOn": "Races",
+    "cloneRivalOff": "Off"
   },
   "raceSetup": {
     "change": "Değiştir",

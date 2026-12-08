@@ -1,6 +1,8 @@
 # Overline
 
-**An AI-driven racing simulator that runs in your browser.** A Dungeon & Games project.
+**An AI-driven racing simulator that runs in your browser.** A small R&D project of Dungeon & Games (D&G), LESOM Dynamics
+Venture Studio's umbrella project for AI in games, exploring AI in games and world models: read the [vision](docs/VISION.md) for what Overline is for, how it is meant to sustain itself,
+and where the open code ends and paid services begin.
 
 Overline is built on [LibreCorsa](https://github.com/librecorsa/librecorsa) by Alp Yalay: it runs LibreCorsa's 500 Hz
 vehicle physics, AI field, multiplayer and HUDs, and adds AI of its own on top. It is a renamed fork, not made, approved
@@ -33,6 +35,12 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
   (the HUD's facts) and told to answer from those alone; it can read the race, never change it. When no AI is set up,
   or it is slow, off or unreachable, the game answers the common questions itself, so the radio always works. Every
   call is captioned on screen too. See [Local AI](#local-ai).
+- **Race your own clone.** After three clean laps of a circuit in a car, an AI driver that drives like you takes one
+  AI car's place: fitted from your laps ([`src/lib/ai/clone`](src/lib/ai/clone)) as your speed through every corner
+  and your braking into it, against the car's own limits, plus your lap-to-lap consistency and how often a lap goes
+  wrong. It races, defends and passes like any AI car. Measured headless (`scripts/ai/clone-experiment.ts`): clones
+  of AI "teachers" at three skills land within 0.6 % of their teacher's lap time and 1.2 % of its corner speeds, in
+  their teachers' order. Race setup → Your clone.
 - **A cockpit to sit in.** Both cars have a seat, a padded rim, headrest pads, a scuttle over the driver's legs and a
   steering column to the wheel.
 - **Developer overlay.** `?debug=telemetry` on the game's URL shows this frame's values beside the HUD's commit, the
@@ -59,6 +67,32 @@ development only), opt in:
 NEXT_PUBLIC_UPSTREAM_CONTENT=1 npm run fetch-dev-content
 NEXT_PUBLIC_UPSTREAM_CONTENT=1 npm run dev
 ```
+
+## Open content from LibreCorsa
+
+Some of what librecorsa.org hosts is openly licensed, and Overline can use it (its credits stay, as the licences ask):
+the public-domain soundtrack, three CC BY 4.0 car models (listed as the Overline C-26, C-25 and LMDh) and, while
+Overline is non-commercial, two CC BY-NC-SA 4.0 GT3 models. LibreCorsa's engine sounds, tyre art and liveries are
+licensed to it alone, so these cars play with Overline's own sounds (the V6 on the F1 models, a cross-plane V8 on the
+GT3s and the LMDh), and its sealed files are never taken.
+
+Overline's engine sounds are synthesised, with no recordings, by `scripts/audio/synth_f1_2025_bank.py`, and checked by
+`scripts/audio/check_bank.py` (every loop seamless, one engine cycle long, firing at the right order, louder with rpm):
+
+```sh
+python3 scripts/audio/synth_f1_2025_bank.py --engine v6 --out public/cars/overline-f1/audio   # needs numpy, scipy, ffmpeg
+python3 scripts/audio/synth_f1_2025_bank.py --engine v8 --out public/cars/overline-v8/audio
+python3 scripts/audio/check_bank.py public/cars/overline-v8/audio --cylinders 8
+```
+
+```sh
+npm run fetch-open-content                 # into public/ (gitignored); lists only what arrived
+npm run fetch-open-content -- --no-nc      # without the non-commercial models
+NEXT_PUBLIC_COMMERCIAL=1 npm run build     # a commercial build: lists nothing non-commercial, whatever is on disk
+```
+
+The fetch never fails the game: a file that doesn't arrive leaves its car unlisted, a track that doesn't leaves the
+soundtrack shorter, and with nothing fetched the game is as it was. `scripts/site/open-content.json` is the list.
 
 ## Local AI
 

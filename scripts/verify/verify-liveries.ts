@@ -431,8 +431,9 @@ check('AMG GT3 Evo and BMW M4 GT3 Evo have Verstappen Racing defaults, 8 skins e
   }
 });
 
-check('all 14 procedural GT3 liveries render cleanly on 2048px canvas with valid PBR finishes and zero corporate trademarks', () => {
-  assert.equal(GT3_LIVERIES.length, 14, 'expected 7 BMW + 7 AMG procedural GT3 liveries');
+check('all 16 procedural GT3 liveries render cleanly on 2048px canvas with valid PBR finishes and zero corporate trademarks', () => {
+  // 7 BMW + 7 AMG, and Overline's own on each (its open-content GT3s: car-registry.ts OPEN_CAR_LOOK)
+  assert.equal(GT3_LIVERIES.length, 16, 'expected 7 BMW + 7 AMG procedural GT3 liveries, and Overline\'s own on each');
   const corpSponsorRe = /\b(red\s*bull|petronas|oracle|shell|pirelli|michelin|crowdstrike|viaplay|dekra|mann-?filter|mobil\s*1|schaeffler|totalenergies)\b/i;
 
   for (const car of ['amg-gt3', 'bmw-m4-gt3'] as const) {

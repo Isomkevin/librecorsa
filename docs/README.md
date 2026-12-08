@@ -6,6 +6,10 @@ Everything here is maintained alongside the source code and published at [docs.l
 
 ## Start here
 
+- [Overline's vision](VISION.md): Overline, a small Dungeon & Games R&D project built on LibreCorsa, exploring AI in
+  games and world models; how it sustains itself; where the open code ends and paid services begin. (These docs are
+  LibreCorsa's, kept as they are while Overline's own are written.)
+
 - [FAQ](FAQ.md): short answers on what LibreCorsa is, playing it, the cars and circuits, and the licence.
 - [Features](FEATURES.md): everything in the game: the physics, the cars and circuits, the ways to race, and the hardware it works with.
 

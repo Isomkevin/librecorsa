@@ -26,6 +26,7 @@
     "upload-hosted": "node scripts/site/upload-hosted.mjs",
     "seal-hosted": "node scripts/site/seal-hosted.mjs",
     "fetch-dev-content": "node scripts/site/fetch-dev-content.mjs",
+    "fetch-open-content": "node scripts/site/fetch-open-content.mjs",
     "car-thumbs": "node --disable-warning=THREE_CJS_DEPRECATED --import tsx scripts/cars/render-car-thumbs.ts",
     "venue-heroes": "node --disable-warning=THREE_CJS_DEPRECATED --import tsx scripts/tracks/render-venue-heroes.ts",
     "launcher-art": "node --disable-warning=THREE_CJS_DEPRECATED --import tsx scripts/site/build-launcher-art.ts",

@@ -79,6 +79,8 @@ UI-RESEARCH-*.md
 /public/lc26/
 # The soundtrack (src/lib/audio/music-catalog.ts): hosted like the circuits, never committed
 /public/music/
+# Overline: what `npm run fetch-open-content` fetched (its list is scripts/site/open-content.json)
+/public/open-content.json
 # Mod packages a developer tries in a clone (docs/modding.md, npm run mod -- index)
 /public/mods/
 # Sources the mod importers download (npm run mod -- import <name> --fetch …)

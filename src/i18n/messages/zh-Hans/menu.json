@@ -609,7 +609,11 @@
     "pickToSetUp": "选择参赛车数以设置 AI 赛事。按下“开始赛事”后才会开始",
     "startWhenReady": "设置好赛事后按“开始赛事”。练习将在此时结束",
     "readyToRace": "AI 赛事",
-    "startRace": "开始赛事"
+    "startRace": "开始赛事",
+    "cloneRival": "Your clone",
+    "cloneRivalHint": "After 3 clean laps of a circuit in a car, an AI driver that drives like you (your corner speeds, your braking, your consistency) takes one AI car's place",
+    "cloneRivalOn": "Races",
+    "cloneRivalOff": "Off"
   },
   "raceSetup": {
     "change": "更换",

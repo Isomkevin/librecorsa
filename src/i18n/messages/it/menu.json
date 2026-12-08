@@ -609,7 +609,11 @@
     "pickToSetUp": "Scegli una griglia per preparare una gara contro l’IA. Parte quando premi Avvia gara",
     "startWhenReady": "Prepara la gara, poi premi Avvia gara. A quel punto le prove finiscono",
     "readyToRace": "Gara contro l’IA",
-    "startRace": "Avvia gara"
+    "startRace": "Avvia gara",
+    "cloneRival": "Your clone",
+    "cloneRivalHint": "After 3 clean laps of a circuit in a car, an AI driver that drives like you (your corner speeds, your braking, your consistency) takes one AI car's place",
+    "cloneRivalOn": "Races",
+    "cloneRivalOff": "Off"
   },
   "raceSetup": {
     "change": "Cambia",

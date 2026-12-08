@@ -37,6 +37,8 @@ import { HOSTED_CONTENT } from '@/lib/hosted-content';
 import { LC26_AUDIO_DIR, Lc26SoundBank, type SoundBankPopTuning } from './lc26-audio';
 import { LC26_ENGINE } from './lc26-data';
 import { AMG_GT3_CONFIG } from './gt3/AmgGt3Config';
+import { LC_LMDH_CONFIG } from './proto/LcLmdhConfig';
+import { LC25_CAR_CONFIG } from './f12025-car/Lc25Config';
 import { getActiveSurfaceTable } from '@/lib/track-data';
 
 /** Where a car's converted sound bank lives, and its rev limiter (for the limiter bounce) */
@@ -78,6 +80,31 @@ export const LC26_SOUND: CarSoundSource = { id: 'lc26', assetDir: LC26_AUDIO_DIR
  * gallagheri's Red Bull Ford F1 26 engine sound (`scripts/audio/port_ego_bdl.py`, used with permission) where the
  * hosted files are listed, on librecorsa.org; a plain copy of the repository plays `public/cars/f12026/audio/`
  */
+/**
+ * Overline's own engine sounds, synthesised clean-room by scripts/audio/synth_f1_2025_bank.py (AGPL, like the code) and
+ * checked by scripts/audio/check_bank.py. Each car's limiter is its physics' own, so the limiter stutter plays where the
+ * engine hits it: the V6 bank's anchors reach 13000 rpm, the V8's 1500 to 8500
+ */
+export const OVERLINE_F1_SOUND: CarSoundSource = { id: 'overline-f1', assetDir: '/cars/overline-f1/audio/', limiterRpm: LC26_ENGINE.limiterRpm };
+/** The same V6 on the LC25 vehicle model, which revs to 13000 */
+export const OVERLINE_F1_25_SOUND: CarSoundSource = {
+  id: 'overline-f1-25',
+  assetDir: '/cars/overline-f1/audio/',
+  limiterRpm: LC25_CAR_CONFIG.gearbox.gears.redline_rpm,
+};
+/** The cross-plane V8 bank on the GT3 vehicle model */
+export const OVERLINE_V8_GT3_SOUND: CarSoundSource = {
+  id: 'overline-v8-gt3',
+  assetDir: '/cars/overline-v8/audio/',
+  limiterRpm: AMG_GT3_CONFIG.gearbox.gears.redline_rpm,
+};
+/** The cross-plane V8 bank on the LMDh prototype */
+export const OVERLINE_V8_LMDH_SOUND: CarSoundSource = {
+  id: 'overline-v8-lmdh',
+  assetDir: '/cars/overline-v8/audio/',
+  limiterRpm: LC_LMDH_CONFIG.gearbox.gears.redline_rpm,
+};
+
 export const F1_2026_SOUND: CarSoundSource = {
   id: 'f12026',
   assetDir: HOSTED_CONTENT ? '/cars/f12026-ford/audio/' : '/cars/f12026/audio/',
