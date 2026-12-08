@@ -875,13 +875,15 @@ function drawTopText(
   xN: number,
   fontPx: number,
   color: string,
-  opts?: { italic?: boolean; maxW?: number; outline?: string; outlineW?: number; letterSpacing?: number }
+  opts?: { italic?: boolean; maxW?: number; outline?: string; outlineW?: number; letterSpacing?: number; fromBehind?: boolean }
 ) {
   const cx = topX(zN);
   const cy = topY(xN);
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(-Math.PI / 2);
+  // The TOP panel runs nose-right, car's right side down: a quarter turn back reads from the front (hood, roof), a
+  // quarter turn on from behind (the rear wing, which the chase camera and the cars behind see)
+  ctx.rotate(opts?.fromBehind ? Math.PI / 2 : -Math.PI / 2);
   ctx.font = `${opts?.italic ? "italic " : ""}900 ${fontPx}px "Arial Black", "Helvetica Neue", Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -3078,6 +3080,7 @@ function paintBrandingAndDetails(
     ctx.fillRect(0, topY(0.92), topX(profile.wingZ1), topY(-0.92) - topY(0.92));
     drawTopText(ctx, spec.wingText, profile.wingZ1 * 0.48, 0, 44, spec.wingTextColor, {
       maxW: TOP_H * 0.76,
+      fromBehind: true,
     });
 
     // Roof racing number (clean motorsport roof ID for overhead / helicopter shots)
