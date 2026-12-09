@@ -4,7 +4,7 @@ LibreCorsa is a static Next.js export (`out/`) that runs on any static file host
 
 ## Static-only hosting
 
-Running `npm run build` outputs a complete static bundle to `./out` (including `offline-manifest.json` for offline service-worker support). Served from any static host (GitHub Pages, Cloudflare Pages, Netlify, or Nginx), a static-only copy provides:
+Running `npm run build` outputs a complete static bundle to `./out` (including `offline-manifest.json` for offline service-worker support). GitHub Pages, Cloudflare Pages, Netlify, Vercel, Nginx, itch.io, Amazon S3 with CloudFront, and Azure Static Web Apps can all serve it. The step-by-step upload for each, and what an AWS or Azure port of the online API would have to replace, is in [DEPLOY.md](DEPLOY.md). A static-only copy provides:
 
 - Full single-player driving, AI races, local replays, local ghosts, and car setups
 - Peer-to-peer multiplayer rooms paired via the public PeerJS broker (plus manual WebRTC offer/answer and local-tab racing)
