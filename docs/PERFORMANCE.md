@@ -17,13 +17,14 @@ Configure visual quality under **Settings > Display > Graphics**.
 
 | Quality preset | Features enabled |
 | :-- | :-- |
+| **Minimum** | Low, drawn at 60% of Low's resolution, with simpler distant cars, a shorter draw distance and slower mirrors from the start, and a 30 fps cap. For weak graphics chips and browsers drawing on the CPU |
 | **Low** | No sun shadows, bloom, anti-aliasing, or live car reflections; simplified sky, reduced foliage density, lighter surface detail, lower internal resolution |
 | **Medium** | Sun shadows, live car reflections, full atmospheric sky with clouds, slightly reduced foliage, no bloom |
 | **High** | All effects enabled, including bloom |
 
 On desktop browsers, **Medium** and **High** enable MSAA anti-aliasing; on phones and tablets, MSAA stays off.
 
-- **Quality:** `Low`, `Medium`, or `High` (defaults to `High` on desktop, `Medium` on mobile).
+- **Quality:** `Minimum`, `Low`, `Medium`, `High`, or `Ultra` (Ultra on desktops with WebGPU). Until you pick one yourself, the game picks it for your device (see [Graphics that fit your device](#graphics-that-fit-your-device)).
 - **Sharp Low:** Available when **Quality** is set to `Low`. Renders Low effects at Medium internal resolution (`"Draws Low at Medium resolution"`).
 - **Render resolution:** Scales internal rendering from `50%` to `150%` in `5%` increments (`100%` default), multiplied on top of the active preset.
 - **Driver body:** Shows drivers' bodies and arms inside cars that have them (`Off` by default; helmets always render).
@@ -45,6 +46,17 @@ Phones and thin laptops often throttle after a few minutes as heat builds up. **
 - **HUD feedback:** Each reduction shows a `"Graphics scaled down"` notice (throttled to at most once per minute), and the **Automatic quality** row in Settings lists what has been lowered. If frame rate remains low after all steps while **Frame rate** is set to `Full`, the HUD prompts `"Low FPS · 30 fps cap available in Settings"`.
 - **Session behavior:** Automatic quality never steps back up mid-session and never overwrites your saved settings. Reloading the page restores your configured baseline; switching circuits within 10 minutes starts one step higher than where the previous session ended. Manually changing any graphics setting resets the scaler.
 - **Zero simulation impact:** Physics accuracy, lap validity, and multiplayer behavior remain identical at every quality step.
+
+## Graphics that fit your device
+
+Until you pick a Quality yourself, the game chooses it for each device, so it runs on a weak PC and looks better the better the PC is (`src/lib/render/device-tier.ts`).
+
+- **First start, and whenever the graphics card changes:** a browser drawing on the CPU starts on **Minimum**, an older Intel graphics chip on **Low**, any other desktop on **High**, a phone or tablet on **Medium**.
+- **Moving up:** after about 5 minutes of driving, over one or more sessions, where the frames were smooth with room to spare and Automatic quality turned nothing down, the next page start moves up one preset: up to **Ultra** on a desktop with WebGPU (not in Firefox, which draws Ultra on WebGL for now), up to **High** elsewhere and on phones.
+- **Moving down:** a session of at least a minute that stays slow with every Automatic quality step taken moves the next start down one preset. The preset it came down from is not tried again on that graphics card.
+- **Your own choice:** once you pick a Quality in Settings, the game never changes it. When your PC drives it with room to spare, the title menu offers the next preset up once.
+- **Drawing on the CPU:** the game stays on **Minimum** there. Turning graphics acceleration on changes the graphics card the browser reports, and the game picks again.
+- Graphics only: the simulation, the AI and lap validity are the same on every preset.
 
 ## Asset caching and updates
 

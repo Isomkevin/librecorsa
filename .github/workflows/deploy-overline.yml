@@ -46,6 +46,8 @@ jobs:
           node scripts/verify/run-verify.mjs voice-words
           node scripts/verify/run-verify.mjs commerce
           node scripts/verify/run-verify.mjs mcp-bridge
+          node scripts/verify/run-verify.mjs device-tier
+          node scripts/verify/run-verify.mjs adaptive-quality
 
       # Openly licensed cars and music from LibreCorsa's site; if it can't be reached the game ships without them
       - name: Fetch open content

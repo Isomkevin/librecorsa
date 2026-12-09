@@ -444,6 +444,20 @@ export type GraphicsQuality = "low" | "medium" | "high" | "ultra";
 
 export interface GraphicsSettings {
   quality: GraphicsQuality;
+  /**
+   * Minimum (render/device-tier.ts): Low with more taken away for a GPU that can barely draw, or a browser drawing on the
+   * CPU: about 60% of Low's resolution, simpler distant cars, a shorter draw distance and slower mirrors, from the start
+   * (adaptive-quality.ts PlanOptions.minimum). Only with `quality` "low"; picked as its own tile in Settings, which also
+   * caps the frames at 30. The simulation is the same at every setting
+   */
+  minimum: boolean;
+  /**
+   * The preset is the game's to choose (render/device-tier.ts): true until the player picks one in Settings. While it
+   * is, the game starts each device on the preset its GPU suits and moves it a step up after sessions with room to
+   * spare, or a step down after sessions slow even with automatic quality's every step taken. Once the player picks,
+   * the game only offers a step up, once per preset
+   */
+  presetAuto: boolean;
   /** Render resolution relative to the screen (0.5..1.5) */
   renderScale: number;
   /** The drivers' bodies and arms in the cars that have them (their helmets always show) */
@@ -717,6 +731,8 @@ const LIBRARY_ID_MAX_LENGTH = 64;
 /** The graphics defaults the page is prerendered with (no device to ask on the server); see defaultGraphicsSettings */
 export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
   quality: "high",
+  minimum: false,
+  presetAuto: true,
   renderScale: 1,
   driverBody: false,
   autoQuality: true,
@@ -1227,6 +1243,12 @@ function parseGraphics(v: unknown): GraphicsSettings {
   if (!isObj(v)) return d;
   return {
     quality: oneOf(v.quality, ["low", "medium", "high", "ultra"] as const, d.quality),
+    minimum: oneOf(v.quality, ["low", "medium", "high", "ultra"] as const, d.quality) === "low" && bool(v.minimum, false),
+    // Saves from before it: the game's to choose while the preset is still this device's default at 100 %
+    presetAuto: bool(
+      v.presetAuto,
+      oneOf(v.quality, ["low", "medium", "high", "ultra"] as const, d.quality) === d.quality && Math.abs(num(v.renderScale, 0.5, 1.5, d.renderScale) - 1) < 1e-6
+    ),
     renderScale: num(v.renderScale, 0.5, 1.5, d.renderScale),
     driverBody: bool(v.driverBody, d.driverBody),
     // Saves from before these take this device's defaults

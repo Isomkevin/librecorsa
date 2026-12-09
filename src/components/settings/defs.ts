@@ -1064,27 +1064,44 @@ export const quality = choice("tiles", {
   options: (env) => {
     const touch = mobileClassGpu();
     return [
+      // Minimum (render/device-tier.ts): Low with more taken away, for a GPU that can barely draw or a CPU rasteriser
+      { id: "minimum", label: rt("quality.options.minimum"), detail: rt("quality.details.minimum") },
       { id: "low", label: rt("quality.options.low"), detail: rt("quality.details.low") },
       { id: "medium", label: rt("quality.options.medium"), detail: rt(touch ? "quality.details.mediumTouch" : "quality.details.medium") },
       { id: "high", label: rt("quality.options.high"), detail: rt(touch ? "quality.details.highTouch" : "quality.details.high") },
       ...(env.ultraAvailable ? [{ id: "ultra", label: rt("quality.options.ultra"), detail: rt("quality.details.ultra") }] : []),
     ];
   },
-  columns: (env) => (env.ultraAvailable ? 4 : 3),
+  columns: (env) => (env.ultraAvailable ? 3 : 4),
   // A desktop whose GPU can't carry the preset chosen (gpu-health.ts: an older Intel chip on High or Ultra, a CPU
   // rasteriser above Low) is told so, with the preset that suits it. Phones have their own defaults
   hint: (env) => {
     const q = env.settings.graphics.quality;
-    if (q === "low" || mobileClassGpu()) return undefined;
+    if (mobileClassGpu()) return undefined;
     const gpu = deviceGpuClass();
-    if (gpu === "software") return rt("quality.softwareSlow");
+    if (gpu === "software") return env.settings.graphics.minimum ? rt("quality.softwareMinimum") : rt("quality.softwareSlow");
+    if (q === "low") return undefined;
     if (gpu === "weak" && (q === "high" || q === "ultra")) return rt(q === "ultra" ? "quality.weakUltra" : "quality.weakHigh");
     return undefined;
   },
   // (the renderer a switch to or from Ultra waits on, and Ultra drawn on WebGL, have a row of their own: GraphicsTab)
   ...graphics("quality"),
   // A saved Ultra where it isn't offered (WebGPU gone, or failed lately) draws High: the row says so
-  read: (env) => (env.settings.graphics.quality === "ultra" && !env.ultraAvailable ? "high" : env.settings.graphics.quality),
+  read: (env) =>
+    env.settings.graphics.quality === "low" && env.settings.graphics.minimum
+      ? "minimum"
+      : env.settings.graphics.quality === "ultra" && !env.ultraAvailable
+        ? "high"
+        : env.settings.graphics.quality,
+  // A pick is the player's own from now on (device-tier.ts: the game only offers a step up then). Minimum caps the
+  // frames at 30; leaving it lifts that cap again
+  write: (env, id) =>
+    env.update((s) => {
+      const minimum = id === "minimum";
+      const quality = (minimum ? "low" : id) as typeof s.graphics.quality;
+      const fpsCap = minimum ? 30 : s.graphics.minimum ? 0 : s.graphics.fpsCap;
+      return { ...s, graphics: { ...s.graphics, quality, minimum, fpsCap, presetAuto: false } };
+    }),
 });
 
 export const sharpLow = toggle({

@@ -158,6 +158,8 @@ import { mobileClassGpu } from "@/lib/vr/headset";
 import { ToastRegion, useToasts } from "@/components/ui/Toast";
 import { GpuLostNotice } from "@/components/menu/GpuLostNotice";
 import { BrowserAdviceNotice } from "@/components/menu/BrowserAdviceNotice";
+import { TierOfferNotice } from "@/components/menu/TierOfferNotice";
+import { markOffered, setTierOffer, tierGraphics, tierOfferThisPage } from "@/lib/render/device-tier";
 import { markAdviceSaid } from "@/lib/render/browser-advice";
 import { NowPlayingToast } from "@/components/hud/NowPlayingToast";
 import {
@@ -2443,6 +2445,27 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     if (adviceShown) markAdviceSaid(browserStore(), adviceShown.kind, Date.now());
   }, [adviceShown]);
   const closeAdvice = useCallback(() => setAdviceClosed(browserAdvice), [browserAdvice]);
+  /**
+   * A step up for a player who chose their own preset (device-tier.ts): offered once in the title menu, after any
+   * browser advice. Switch moves the preset (still the player's own); either answer marks it offered for good
+   */
+  const [tierOffer, setTierOfferShown] = useState(() => tierOfferThisPage());
+  const tierOfferShown = tierOffer !== null && !adviceShown && !gpuLost && assetsReady && !loadingVisible && phase === "title" ? tierOffer : null;
+  const answerTierOffer = useCallback(
+    (take: boolean) => {
+      if (!tierOffer) return;
+      markOffered(browserStore(), tierOffer.next);
+      setTierOffer(null);
+      setTierOfferShown(null);
+      if (!take) return;
+      const next = tierGraphics(tierOffer.next);
+      setSettings((prev) => ({
+        ...prev,
+        graphics: { ...prev.graphics, ...next, fpsCap: next.minimum ? 30 : prev.graphics.minimum ? 0 : prev.graphics.fpsCap, presetAuto: false },
+      }));
+    },
+    [tierOffer, setSettings],
+  );
   const firefoxUltraToldRef = useRef(false);
   useEffect(() => {
     if (!session || !assetsReady || loadingVisible) return;
@@ -4233,6 +4256,9 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
       ) : null}
 
       {adviceShown && !gpuNoticeKind ? <BrowserAdviceNotice advice={adviceShown} onDismiss={closeAdvice} /> : null}
+      {tierOfferShown && !gpuNoticeKind ? (
+        <TierOfferNotice current={tierOfferShown.current} next={tierOfferShown.next} onSwitch={() => answerTierOffer(true)} onKeep={() => answerTierOffer(false)} />
+      ) : null}
 
       {gpuNoticeKind ? (
         <GpuLostNotice

@@ -1056,7 +1056,10 @@
     "noCars": "The game's cars are hosted on librecorsa.org, and this copy doesn't carry them. Play on the site instead.",
     "firstLoadFailedTitle": "The circuit didn't load",
     "firstLoadFailed": "Check your internet connection, then try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "tierStart": "Graphics set to {tier} for this PC. They move up by themselves when it has room to spare.",
+    "tierUp": "Graphics moved up to {tier}: this PC had room to spare.",
+    "tierDown": "Graphics moved down to {tier}: the frames stayed slow."
   },
   "browserSupport": {
     "title": "This browser can't run Overline",

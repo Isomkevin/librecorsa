@@ -493,12 +493,14 @@
     "quality": {
       "label": "Quality",
       "options": {
+        "minimum": "Minimum",
         "low": "Low",
         "medium": "Medium",
         "high": "High",
         "ultra": "Ultra (beta)"
       },
       "details": {
+        "minimum": "For weak or CPU-only graphics: 30 fps",
         "low": "No shadows or bloom, lower res",
         "medium": "Shadows, no bloom",
         "mediumTouch": "Shadows, no bloom or MSAA",
@@ -508,7 +510,8 @@
       },
       "weakHigh": "This graphics chip runs High slowly: Low suits it.",
       "weakUltra": "This graphics chip runs Ultra slowly: Low suits it.",
-      "softwareSlow": "Graphics acceleration is off, so this runs slowly: Low suits it."
+      "softwareSlow": "Graphics acceleration is off, so this runs slowly: Minimum suits it.",
+      "softwareMinimum": "Graphics acceleration is off. Turn it on in your browser and the game picks better graphics by itself."
     },
     "sharpLow": {
       "label": "Sharp Low",

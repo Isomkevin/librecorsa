@@ -1298,7 +1298,7 @@
   },
   "browserAdvice": {
     "softwareTitle": "The game is drawn on the CPU",
-    "softwareBody": "Your browser is drawing the game on the CPU, so it will run slowly. Turn on graphics acceleration, then restart the browser.",
+    "softwareBody": "Your browser is drawing the game on the CPU. It keeps running on Minimum graphics; turn on graphics acceleration and restart the browser, and the game moves up to the graphics your PC can carry.",
     "softwareChromium": "Chrome or Edge: open {chrome} or {edge} and turn on graphics acceleration.",
     "softwareFirefox": "Firefox: open {firefox}, go to Performance, untick the recommended settings and tick hardware acceleration. If it isn't there, {support} says why.",
     "integratedTitle": "Running on built-in graphics",
@@ -1310,7 +1310,11 @@
     "held30Title": "Held at 30 fps",
     "held30Body": "Your browser or computer is holding the game at 30 fps, probably to save battery. Plug in or turn off the energy saver (Low Power Mode on a Mac) and your frame rate can double.",
     "held30BodyTouch": "Your device is holding the game at 30 fps, probably to save battery. Turn off Low Power Mode or battery saver and your frame rate can double.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "tierOfferTitle": "Your PC has room for more",
+    "tierOfferBody": "The game ran smoothly with room to spare on {current}. {next} should run well here too.",
+    "tierOfferSwitch": "Switch to {next}",
+    "tierOfferKeep": "Keep mine"
   },
   "showroom": {
     "back": "Back",

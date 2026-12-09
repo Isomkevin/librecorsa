@@ -266,6 +266,8 @@ export interface RenderPlan {
   farCars?: boolean;
   /** Shorter trackside scenery draw distance: tighter foliage LOD switch distances and thinner instanced trees */
   shortScenery?: boolean;
+  /** Minimum's plan (PlanOptions.minimum): Low with its extra cuts from the start */
+  minimum?: boolean;
 }
 
 export interface PlanOptions {
@@ -297,6 +299,11 @@ export interface PlanOptions {
    */
   upscale?: UpscaleMode;
   /**
+   * Minimum (GraphicsSettings.minimum, device-tier.ts): Low's plan with MINIMUM_SCALE of the resolution, simpler distant
+   * cars, the shorter draw distance and the slower mirrors on from the start. Read on Low only
+   */
+  minimum?: boolean;
+  /**
    * Rungs left off the ladder: WebGPU's rungs whose pipelines nothing builds ahead of the step (WEBGPU_UNBUILT_RUNGS),
    * so taking one would build them on the draw path mid-drive
    */
@@ -313,6 +320,12 @@ export interface PlanOptions {
  */
 export const WEBGPU_UNBUILT_RUNGS: readonly RungId[] = ["msaa", "moonlight", "lightning"];
 
+/**
+ * Minimum's share of Low's resolution (per axis): a CPU rasteriser's cost is its pixels, so 60 % per axis draws 36 % of
+ * them. On a 1080p screen (Low's 1x cap) that is 648 lines, still a readable road
+ */
+export const MINIMUM_SCALE = 0.6;
+
 /** The base plan of a preset at the player's render scale */
 export function presetPlan(quality: GraphicsQuality, renderScale: number, opts?: PlanOptions): RenderPlan {
   if (quality === "ultra") {
@@ -322,9 +335,11 @@ export function presetPlan(quality: GraphicsQuality, renderScale: number, opts?:
     return plan;
   }
   const touch = opts?.touch ?? false;
+  const minimum = quality === "low" && (opts?.minimum ?? false);
   return {
     quality,
-    renderScale,
+    renderScale: minimum ? renderScale * MINIMUM_SCALE : renderScale,
+    ...(minimum ? { minimum: true, farCars: true, shortScenery: true, halfMirrors: true } : {}),
     reflections: quality !== "low",
     msaa: !touch && quality === "high",
     bloom: quality === "high",
@@ -1233,6 +1248,13 @@ export class QualityGovernor {
   private upAtMs = -Infinity;
   /** Steps down that came within STEP_UP.flapMs of a step up */
   private flaps = 0;
+  /**
+   * This session, for the device's profile (device-tier.ts): judged seconds at level 0 that were fine with room to
+   * spare (ms), the steps down taken, and whether the frames stayed slow with every rung on
+   */
+  private sessionRoomMs = 0;
+  private sessionStepsDown = 0;
+  private sessionSlowAtFloor = false;
 
   constructor(maxLevel: number, startLevel = 0, opts?: GovernorOptions) {
     this.maxLevel = maxLevel;
@@ -1247,6 +1269,18 @@ export class QualityGovernor {
 
   get level(): number {
     return this.levelNow;
+  }
+
+  /** What this session showed of the device (device-tier.ts SessionReport's frame fields) */
+  get sessionRecord(): { roomMs: number; stepsDown: number; slowAtFloor: boolean } {
+    return { roomMs: this.sessionRoomMs, stepsDown: this.sessionStepsDown, slowAtFloor: this.sessionSlowAtFloor };
+  }
+
+  /** A new record from here (the player moved to another preset mid-session) */
+  clearSessionRecord(): void {
+    this.sessionRoomMs = 0;
+    this.sessionStepsDown = 0;
+    this.sessionSlowAtFloor = false;
   }
 
   /** The level with every rung on */
@@ -1340,8 +1374,10 @@ export class QualityGovernor {
     if (p90Ms <= budgetMs * STEP_DOWN.overBudget) {
       this.slowRun = 0;
       // Fine, with room to spare where a reading says so: a run of these brings the last rung back
-      if (p90Ms <= budgetMs * STEP_UP.fineOverBudget && headroom) this.fineMs += STEP_DOWN.windowMs;
-      else this.fineMs = 0;
+      if (p90Ms <= budgetMs * STEP_UP.fineOverBudget && headroom) {
+        this.fineMs += STEP_DOWN.windowMs;
+        if (this.levelNow === 0) this.sessionRoomMs += STEP_DOWN.windowMs;
+      } else this.fineMs = 0;
       if (this.recovering && this.levelNow > 0 && this.fineMs >= this.holdMs) {
         this.levelNow--;
         this.upAtMs = nowMs;
@@ -1356,6 +1392,8 @@ export class QualityGovernor {
     if (++this.slowRun < slowWindowsFor(pressure)) return null;
     this.slowRun = 0;
     if (this.levelNow >= this.maxLevel) {
+      // Slow with every rung on: not while capped short of the ladder's end (resolution steps refused for now)
+      if (this.cappedFrom === null) this.sessionSlowAtFloor = true;
       if (this.floorSaid) return null;
       this.floorSaid = true;
       return { kind: "floor", p90Ms, budgetMs };
@@ -1367,6 +1405,7 @@ export class QualityGovernor {
     }
     this.upAtMs = -Infinity;
     this.levelNow++;
+    this.sessionStepsDown++;
     this.graceUntilMs = nowMs + STEP_DOWN.stepGraceMs;
     this.windowStartMs = -1;
     return { kind: "step", level: this.levelNow, p90Ms, budgetMs };
@@ -1381,7 +1420,7 @@ let lastSession: { key: string; level: number; atMs: number; order?: readonly Ru
 
 // The Lowest resolution is part of it: a level from another floor's ladder would name another rung
 const choiceKey = (quality: GraphicsQuality, renderScale: number, opts?: PlanOptions) =>
-  `${quality}@${renderScale.toFixed(2)}${opts?.touch ? ":t" : ""}${opts?.sharpLow ? ":s" : ""}${opts?.upscale ? `:u${opts.upscale}` : ""}${opts?.skip?.length ? `:k${opts.skip.join("+")}` : ""}>${minScaleOf(opts).toFixed(2)}`;
+  `${quality}${opts?.minimum && quality === "low" ? "-min" : ""}@${renderScale.toFixed(2)}${opts?.touch ? ":t" : ""}${opts?.sharpLow ? ":s" : ""}${opts?.upscale ? `:u${opts.upscale}` : ""}${opts?.skip?.length ? `:k${opts.skip.join("+")}` : ""}>${minScaleOf(opts).toFixed(2)}`;
 
 /**
  * Where a new session starts: one rung better than the last ended, when that was recent and on the same graphics.

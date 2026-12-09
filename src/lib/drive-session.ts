@@ -241,6 +241,7 @@ import {
   rendererName,
   safeStartPlan,
 } from "@/lib/render/gpu-health";
+import { recordSession, tierOf } from "@/lib/render/device-tier";
 import { adviceOpen, integratedGpu, laptopFromBattery, LOW_FPS, LowFpsWatch, markAdviceSaid, onWindows, readBattery, SLOW_SHADERS_MS, type BrowserAdvice } from "@/lib/render/browser-advice";
 import { biggestFirst, nextRunBytes, partsByNewKeys, runEnd as uploadRunEnd, textureBytes, texturesOf } from "@/lib/render/gpu-pace";
 import { setLiveryAtlasCap } from "@/lib/render/livery-atlas-size";
@@ -3474,6 +3475,7 @@ export class DriveSession {
     const planOpts = (g: PlayerSettings["graphics"]): PlanOptions => ({
       touch: touchGraphics,
       weakGpu,
+      minimum: g.minimum,
       sharpLow: g.sharpLow,
       sharpen: g.sharpen,
       // The player's Lowest resolution: the resolution rungs stop there (the effects rungs still run)
@@ -3512,6 +3514,24 @@ export class DriveSession {
     }
     // Desktop steps back up when the frames are fine again (STEP_UP); a phone stays down within the session (its heat)
     const governor = new QualityGovernor(ladderLength(settings.graphics), startLevel, { recover: !touchGraphics });
+    /**
+     * What this session shows of the device, kept for the next page start (device-tier.ts): the driving judged, and the
+     * governor's record, written every DEVICE_REPORT_MS of it and at the end. Not with automatic quality off, in a
+     * headset, or for a preset changed mid-session (the report is for the preset it started on)
+     */
+    const deviceReport = {
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      tier: tierOf(settings.graphics),
+      drivingMs: 0,
+      writtenAtMs: 0,
+      valid: true,
+    };
+    const DEVICE_REPORT_MS = 30_000;
+    const writeDeviceReport = () => {
+      if (!deviceReport.valid || deviceReport.drivingMs < 10_000 || !gpuName) return;
+      deviceReport.writtenAtMs = deviceReport.drivingMs;
+      recordSession(browserStore(), { id: deviceReport.id, gpu: gpuName, tier: deviceReport.tier, drivingMs: deviceReport.drivingMs, ...governor.sessionRecord });
+    };
     /** The page's own work per drawn frame (ms): the CPU's side where no GPU timer reads it (desktop WebGL) */
     const frameWork = new FrameWorkWindow();
     /** The headroom reading, refreshed once a second (hasHeadroom) */
@@ -3808,6 +3828,7 @@ export class DriveSession {
       const pg = prev.graphics;
       if (
         g.quality !== pg.quality ||
+        g.minimum !== pg.minimum ||
         g.renderScale !== pg.renderScale ||
         g.upscale !== pg.upscale ||
         g.autoQuality !== pg.autoQuality ||
@@ -3818,6 +3839,12 @@ export class DriveSession {
         rungOrder = undefined;
         // (a weak GPU's start at its floor included)
         const ownLevel = ownStartLevel(g);
+        // Another preset: what was seen so far is kept for the old one, and a new report starts for the new one
+        if (tierOf(g) !== deviceReport.tier) {
+          writeDeviceReport();
+          governor.clearSessionRecord();
+          Object.assign(deviceReport, { id: `${deviceReport.id}+`, tier: tierOf(g), drivingMs: 0, writtenAtMs: 0 });
+        }
         governor.reset(ladderLength(g), ownLevel);
         pipelineCapped = false;
         // (and the resolution steps wait again: the change may hitch)
@@ -9773,6 +9800,10 @@ export class DriveSession {
           }
           const event = governor.frame(nowMs, drawIntervalMs, budgetMs, cpuPressure(), headroomNow);
           if (event) onQualityEvent(event, nowMs);
+          if (drawIntervalMs > 0 && drawIntervalMs < 1000) {
+            deviceReport.drivingMs += drawIntervalMs;
+            if (deviceReport.drivingMs - deviceReport.writtenAtMs >= DEVICE_REPORT_MS) writeDeviceReport();
+          }
           // Ultra's transparency rung built beside the frames (never holding the picture), a few seconds into the drive
           // (the keys settled) with nothing else compiling, in idle time (the start's grace is 20 s)
           if (
@@ -9923,6 +9954,7 @@ export class DriveSession {
 
     this.teardown = () => {
       endClipNow?.(false);
+      writeDeviceReport();
       disposed = true;
       releaseBridgeProvider("race", bridgeRace);
       // The sheet's uploader holds this session's renderer

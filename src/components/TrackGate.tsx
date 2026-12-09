@@ -17,6 +17,8 @@ import {
   browserStore,
   classifyRenderer,
   finishTrackLoad,
+  knownRenderer,
+  readWebGPUFailure,
   pageStartRenderer,
   takeCrashedTrackLoad,
   takeSafeStart,
@@ -32,6 +34,8 @@ import { inDesktopApp } from "@/components/account/format";
 import { isStoreBuild } from "@/lib/store-mode";
 import { mobileClassGpu } from "@/lib/vr/headset";
 import { loadPlayerSettings, savePlayerSettings } from "@/lib/settings/player-settings";
+import { planStart, setTierOffer, tierOf, writeProfile, type DeviceTier } from "@/lib/render/device-tier";
+import { probeWebGPU } from "@/lib/render/webgpu-support";
 import { askForControllerInput, assessBrowser, readBrowserEnv, type BrowserFeature, type BrowserSupport } from "@/lib/browser-support";
 
 /** How long the "couldn't load" notice stays up (ms) */
@@ -56,12 +60,12 @@ function pageStartGpu(store: Store, touch: boolean): GpuClass {
  * saved preset goes to Low once, and the line says why. Null when there is nothing to say. `xbox`: an Xbox's Edge,
  * which gets the weak GPU's first start for its memory (browser-support.ts).
  */
-function applySafeStart(store: Store, gpu: GpuClass, touch: boolean, xbox: boolean): string | null {
-  if (!takeSafeStart(store, Date.now()).switchToLow) return applyWeakGpuStart(store, gpu, touch, xbox);
+function applySafeStart(store: Store, gpu: GpuClass, touch: boolean, xbox: boolean): { line: string | null; safe: boolean } {
+  if (!takeSafeStart(store, Date.now()).switchToLow) return { line: applyWeakGpuStart(store, gpu, touch, xbox), safe: false };
   const saved = loadPlayerSettings();
-  if (saved.graphics.quality === "low") return tr("game.trackGate.safeStart");
+  if (saved.graphics.quality === "low") return { line: tr("game.trackGate.safeStart"), safe: true };
   savePlayerSettings({ ...saved, graphics: { ...saved.graphics, quality: "low" } });
-  return tr("game.trackGate.graphicsLow");
+  return { line: tr("game.trackGate.graphicsLow"), safe: true };
 }
 
 /**
@@ -73,10 +77,52 @@ function applyWeakGpuStart(store: Store, gpu: GpuClass, touch: boolean, xbox: bo
   const saved = loadPlayerSettings();
   if (!takeWeakGpuStart(store, xbox ? "weak" : gpu, saved.graphics, touch)) return null;
   // An Xbox's GPU is no weak chip: Medium is for Edge's memory there
-  savePlayerSettings({ ...saved, graphics: { ...saved.graphics, quality: xbox ? "medium" : weakGpuStartPreset(gpu), autoQuality: true } });
+  // A CPU rasteriser starts on Minimum (device-tier.ts), capped at 30 fps
+  const minimum = !xbox && gpu === "software";
+  savePlayerSettings({
+    ...saved,
+    graphics: { ...saved.graphics, quality: xbox ? "medium" : weakGpuStartPreset(gpu), minimum, ...(minimum ? { fpsCap: 30 as const } : {}), autoQuality: true },
+  });
   if (xbox) return tr("game.browserSupport.xboxGraphics");
   // A CPU rasteriser gets its own notice at once (graphics acceleration off): one message, not two
   return gpu === "software" ? null : tr("game.trackGate.weakGpu");
+}
+
+/** A tier's name as the Settings tiles say it */
+const tierName = (tier: DeviceTier) => tr(`settings.rows.quality.options.${tier}`);
+
+/**
+ * The device's preset (device-tier.ts): the sessions since the last start folded in, and the saved graphics moved
+ * where the game chooses them (a first start, a new GPU, room to spare, frames slow at the floor), or a step up offered
+ * where the player chose. Before the simulator reads the settings. `safe`: a GPU reset's safe start moved the graphics
+ * this start, and they stay where it put them
+ */
+async function applyDeviceTier(store: Store, gpu: GpuClass, touch: boolean, safe: boolean): Promise<string | null> {
+  if (!store) return null;
+  // Ultra draws on WebGL in Firefox for now (webgpu-renderer.ts webgpuHeldBackInFirefox): no move up to it there
+  const firefox = /\bFirefox\//.test(navigator.userAgent) && !/\bSeamonkey\//i.test(navigator.userAgent);
+  const webgpu = !touch && !firefox && (await probeWebGPU()) && readWebGPUFailure(store, Date.now()) === null;
+  const gpuName = knownRenderer(store);
+  const gpuClass = gpu !== "unknown" ? gpu : classifyRenderer(gpuName);
+  const saved = loadPlayerSettings();
+  const plan = planStart(store, { gpuName, gpuClass, touch, webgpu, graphics: saved.graphics });
+  writeProfile(store, plan.profile);
+  let line: string | null = null;
+  if (plan.apply && !safe) {
+    const g = saved.graphics;
+    // Minimum caps the frames at 30; moving off it lifts the cap again
+    const fpsCap = plan.apply.minimum ? 30 : g.minimum ? 0 : g.fpsCap;
+    savePlayerSettings({ ...saved, graphics: { ...g, ...plan.apply, fpsCap, autoQuality: true } });
+    const tier = tierOf(plan.apply);
+    console.info(`[gpu] graphics ${tierOf(g)} -> ${tier} (${plan.moved})`);
+    // A CPU rasteriser's first start has its own notice (graphics acceleration off): one message, not two
+    if (!(plan.moved === "start" && gpuClass === "software")) {
+      line = tr(plan.moved === "up" ? "game.trackGate.tierUp" : plan.moved === "down" ? "game.trackGate.tierDown" : "game.trackGate.tierStart", { tier: tierName(tier) });
+    }
+  }
+  // Offered in the title menu (LibreCorsaSimulator), where the settings it would change live
+  setTierOffer(plan.offer ? { current: tierOf(saved.graphics), next: plan.offer } : null);
+  return line;
 }
 
 /** The line for a feature the game starts without */
@@ -240,8 +286,14 @@ export const TrackGate: React.FC = () => {
     const store = browserStore();
     const touch = mobileClassGpu();
     const gpu = pageStartGpu(store, touch);
-    const notice = applySafeStart(store, gpu, touch, support.xbox);
+    const { line: notice, safe } = applySafeStart(store, gpu, touch, support.xbox);
     const notices = [...(notice ? [notice] : []), ...browserNotices(support)];
+    // The device's preset (device-tier.ts), settled before the circuit and the simulator start
+    const tierReady = applyDeviceTier(store, gpu, touch, safe)
+      .then((line) => {
+        if (line) setStartNotices((prev) => [...new Set([...prev, line])]);
+      })
+      .catch((err) => console.warn("[gpu] device tier:", err));
     // Added to, not replaced: a second run of this effect (React's dev double run) finds the one-time start already taken
     if (notices.length) setStartNotices((prev) => [...new Set([...prev, ...notices])]);
     const advice = pageStartAdvice(store, gpu, touch);
@@ -251,8 +303,7 @@ export const TrackGate: React.FC = () => {
       setStartAdvice(advice);
     }
     // The installed mod packages' circuits and cars join the lists first: a stored choice may name one of them
-    void loadMods()
-      .catch((err) => console.error("Mod loading failed:", err))
+    void Promise.all([loadMods().catch((err) => console.error("Mod loading failed:", err)), tierReady])
       .then(() => {
         // A copy of the repository without the hosted circuits and cars, and no mod package with one of its own
         if (TRACKS.length === 0) {
