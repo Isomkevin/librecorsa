@@ -110,15 +110,30 @@ LibreCorsa, fetched fail-tolerantly; a developer overlay.
 
 Next, in order:
 
-1. **Ghost clones**: an AI driver that drives like you, learned from your laps. The parametric clone is in (8 December
-   2026: your corner speeds, braking, consistency and mistakes, per corner, within 0.6 % of its teacher's lap time);
-   next, your lines, then a small neural clone for stronger PCs, then clones you can share.
-2. **The Overlord**: an AI game master that builds your next race and tests it against your clone before you drive it.
-   The first version is in (8 December 2026): it models how you drive by kind of corner, so your clone carries to
-   circuits you never drove (within 0.6 % of lap time in the experiment); it picks circuits rich in your weakest kind
-   of corner, calibrates the field against your clone, races the clone there headless until the race is close, and
-   lets a local AI choose among the tested races within checked limits. Next: conditions and rivals with memory,
-   ordering a new circuit from the generator, and racing your carried-over clone in the race it built.
+1. **The Overlord, second version, with ghost clones grown alongside it** (decided 8 December 2026). The first
+   Overlord is in: it models how you drive by kind of corner, so your clone carries to circuits you never drove
+   (within 0.6 % of lap time in the experiment), picks circuits rich in your weakest kind of corner, calibrates the
+   field against your clone, races the clone there headless until the race is close, and lets a local AI choose among
+   the tested races within checked limits. The second version:
+   - **a personality**: the Overlord is a character with a voice and a manner of its own, consistent from race to
+     race, that briefs you, taunts or praises you, and remembers what it set you and how you did; the personality
+     shapes how it speaks and what it favours, never what the race allows;
+   - **your clone in the race it builds**, carried over from the player model on circuits you have not driven;
+   - **conditions and rivals with memory**: weather and time of day, and AI rivals you keep meeting;
+   - **circuits made for you**: a new circuit ordered from the generator, rich in your weakest kind of corner;
+   - **the braking reading fixed**, so early or gentle braking counts as a weakness, and a fairer test grid;
+   - and the ghost clones' next steps with it: **your lines**, a **small neural clone** for stronger PCs, and
+     **clones you can share**.
+2. **The Dungeon & Games AI SDK** (decided 8 December 2026): the race engineer, the clones and the Overlord lifted
+   into a separate repository under D&G's own copyright and a commercial licence, with Overline as its live demo.
 3. **Local speech recognition** for the radio, so voice questions stay on the machine.
 4. **The local MCP bridge**, then the **Overline Services** protocol and a first Overline Cloud service (coaching).
-5. **The research environment**: Overline as a packaged environment for agents and world models.
+5. **The research environment**: Overline as a packaged environment for agents and world models. Its paths to money,
+   to keep in mind in everything we publish about it:
+   - a packaged environment licensed to universities and AI labs;
+   - competitions (driving agents, behaviour cloning), with sponsors;
+   - open-source AI and research grants;
+   - sponsorship from local-AI and hardware companies that want showcase demos.
+6. **Content monetisation**: undecided, to be thought through (see the business model above).
+
+How to deploy Overline, and where: [DEPLOY.md](DEPLOY.md).

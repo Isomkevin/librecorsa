@@ -10,6 +10,8 @@ Everything here is maintained alongside the source code and published at [docs.l
   games and world models; how it sustains itself; where the open code ends and paid services begin. (These docs are
   LibreCorsa's, kept as they are while Overline's own are written.)
 
+- [Deploying Overline](DEPLOY.md): where and how to put the game on the web, the settings a public copy needs,
+  the local AI on a deployed copy, the optional online side, and the checks before and after.
 - [FAQ](FAQ.md): short answers on what LibreCorsa is, playing it, the cars and circuits, and the licence.
 - [Features](FEATURES.md): everything in the game: the physics, the cars and circuits, the ways to race, and the hardware it works with.
 

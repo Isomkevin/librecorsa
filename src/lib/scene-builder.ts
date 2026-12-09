@@ -1286,10 +1286,16 @@ export function buildCircuitScene(
         const inward = s0.binormal.clone().multiplyScalar(-side);
 
         // Left wall (side = -1): +s reads left-to-right; right wall (side = +1): -s reads left-to-right
+        // Its back, a few centimetres behind, carries the boards again running the other way along the whole wall (the
+        // texture's u negated, not each segment flipped), so they read left-to-right from outside the circuit too (the trackside TV cameras, the helicopter), never mirrored
+        const outward = inward.clone().negate();
+        const back = (p: THREE.Vector3) => p.clone().addScaledVector(outward, 0.04);
         if (side === -1) {
           pushQuad(bot0, bot1, top0, top1, inward, dist0 / panelCycleM, dist1 / panelCycleM, 0, 1);
+          pushQuad(back(bot0), back(bot1), back(top0), back(top1), outward, -dist0 / panelCycleM, -dist1 / panelCycleM, 0, 1);
         } else {
           pushQuad(bot1, bot0, top1, top0, inward, -dist1 / panelCycleM, -dist0 / panelCycleM, 0, 1);
+          pushQuad(back(bot1), back(bot0), back(top1), back(top0), outward, dist1 / panelCycleM, dist0 / panelCycleM, 0, 1);
         }
       }
     }

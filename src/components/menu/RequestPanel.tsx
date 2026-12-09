@@ -26,13 +26,14 @@ import {
   PERMISSION_WRITTEN,
   REQUEST_LIMITS,
 } from "@/lib/feedback/request-rules";
+// Overline's own issues (NEXT_PUBLIC_REPO_URL), never LibreCorsa's: its players' reports are about this game
+import { REPO_URL } from "@/lib/site";
 
 /**
  * Feedback goes to GitHub as a pre-filled issue form (.github/ISSUE_TEMPLATE): bug-report.yml, wheel-report.yml,
  * idea.yml and content-request.yml. The query keys below are those forms' field ids. GitHub only pre-fills text
  * fields from the URL, so every value is sent as plain text.
  */
-const REPO_URL = "https://github.com/librecorsa/librecorsa";
 
 const KINDS = ["Bug", "Wheel", "Idea", "Car", "Track"] as const;
 export type FeedbackKind = (typeof KINDS)[number];

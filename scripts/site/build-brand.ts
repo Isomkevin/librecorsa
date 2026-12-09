@@ -26,7 +26,7 @@ import { fullLockup, svgDoc } from "./brand/svg";
 
 const PUBLIC = join(process.cwd(), "public");
 const BRANDING = join(PUBLIC, "branding");
-const TITLE = "LibreCorsa";
+const TITLE = "Overline";
 
 /**
  * A full-bleed void square with the emblem centred and scaled so its farthest drawn pixel stays inside the safe

@@ -5,6 +5,7 @@ export const PAGES = [
   { source: "docs/FAQ.md", slug: "faq" },
   { source: "docs/FEATURES.md", slug: "features" },
   { source: "docs/VISION.md", slug: "vision" },
+  { source: "docs/DEPLOY.md", slug: "deploy" },
   { source: "docs/CONTROLS.md", slug: "playing/controls", group: "Playing" },
   { source: "docs/DRIVING.md", slug: "playing/driving", group: "Playing" },
   { source: "docs/ONLINE.md", slug: "playing/online", group: "Playing" },

@@ -1,7 +1,7 @@
 # Overline
 
 **An AI-driven racing simulator that runs in your browser.** A small R&D project of Dungeon & Games (D&G), LESOM Dynamics
-Venture Studio's umbrella project for AI in games, exploring AI in games and world models: read the [vision](docs/VISION.md) for what Overline is for, how it is meant to sustain itself,
+Venture Studio's umbrella project for AI in games, exploring AI in games and world models: read the [vision](docs/VISION.md) for what Overline is for (and [DEPLOY.md](docs/DEPLOY.md) to put it online), how it is meant to sustain itself,
 and where the open code ends and paid services begin.
 
 Overline is built on [LibreCorsa](https://github.com/librecorsa/librecorsa) by Alp Yalay: it runs LibreCorsa's 500 Hz

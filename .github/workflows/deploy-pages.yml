@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   test:
+    # Overline: LibreCorsa's own site; a fork deploys with deploy-overline.yml (docs/DEPLOY.md)
+    if: github.repository == 'librecorsa/librecorsa'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -58,6 +60,8 @@ jobs:
         run: go vet ./... && go test -race ./...
 
   cloudflare:
+    # Overline: LibreCorsa's own site; a fork deploys with deploy-overline.yml (docs/DEPLOY.md)
+    if: github.repository == 'librecorsa/librecorsa'
     runs-on: ubuntu-latest
     needs: test
     environment:
@@ -136,6 +140,8 @@ jobs:
           npx wrangler deploy -c cloudflare/www/wrangler.jsonc
 
   redirect:
+    # Overline: LibreCorsa's own site; a fork deploys with deploy-overline.yml (docs/DEPLOY.md)
+    if: github.repository == 'librecorsa/librecorsa'
     runs-on: ubuntu-latest
     needs: cloudflare
     permissions:

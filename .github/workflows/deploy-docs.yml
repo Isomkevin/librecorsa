@@ -23,6 +23,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Overline: LibreCorsa's own site; a fork deploys with deploy-overline.yml (docs/DEPLOY.md)
+    if: github.repository == 'librecorsa/librecorsa'
     runs-on: ubuntu-latest
     defaults:
       run:
