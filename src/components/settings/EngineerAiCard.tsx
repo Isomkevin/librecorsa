@@ -5,6 +5,7 @@ import { listModels, PROVIDER_DEFAULT_URL, type EngineerAiProvider } from "@/lib
 import { SettingsCard } from "./fields";
 import { useSettingsEnv } from "./env";
 import { CloudPanel } from "./CloudPanel";
+import { VoiceChoice } from "./VoiceChoice";
 
 /**
  * Settings > Audio > Race engineer AI: which local AI answers the radio (Ollama, or any OpenAI-compatible server such
@@ -90,10 +91,9 @@ export function EngineerAiCard() {
         )}
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={ai.voiceInput} onChange={(e) => set({ voiceInput: e.target.checked })} />
-          <span>
-            Ask by voice too <span className="text-white/50">(the browser's speech recognition: Chrome and Edge send the audio to their own servers; typing stays on this computer)</span>
-          </span>
+          <span>Ask by voice too</span>
         </label>
+        {ai.voiceInput && <VoiceChoice engine={ai.voiceEngine ?? "local"} onEngine={(v) => set({ voiceEngine: v })} />}
       </div>
     </SettingsCard>
   );

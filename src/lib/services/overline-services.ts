@@ -37,9 +37,18 @@ export interface Capabilities {
   service: string;
   chat: { available: boolean; purposes: string[]; maxOutputTokens: number };
   credits: { starter: number; packs: Pack[]; providers: PayProvider[] };
+  /** The store, marketplace, sponsors and generators, when the server has them (docs/SERVICES.md "Commerce") */
+  commerce?: {
+    forSale: boolean;
+    licenceKey: string;
+    store: string;
+    market: { listings: string; catalogue: string; kinds: string[]; maxBytes: number; creatorShare: Record<string, number> };
+    sponsors: string | null;
+    generators: { endpoint: string; tools: string[]; perDay: Record<string, number> };
+  };
 }
 
-export type ServicesPurpose = "default" | "engineer" | "overlord" | "coach";
+export type ServicesPurpose = "default" | "engineer" | "overlord" | "coach" | "creator";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; reason: string; code?: string; status?: number };
 
@@ -96,6 +105,27 @@ async function call<T>(base: string, path: string, init: { method?: string; key?
   } finally {
     clearTimeout(timer);
     init.signal?.removeEventListener("abort", stop);
+  }
+}
+
+/** A request to the connected server, with this browser's account key; `null` key: without it */
+export async function servicesRequest<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal; anonymous?: boolean } = {}): Promise<Result<T>> {
+  const c = servicesConnection();
+  if (!c) return { ok: false, reason: "not connected to an Overline Cloud server" };
+  return call<T>(c.url, path, { ...init, key: init.anonymous ? undefined : c.key });
+}
+
+/** Sends a file (a mod package's zip) to the connected server, as the request's whole body */
+export async function servicesUpload<T>(path: string, file: Blob, signal?: AbortSignal): Promise<Result<T>> {
+  const c = servicesConnection();
+  if (!c) return { ok: false, reason: "not connected to an Overline Cloud server" };
+  try {
+    const res = await fetch(`${c.url}${path}`, { method: "PUT", headers: { "content-type": "application/zip", authorization: `Bearer ${c.key}` }, body: file, signal });
+    const data = (await res.json().catch(() => ({}))) as T & { error?: { code?: string; message?: string } };
+    if (!res.ok) return { ok: false, reason: data.error?.message ?? `HTTP ${res.status}`, code: data.error?.code, status: res.status };
+    return { ok: true, value: data };
+  } catch (e) {
+    return { ok: false, reason: `could not reach the server (${e instanceof Error ? e.message : String(e)})` };
   }
 }
 

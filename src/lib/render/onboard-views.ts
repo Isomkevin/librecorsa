@@ -26,6 +26,8 @@ const OVER_WHEEL: Readonly<Record<CarId, OverWheelView>> = {
   // the eye, its screen live. The lens just ahead of the eye, looking down over the rim: the screen in the lower middle
   "overline-or26": { fromEye: [0, -0.02, 0.08], pitchDeg: -22, fovDeg: 58 },
   "overline-or25": { fromEye: [0, -0.02, 0.08], pitchDeg: -22, fovDeg: 58 },
+  // The generated GT (build_gt.py): its wheel's centre 0.42 m ahead of the eye, the rim to 0.45 m; the lens past it
+  "overline-gt": { fromEye: [0, 0.0, 0.52], pitchDeg: -5, fovDeg: 58 },
   // Both GT3 cameras sit ahead of everything the wheel sweeps (the near plane is 12 cm), so no grip crosses the lens
   "amg-gt3": { fromEye: [0, 0.02, 0.56], pitchDeg: -4, fovDeg: 58 },
   "bmw-m4-gt3": { fromEye: [0, 0.02, 0.62], pitchDeg: -7, fovDeg: 58 },

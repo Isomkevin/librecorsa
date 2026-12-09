@@ -169,7 +169,8 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     discipline: "road",
     tier: 3,
     region,
-    cars: ["bmw-m4-gt3", "amg-gt3"],
+    // Overline's own GT first: listed in every build (the M4 and AMG are licensed for non-commercial use only)
+    cars: ["overline-gt", "bmw-m4-gt3", "amg-gt3"],
     calendar:
       region === "americas"
         ? ["vir", "watkins_glen", "riverside", "vir_grand_east", "bridgehampton", "vir_grand_west"]

@@ -70,3 +70,62 @@ A client checks `protocol` starts with `overline-services/1` before anything els
 
 Credits are only ever added when the provider's own API confirms the payment, for the right amount in the right
 currency, once. Providers' notifications only prompt that check.
+
+## Commerce
+
+Everything below is optional for a service, and a service in its research build (`capabilities.commerce.forSale`
+false) sells nothing: `POST /v1/checkout`, `/v1/store/checkout` and `/v1/market/{id}/checkout` answer
+`403 not_for_sale`, the store lists items without prices, and only free listings are taken.
+
+`GET /v1/capabilities` adds:
+
+```json
+"commerce": {
+  "forSale": true,
+  "licenceKey": "<Ed25519 public key, 32 bytes, base64url>",
+  "store": "/v1/store",
+  "market": { "listings": "/v1/market", "catalogue": "/v1/market/catalogue.json", "kinds": ["car", "circuit", "livery", "challenge", "mixed"], "maxBytes": 67108864, "creatorShare": { "none": 0.8, "creator": 0.85, "studio": 0.88 } },
+  "sponsors": "/v1/sponsors",
+  "generators": { "endpoint": "/v1/generate", "tools": ["circuit", "livery", "campaign"], "perDay": { "none": 5, "creator": 50, "studio": 300 } }
+}
+```
+
+### Store and licences
+
+- `GET /v1/store` (key optional) → `{"forSale", "skus": [{"id", "kind": "pack" | "plan", "label", "description", "prices", "grants", "owned"}], "plan", "providers"}`
+- `POST /v1/store/checkout` `{"sku", "provider", "currency", "phone"?, "email"?}` → as `POST /v1/checkout`; poll
+  `GET /v1/checkout/{reference}` the same way. Content is granted, not credits (a plan may add credits too).
+- `GET /v1/me/licence` → `{"licence": "<payload>.<signature>", "publicKey", "items": [{"id", "exp"?}]}`. The payload
+  (base64url JSON) is `{"v": 1, "service", "account", "items", "issued", "until"}`; the signature is Ed25519 over the
+  payload's bytes. A client checks it against a key it pinned (or the service's `licenceKey`), keeps it, and fetches a
+  fresh one after `until`; offline it keeps trusting the last good one.
+- `GET /v1/licence-key` → `{"publicKey", "alg": "Ed25519"}`
+
+### Marketplace
+
+- `GET /v1/market?kind=&q=` (key optional) → `{"listings": [{"id", "packageId", "kind", "title", "description", "version", "license", "creator", "prices", "paid", "owned", "bytes", "counts", "downloads", "updated"}]}`
+- `GET /v1/market/catalogue.json` → a mod catalogue (the game's format 1) of the live free listings.
+- `GET /v1/me/catalogue` → `{"url"}`: this account's own catalogue, which adds the paid listings it owns; its links
+  work without the account key, so the game's mod panel reads it like any catalogue.
+- `POST /v1/market` `{"packageId", "kind", "title", "description"?, "version", "license", "contentHash", "prices"?, "rights": {"ownWork" | "licensed": true, "statement", "sources"?}, "provenance"?, "checks"?}` → `201 {"id", "status": "awaiting", "upload"}`.
+  The same package id again is a new version (back to review).
+- `PUT /v1/market/{id}/file` (body: the package's zip) → `{"status": "pending", "sha256", "bytes", "counts"}`. Its
+  `mod.json` must name the listing's package and version.
+- `GET /v1/market/{id}/file` → the zip: free and live for anyone; paid to its owner and creator (`402 not_owned` otherwise).
+- `POST /v1/market/{id}/checkout` → as the store's checkout.
+- `POST /v1/market/{id}/report` `{"reason", "contact"?}` (no key) → `201`: a rights holder's report, answered within 48 hours.
+- `GET /v1/me/listings`, `GET /v1/me/earnings` → a creator's listings (with review status and notes) and earnings.
+
+### Sponsors
+
+- `GET /v1/sponsors?region=KE` → `{"slots": [{"id", "kind", "sponsor", "text", "image", "link", "colours", "ends"}]}`: the slots running now.
+- `POST /v1/sponsors/reach` `{"counts": {"<slot id>": 12}}` (no key) → counted per slot and day. Send nothing that
+  identifies a player.
+
+### Generators
+
+`POST /v1/generate` `{"tool": "circuit" | "livery" | "campaign", "prompt"}` → `{"tool", "result", "model", "cost", "credits", "left"}`.
+`result` is checked data: a circuit is a track generator spec (`seed`, `lengthM`, `widthM`, `corners`, `character`,
+`direction`, `elevationM`, `name`, `story`), a livery a GT3 livery (`pattern`, colours, invented sponsor names), a
+campaign an Overlord campaign (`title`, `intro`, 3 to 6 `events`). `429 allowance` past the day's allowance;
+`502 bad_output` when the model's answer could not be used (nothing is counted against the allowance).

@@ -67,7 +67,7 @@ import { HeldContacts, touchOtherPlayers } from "@/lib/sim/online-contacts";
 import type { GroundHit } from "@/lib/sim/f12026-car/TrackColliderQuery";
 import { DEFAULT_SURFACE_TABLE } from "@/lib/sim/track-surfaces";
 import { carPhysics } from "@/lib/cars/f1-mod-physics";
-import { buildCircuitScene } from "@/lib/scene-builder";
+import { buildCircuitScene, setBoardSponsor } from "@/lib/scene-builder";
 import {
   applyGraphicsQuality,
   SUN_CASCADE_CAPACITY,
@@ -124,7 +124,9 @@ import { stretchTimeS } from "@/lib/sim/course-limits";
 import { LiveBrakingGuide } from "@/lib/sim/live-braking-guide";
 import { sampleProfile, type BrakingGuide } from "@/lib/sim/speed-profile";
 import { evaluateDynamicBrakingUrgency } from "@/lib/sim/track-occupancy";
-import { opponentLiveryOf, SimVisualFxManager } from "@/lib/sim/visual-fx";
+import { opponentLiveryOf, setOverlordNemesisSkin, SimVisualFxManager } from "@/lib/sim/visual-fx";
+import { COMMERCIAL, flushSponsorReach, sponsorSeen, sponsorSlots } from "@/lib/commerce/commerce";
+import { releaseBridgeProvider, setBridgeProvider, type BridgeProviders } from "@/lib/ai/mcp-bridge";
 import { AiOpponentField, aiDriversFor, type AiDriverDef } from "@/lib/sim/ai-opponents";
 import { requiresTwoDryCompounds, resolveRaceRules } from "@/lib/sim/race-rules";
 import { rulesForSetup, startAiRace, type RaceSetup } from "@/lib/sim/race-setup";
@@ -1449,6 +1451,8 @@ export class DriveSession {
       // The Overlord's trial: the nemesis it chose is on the grid (overlord-rules.ts), as in its test races
       const trial = activePlanFor(trackId);
       const drivers = withNemesis(aiDriversFor(opponents), trial?.plan.nemesis ?? null);
+      // its nemesis races in the Overlord's own livery, where the car has it (the Overline GT's #66)
+      setOverlordNemesisSkin(trial?.plan.nemesis ?? null);
       const clone = cloneDriver();
       // clones friends shared, in AI cars' places too (never in an Overlord's trial: its field is its own)
       const friends = !trial && raceSetupNow().sharedClones ? sharedRivalsFor(trackId, vehicleNow, [...drivers.map((d) => d.code), "CLN"]) : [];
@@ -5527,6 +5531,42 @@ export class DriveSession {
     const radioUi = typeof document !== "undefined" ? new EngineerRadioUi(container) : null;
     // The Overlord in a trial it set: omens at its marked corners, its sigil and its voice (render/overlord-presence.ts)
     const overlord = new OverlordPresence(typeof document !== "undefined" ? container : null, scene);
+    // Overline's MCP bridge (ai/mcp-bridge.ts): an assistant on this computer reads the race as the engineer does, and
+    // may say a word on the radio; nothing else
+    const bridgeRace: NonNullable<BridgeProviders["race"]> = {
+      state: () => {
+        if (appPhaseNow !== "driving" || disposed) return null;
+        const t = physics.telemetry;
+        const standings = t.race?.standings?.slice(0, 20).map((s, i) => ({
+          position: i + 1,
+          driver: s.name ?? s.driverCode,
+          you: s.isPlayer || undefined,
+          lap: s.lap,
+          gapToLeaderS: Number.isFinite(s.gapToLeaderS) ? Math.round(s.gapToLeaderS * 10) / 10 : undefined,
+          bestLapS: s.bestLapMs ? Math.round(s.bestLapMs) / 1000 : undefined,
+          compound: s.compound,
+          retired: s.retired || undefined,
+        }));
+        return { circuit: trackId, car: carIdNow, ...raceContext(t), ...(standings ? { runningOrder: standings } : {}) };
+      },
+      say: (text) => {
+        if (!disposed) engineer.answer(text, performance.now());
+      },
+    };
+    setBridgeProvider("race", bridgeRace);
+    // Overline: sponsor slots (the commercial build, a server connected): the boards' second panel, and each running
+    // slot counted once per race, with nothing about the player
+    let sponsorRunId: unknown = undefined;
+    let sponsorShown: string[] = [];
+    if (COMMERCIAL) {
+      void sponsorSlots()
+        .then((slots) => {
+          const boards = slots.find((x) => x.kind === "boards");
+          setBoardSponsor(boards ? { id: boards.id, text: boards.text ?? boards.sponsor, colours: boards.colours } : null);
+          sponsorShown = slots.filter((x) => x.kind === "boards" || x.kind === "season").map((x) => x.id);
+        })
+        .catch(() => setBoardSponsor(null));
+    }
     let overlordRunId: unknown = undefined;
     let overlordRecordedRun: unknown = undefined;
     let radioAnswerSource: string | undefined;
@@ -5551,7 +5591,7 @@ export class DriveSession {
           radioAnswerSource = a.source === "ai" ? "local AI" : undefined;
           if (!disposed) engineer.answer(a.text, performance.now());
         });
-      }, settings.audio.engineerAi.voiceInput);
+      }, settings.audio.engineerAi.voiceInput ? (settings.audio.engineerAi.voiceEngine ?? "local") : "off");
     };
     let engineerRunId: unknown = undefined;
     // `?debug=telemetry`: the raw physics beside what the HUD shows, the race state, the commit and the engineer
@@ -9039,6 +9079,11 @@ export class DriveSession {
             overlordRunId = tel.runId;
             overlord.end();
           }
+          if (sponsorShown.length && race && race.phase !== "finished" && sponsorRunId !== tel.runId) {
+            sponsorRunId = tel.runId;
+            for (const id of sponsorShown) sponsorSeen(id);
+            void flushSponsorReach();
+          }
           if (race && !race.multiplayer && !overlord.active && race.phase !== "finished" && overlordRecordedRun !== tel.runId) {
             const trial = activePlanFor(trackId);
             if (trial) overlord.begin(trial.plan, track, readOverlordMemory().wrath);
@@ -9879,6 +9924,7 @@ export class DriveSession {
     this.teardown = () => {
       endClipNow?.(false);
       disposed = true;
+      releaseBridgeProvider("race", bridgeRace);
       // The sheet's uploader holds this session's renderer
       if (liveryTileUploader) releaseLiveryTileUploader(liveryTileUploader);
       // Its opponents' jobs waiting while the player drove go now (each skips: the session is gone); the renderer is

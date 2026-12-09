@@ -30,7 +30,7 @@ import { NISSAN_R32_SKINS, NISSAN_R33_SKINS } from "./classic-skins";
 import { BMW_M1_PROCAR_SKINS, PORSCHE_934_RSR_SKINS, VW_SCIROCCO_SKINS } from "./pfalzdriver-skins";
 import { CHAPARRAL_2D_67_SKINS, CHAPARRAL_2D_SKINS } from "./chaparral-skins";
 import { F1_2007_SKINS, f12007BodyUrl } from "./f1-2007-skins";
-import { AMG_GT3_SKINS, BMW_M4_GT3_SKINS, BMW_M6_GT3_SKINS } from "./gt3-skins";
+import { AMG_GT3_SKINS, BMW_M4_GT3_SKINS, BMW_M6_GT3_SKINS, OVERLINE_GT_SKINS } from "./gt3-skins";
 import { LC_LMDH_SKINS } from "./lmdh-skins";
 import { LIANA_SKINS } from "./liana-skins";
 import type { PortedSkin } from "@/lib/car-builder-2026";
@@ -71,7 +71,8 @@ export type BuiltInCarId =
   | "f1-2007"
   | "ka100"
   | "overline-or26"
-  | "overline-or25";
+  | "overline-or25"
+  | "overline-gt";
 
 /**
  * The kinds of car, one menu category each; a car's year groups it within its class. Class ids live only in code
@@ -826,6 +827,23 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     ownTyreSidewall: true,
     sound: OVERLINE_F1_25_SOUND,
   },
+  // Overline's own GT3 car: body, cabin, wheels and liveries all Overline's (scripts/cars/overline/build_gt.py), on the
+  // GT3 vehicle model, with Overline's synthesised V8. Every build lists it: the default GT for clones and the Overlord
+  {
+    id: "overline-gt",
+    classId: "gt3",
+    title: "Overline GT",
+    sub: "GT3 · front-mid V8 · generated",
+    badge: "OVL GT",
+    quality: "own",
+    credit: OVERLINE_GENERATED_CREDIT("Overline GT"),
+    physics: "amg-gt3",
+    year: 2026,
+    modelUrl: "/cars/overline-gt/model/overline-gt.glb",
+    skins: OVERLINE_GT_SKINS,
+    ownTyreSidewall: true,
+    sound: OVERLINE_V8_GT3_SOUND,
+  },
 ];
 
 /**
@@ -890,9 +908,23 @@ function refill<T>(target: T[], items: readonly T[]): void {
  * so modules that imported them see the change. Call before the menus mount (mods/mod-loader.ts does). A mod car
  * whose id the game already has is skipped: a package never stands in for one of the game's own cars.
  */
+/** The mods' cars and skins last registered, kept so liveries made in the game can be added beside them */
+let lastModCars: readonly CarDefinition[] = [];
+let lastModSkins: ReadonlyMap<string, readonly CarSkin[]> = new Map();
+/** Overline: liveries made in the game (commerce/creator-content.ts), by car id */
+let creatorSkins: ReadonlyMap<string, readonly CarSkin[]> = new Map();
+
+/** Makes `skins` the liveries made in the game, after each car's own and its mods' */
+export function registerCreatorSkins(skins: ReadonlyMap<string, readonly CarSkin[]>): void {
+  creatorSkins = skins;
+  registerModCars(lastModCars, lastModSkins);
+}
+
 export function registerModCars(modCars: readonly CarDefinition[], modSkins: ReadonlyMap<string, readonly CarSkin[]> = new Map()): void {
+  lastModCars = modCars;
+  lastModSkins = modSkins;
   const withSkins = BUILT_IN_CARS.map(asOpenCar).map((c) => {
-    const extra = modSkins.get(c.id);
+    const extra = [...(modSkins.get(c.id) ?? []), ...(creatorSkins.get(c.id) ?? [])];
     // A car with no liveries of its own wears its factory paint: a mod livery joins after it, never in its place
     return extra?.length && c.skins?.length ? { ...c, skins: [...c.skins, ...extra] } : c;
   });
@@ -1082,5 +1114,12 @@ export const anyCarForVehicle = (vehicle: VehicleModelId): CarDefinition | undef
 export const ownF1Body = (vehicle: "lc26" | "lc25" = "lc26"): string | null =>
   carListed(vehicle) && !openCar(vehicle) ? null : (KNOWN_CARS.find((c) => c.physics === vehicle && !c.mod && c.modelUrl)?.modelUrl ?? null);
 
+/**
+ * Overline: the body a vehicle model's AI field, clones and the Overlord race on, when not its first car's: the GT3
+ * model's is Overline's own GT, listed in every build (the AMG and M4 are licensed for non-commercial use only)
+ */
+const VEHICLE_FIELD_CAR: Partial<Record<VehicleModelId, CarId>> = { "amg-gt3": "overline-gt" };
+
 export const carForVehicle = (vehicle: VehicleModelId): CarDefinition =>
+  (VEHICLE_FIELD_CAR[vehicle] ? BY_ID.get(VEHICLE_FIELD_CAR[vehicle]!) : undefined) ??
   KNOWN_CARS.find((c) => c.physics === vehicle && !c.mod) ?? CARS[0] ?? anyCarForVehicle(vehicle) ?? ALL_CARS[0];

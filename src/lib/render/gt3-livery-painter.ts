@@ -30,7 +30,7 @@ const BOTTOM_Y = PORTED_PROJECTION.panels.rear.y; // 1728
 const BOTTOM_H = PORTED_PROJECTION.panels.rear.h; // 320 (0.15625)
 const HALF_W = PORTED_PROJECTION.panels.rear.w; // 1024
 
-export type Gt3CarTarget = "amg-gt3" | "bmw-m4-gt3";
+export type Gt3CarTarget = "amg-gt3" | "bmw-m4-gt3" | "overline-gt";
 
 export type Gt3LiveryPattern =
   | "verstappen"
@@ -170,11 +170,38 @@ export const GT3_BODY_PROFILES: Readonly<Record<Gt3CarTarget, Gt3BodyProfile>> =
     splitterMaxY: 0.0,
     splitterMinZ: 99.0,
   },
+  // Overline's own GT (scripts/cars/overline/build_gt.py): its body measured from the generator's sections
+  "overline-gt": {
+    car: "overline-gt",
+    paintMaterial: "OVERLINE_GT_Paint",
+    min: [-1.065, 0.09, -2.40],
+    max: [1.065, 1.225, 2.43],
+    wingZ1: 0.10,
+    roofZ0: 0.18,
+    roofZ1: 0.52,
+    hoodZ0: 0.65,
+    hoodZ1: 0.98,
+    doorZ0: 0.33,
+    doorZ1: 0.64,
+    rearWheelZ: 0.223,
+    frontWheelZ: 0.773,
+    mirrorZ: 0.63,
+    rockerY: 0.14,
+    doorMidY: 0.38,
+    beltY: 0.69,
+    mirrorY: 0.77,
+    wingY: 0.98,
+    wingRearZ: -1.95,
+    hoodStartZ: 0.74,
+    splitterMaxY: 0.0,
+    splitterMinZ: 99.0,
+  },
 };
 
 export const GT3_BODY_PROFILE_BY_MATERIAL: Readonly<Record<string, Gt3BodyProfile>> = {
   [GT3_BODY_PROFILES["amg-gt3"].paintMaterial]: GT3_BODY_PROFILES["amg-gt3"],
   [GT3_BODY_PROFILES["bmw-m4-gt3"].paintMaterial]: GT3_BODY_PROFILES["bmw-m4-gt3"],
+  [GT3_BODY_PROFILES["overline-gt"].paintMaterial]: GT3_BODY_PROFILES["overline-gt"],
 };
 
 // ---------------------------------------------------------------------------
@@ -237,6 +264,176 @@ export const GT3_LIVERIES: readonly Gt3LiverySpec[] = [
       hoodSub: "AI RACING",
       rear: "OVERLINE",
       fender: ["DUNGEON & GAMES", "RACE ENGINEER", "LOCAL AI"],
+    },
+  },
+
+  // Overline's own GT: its liveries, every name Overline's own
+  {
+    id: "overline_gt_01",
+    car: "overline-gt",
+    name: "#01 Overline",
+    team: "Overline",
+    number: "01",
+    pattern: "mamba",
+    finish: "gloss",
+    swatch: ["#0e101a", "#ccff00", "#29d3ff"],
+    primary: "#0e101a",
+    secondary: "#ccff00",
+    accent: "#29d3ff",
+    highlight: "#ffffff",
+    mirrorColor: "#ccff00",
+    wingColor: "#0e101a",
+    wingText: "OVERLINE",
+    wingTextColor: "#ccff00",
+    carbonExposure: 0.6,
+    plate: { bg: "#ffffff", text: "#0b0e13", headerBg: "#0e101a", headerText: "#ccff00", headerLabel: "OVL", border: "#0e101a" },
+    sponsors: {
+      door: "OVERLINE",
+      doorSub: "DUNGEON & GAMES",
+      hood: "OVERLINE",
+      hoodSub: "AI RACING",
+      rear: "OVERLINE",
+      fender: ["DUNGEON & GAMES", "RACE ENGINEER", "LOCAL AI"],
+    },
+  },
+  {
+    id: "overline_gt_66",
+    car: "overline-gt",
+    name: "#66 The Overlord",
+    team: "The Overlord",
+    number: "66",
+    pattern: "getspeed",
+    finish: "matte",
+    swatch: ["#0a0a0c", "#e0182d", "#e0182d"],
+    primary: "#0a0a0c",
+    secondary: "#e0182d",
+    accent: "#e0182d",
+    highlight: "#ffffff",
+    mirrorColor: "#e0182d",
+    wingColor: "#0a0a0c",
+    wingText: "THE OVERLORD",
+    wingTextColor: "#e0182d",
+    carbonExposure: 0.8,
+    plate: { bg: "#ffffff", text: "#0b0e13", headerBg: "#0a0a0c", headerText: "#e0182d", headerLabel: "OVL", border: "#0a0a0c" },
+    sponsors: {
+      door: "OVERLORD",
+      doorSub: "IT LEARNS YOU",
+      hood: "OVERLORD",
+      hoodSub: "WRATH",
+      rear: "THE OVERLORD",
+      fender: ["OMENS", "NEMESIS", "WRATH"],
+    },
+  },
+  {
+    id: "overline_gt_07",
+    car: "overline-gt",
+    name: "#07 Dungeon & Games",
+    team: "Dungeon & Games",
+    number: "07",
+    pattern: "iron_lynx_lime",
+    finish: "gloss",
+    swatch: ["#f2f5f9", "#7c3aed", "#0e101a"],
+    primary: "#f2f5f9",
+    secondary: "#7c3aed",
+    accent: "#0e101a",
+    highlight: "#ffffff",
+    mirrorColor: "#7c3aed",
+    wingColor: "#f2f5f9",
+    wingText: "DUNGEON & GAMES",
+    wingTextColor: "#7c3aed",
+    carbonExposure: 0.6,
+    plate: { bg: "#ffffff", text: "#0b0e13", headerBg: "#f2f5f9", headerText: "#7c3aed", headerLabel: "OVL", border: "#f2f5f9" },
+    sponsors: {
+      door: "DUNGEON",
+      doorSub: "& GAMES",
+      hood: "D&G",
+      hoodSub: "R&D",
+      rear: "DUNGEON & GAMES",
+      fender: ["LESOM", "OVERLINE", "AI LAB"],
+    },
+  },
+  {
+    id: "overline_gt_14",
+    car: "overline-gt",
+    name: "#14 Nairobi Night",
+    team: "Nairobi Night",
+    number: "14",
+    pattern: "getspeed",
+    finish: "satin",
+    swatch: ["#101828", "#ff7a00", "#f5c542"],
+    primary: "#101828",
+    secondary: "#ff7a00",
+    accent: "#f5c542",
+    highlight: "#ffffff",
+    mirrorColor: "#ff7a00",
+    wingColor: "#101828",
+    wingText: "NAIROBI NIGHT",
+    wingTextColor: "#ff7a00",
+    carbonExposure: 0.6,
+    plate: { bg: "#ffffff", text: "#0b0e13", headerBg: "#101828", headerText: "#ff7a00", headerLabel: "OVL", border: "#101828" },
+    sponsors: {
+      door: "NAIROBI",
+      doorSub: "NIGHT RACING",
+      hood: "NRB",
+      hoodSub: "NIGHT",
+      rear: "NAIROBI NIGHT",
+      fender: ["SAVANNAH", "HIGHLANDS", "RIFT"],
+    },
+  },
+  {
+    id: "overline_gt_22",
+    car: "overline-gt",
+    name: "#22 Savannah Sunset",
+    team: "Savannah Sunset",
+    number: "22",
+    pattern: "express_75",
+    finish: "gloss",
+    swatch: ["#0f7a4a", "#f2f5f9", "#111318"],
+    primary: "#0f7a4a",
+    secondary: "#f2f5f9",
+    accent: "#111318",
+    highlight: "#ffffff",
+    mirrorColor: "#f2f5f9",
+    wingColor: "#0f7a4a",
+    wingText: "RIFT VALLEY",
+    wingTextColor: "#f2f5f9",
+    carbonExposure: 0.6,
+    plate: { bg: "#ffffff", text: "#0b0e13", headerBg: "#0f7a4a", headerText: "#f2f5f9", headerLabel: "OVL", border: "#0f7a4a" },
+    sponsors: {
+      door: "RIFT",
+      doorSub: "VALLEY",
+      hood: "RIFT",
+      hoodSub: "VALLEY",
+      rear: "RIFT VALLEY",
+      fender: ["ESCARPMENT", "LAKES", "PLAINS"],
+    },
+  },
+  {
+    id: "overline_gt_33",
+    car: "overline-gt",
+    name: "#33 Ghost Clone",
+    team: "Ghost Clone",
+    number: "33",
+    pattern: "schubert",
+    finish: "metallic",
+    swatch: ["#c7d0da", "#00d4be", "#10141a"],
+    primary: "#c7d0da",
+    secondary: "#00d4be",
+    accent: "#10141a",
+    highlight: "#ffffff",
+    mirrorColor: "#00d4be",
+    wingColor: "#c7d0da",
+    wingText: "GHOST CLONE",
+    wingTextColor: "#00d4be",
+    carbonExposure: 0.6,
+    plate: { bg: "#ffffff", text: "#0b0e13", headerBg: "#c7d0da", headerText: "#00d4be", headerLabel: "OVL", border: "#c7d0da" },
+    sponsors: {
+      door: "GHOST",
+      doorSub: "YOUR OWN LINE",
+      hood: "CLONE",
+      hoodSub: "RACE YOURSELF",
+      rear: "GHOST CLONE",
+      fender: ["SHARE", "RACE", "BEAT"],
     },
   },
 
@@ -739,8 +936,16 @@ export const GT3_LIVERY_BY_ID: ReadonlyMap<string, Gt3LiverySpec> = new Map(
   GT3_LIVERIES.map((spec) => [spec.id, spec])
 );
 
+/** Overline: liveries made in the game (the Cloud's livery generator: commerce/creator-content.ts), by id */
+const RUNTIME_GT3_LIVERIES = new Map<string, Gt3LiverySpec>();
+
+/** Adds (or replaces) liveries made in the game; their atlases are painted like any other */
+export function registerGt3Liveries(specs: readonly Gt3LiverySpec[]): void {
+  for (const s of specs) RUNTIME_GT3_LIVERIES.set(s.id, s);
+}
+
 export function gt3LiveryById(id: string): Gt3LiverySpec | undefined {
-  return GT3_LIVERY_BY_ID.get(id);
+  return GT3_LIVERY_BY_ID.get(id) ?? RUNTIME_GT3_LIVERIES.get(id);
 }
 
 // ---------------------------------------------------------------------------

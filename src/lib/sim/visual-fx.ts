@@ -2017,6 +2017,19 @@ let lightOpponents: boolean | undefined;
 /** A car's liveries that keep its own body, per livery list */
 const ownBodySkins = new WeakMap<readonly CarSkin[], readonly CarSkin[]>();
 
+/**
+ * Overline: liveries kept for one driver each (the Overline GT's "#33 Ghost Clone" for the player's clone, "#66 The
+ * Overlord" for the Overlord's nemesis), by driver code; no other driver is dealt them. Set by the session as it builds
+ * its field (drive-session.ts)
+ */
+const PINNED_SKINS = new Map<string, string>([["CLN", "overline_gt_33"]]);
+const RESERVED_SKIN_IDS: ReadonlySet<string> = new Set(["overline_gt_33", "overline_gt_66"]);
+/** The Overlord's nemesis for this race (its driver code), or null: it races in the Overlord's own livery */
+export function setOverlordNemesisSkin(code: string | null): void {
+  for (const [k, v] of PINNED_SKINS) if (v === "overline_gt_66") PINNED_SKINS.delete(k);
+  if (code) PINNED_SKINS.set(code, "overline_gt_66");
+}
+
 export function opponentCarSkin(
   vehicle: VehicleModelId | undefined,
   driverCode: string,
@@ -2037,6 +2050,10 @@ export function opponentCarSkin(
     }
   }
   if (!skins || skins.length < 2) return null;
+  const pinned = PINNED_SKINS.get(driverCode);
+  const own = pinned ? skins.find((k) => k.id === pinned) : undefined;
+  if (own) return own;
+  if (skins.some((k) => RESERVED_SKIN_IDS.has(k.id))) skins = skins.filter((k) => !RESERVED_SKIN_IDS.has(k.id));
   // A room's AI drivers each in a skin of their own, none of them the car's first
   if (aiSlot !== null) return skins[aiSlot % skins.length];
   let h = 0;

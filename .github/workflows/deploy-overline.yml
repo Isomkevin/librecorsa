@@ -43,6 +43,9 @@ jobs:
           node scripts/verify/run-verify.mjs race-engineer
           node scripts/verify/run-verify.mjs ghost-clone
           node scripts/verify/run-verify.mjs overlord
+          node scripts/verify/run-verify.mjs voice-words
+          node scripts/verify/run-verify.mjs commerce
+          node scripts/verify/run-verify.mjs mcp-bridge
 
       # Openly licensed cars and music from LibreCorsa's site; if it can't be reached the game ships without them
       - name: Fetch open content

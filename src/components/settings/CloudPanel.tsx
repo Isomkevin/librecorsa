@@ -6,6 +6,7 @@
  * prompts the phone). Everything fails soft: the engineer and the Overlord answer in the game's own words meanwhile.
  */
 import React, { useEffect, useRef, useState } from "react";
+import { COMMERCIAL } from "@/lib/hosted-content";
 import {
   capabilities,
   connectServices,
@@ -119,7 +120,9 @@ export function CloudPanel({ playerName }: { playerName?: string }) {
         ) : null}
         {caps && !caps.chat.available ? <span className="text-white/60"> · no model set up there yet</span> : null}
       </p>
-      {packs.length && providers.length ? (
+      {!COMMERCIAL ? (
+        <p className="text-white/60">This is a research build: nothing is sold in it. Your account has its starter credits, and more can be granted to testers.</p>
+      ) : packs.length && providers.length ? (
         <div className="flex flex-col gap-2 rounded border border-white/10 p-3">
           <span className="text-white/60">Buy credits</span>
           <div className="flex flex-wrap gap-2">

@@ -728,6 +728,75 @@ function createProceduralRunoffTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/**
+ * Overline: the sponsor on the boards' second panel (commerce.ts sponsor slots, the commercial build only); null: the
+ * game's own wordmark. Boards already built are repainted when it changes
+ */
+export interface BoardSponsor {
+  id: string;
+  text: string;
+  colours: readonly string[];
+}
+let boardSponsor: BoardSponsor | null = null;
+const liveBoards = new Set<{ canvas: HTMLCanvasElement; tex: THREE.CanvasTexture }>();
+
+export function setBoardSponsor(next: BoardSponsor | null): void {
+  if (JSON.stringify(next) === JSON.stringify(boardSponsor)) return;
+  boardSponsor = next;
+  for (const b of liveBoards) {
+    const ctx = b.canvas.getContext("2d");
+    if (!ctx) continue;
+    drawBoardPanel2(ctx);
+    b.tex.needsUpdate = true;
+  }
+}
+
+const drawBoardWordmark = (ctx: CanvasRenderingContext2D, panelX: number, mainColor: string, orgColor: string) => {
+  ctx.font = "900 96px system-ui, -apple-system, sans-serif";
+  ctx.textBaseline = "middle";
+  // the game's wordmark in two colours, as the logo draws it (OVER + LINE)
+  const wMain = ctx.measureText("OVER").width;
+  const wOrg = ctx.measureText("LINE").width;
+  const startX = panelX + 540 - (wMain + wOrg) * 0.5;
+  ctx.textAlign = "left";
+  ctx.fillStyle = mainColor;
+  ctx.fillText("OVER", startX, 132);
+  ctx.fillStyle = orgColor;
+  ctx.fillText("LINE", startX + wMain, 132);
+};
+
+/** Panel 2 (1024..2048): crisp white + dark OVERLINE with red accent, or the sponsor's name in its colours */
+function drawBoardPanel2(ctx: CanvasRenderingContext2D): void {
+  const sp = boardSponsor;
+  const bg = sp ? (sp.colours[0] ?? "#f4f7fb") : "#f4f7fb";
+  ctx.fillStyle = bg;
+  ctx.fillRect(1024, 0, 1024, 256);
+  ctx.fillStyle = sp ? (sp.colours[1] ?? "#11151d") : "#11151d";
+  ctx.fillRect(1024, 0, 1024, 18);
+  ctx.fillRect(1024, 238, 1024, 18);
+  ctx.fillStyle = "#ccff00";
+  ctx.beginPath();
+  ctx.moveTo(1024, 18);
+  ctx.lineTo(1078, 18);
+  ctx.lineTo(1050, 238);
+  ctx.lineTo(1024, 238);
+  ctx.closePath();
+  ctx.fill();
+  if (!sp) return drawBoardWordmark(ctx, 1024, "#11151d", "#dc2626");
+  // the sponsor's name, as large as fits the panel
+  const text = sp.text.toUpperCase().slice(0, 24);
+  let size = 104;
+  ctx.font = `900 ${size}px system-ui, -apple-system, sans-serif`;
+  while (ctx.measureText(text).width > 860 && size > 40) ctx.font = `900 ${(size -= 6)}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  // light text on a dark board, dark on a light one
+  const hex = bg.replace("#", "");
+  const lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) / 255 : 1;
+  ctx.fillStyle = sp.colours[2] ?? (lum > 0.55 ? "#11151d" : "#f8fafc");
+  ctx.fillText(text, 1024 + 540, 132);
+}
+
 function createProceduralBoardTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
@@ -735,7 +804,7 @@ function createProceduralBoardTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
   if (ctx) {
     // Two contrasting panels tiled seamlessly along every perimeter barrier, ad-board and gantry
-    // Panel 1 (0..1024): charcoal + electric lime LIBRECORSA.ORG
+    // Panel 1 (0..1024): charcoal + electric lime OVERLINE, always the game's own
     ctx.fillStyle = "#11151d";
     ctx.fillRect(0, 0, 1024, 256);
     ctx.fillStyle = "#ccff00";
@@ -749,42 +818,17 @@ function createProceduralBoardTexture(): THREE.CanvasTexture {
     ctx.lineTo(0, 238);
     ctx.closePath();
     ctx.fill();
-    const drawWordmark = (panelX: number, mainColor: string, orgColor: string) => {
-      ctx.font = "900 96px system-ui, -apple-system, sans-serif";
-      ctx.textBaseline = "middle";
-      // the game's wordmark in two colours, as the logo draws it (OVER + LINE)
-      const wMain = ctx.measureText("OVER").width;
-      const wOrg = ctx.measureText("LINE").width;
-      const startX = panelX + 540 - (wMain + wOrg) * 0.5;
-      ctx.textAlign = "left";
-      ctx.fillStyle = mainColor;
-      ctx.fillText("OVER", startX, 132);
-      ctx.fillStyle = orgColor;
-      ctx.fillText("LINE", startX + wMain, 132);
-    };
-    drawWordmark(0, "#f8fafc", "#ccff00");
-
-    // Panel 2 (1024..2048): crisp white + dark OVERLINE with red accent
-    ctx.fillStyle = "#f4f7fb";
-    ctx.fillRect(1024, 0, 1024, 256);
-    ctx.fillStyle = "#11151d";
-    ctx.fillRect(1024, 0, 1024, 18);
-    ctx.fillRect(1024, 238, 1024, 18);
-    ctx.fillStyle = "#ccff00";
-    ctx.beginPath();
-    ctx.moveTo(1024, 18);
-    ctx.lineTo(1078, 18);
-    ctx.lineTo(1050, 238);
-    ctx.lineTo(1024, 238);
-    ctx.closePath();
-    ctx.fill();
-    drawWordmark(1024, "#11151d", "#dc2626");
+    drawBoardWordmark(ctx, 0, "#f8fafc", "#ccff00");
+    drawBoardPanel2(ctx);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.anisotropy = 16;
+  const live = { canvas, tex };
+  liveBoards.add(live);
+  tex.addEventListener("dispose", () => liveBoards.delete(live));
   return tex;
 }
 

@@ -5,6 +5,10 @@
  * spoken.
  */
 import type { EngineerCall } from "@/lib/sim/race-engineer";
+import { localStt, localSttSupported, recordMic, type Recording } from "@/lib/ai/speech/local-stt";
+
+/** How a question is asked by voice: not at all, the browser's own recogniser, or Whisper on this computer */
+export type VoiceMode = "off" | "browser" | "local";
 
 type Recognition = {
   lang: string;
@@ -32,6 +36,8 @@ export class EngineerRadioUi {
   private readonly status: HTMLSpanElement;
   private captionTimer = 0;
   private recognition: Recognition | null = null;
+  private recording: Recording | null = null;
+  private transcribing = false;
   private onAsk: ((q: string) => void) | null = null;
 
   constructor(private readonly host: HTMLElement) {
@@ -65,7 +71,22 @@ export class EngineerRadioUi {
       e.preventDefault();
       this.send(this.input.value);
     });
+    // typing instead of speaking: the recording is dropped
+    this.input.addEventListener("input", () => {
+      if (this.recording && this.input.value.replace(/`/g, "").trim()) {
+        this.recording.cancel();
+        this.recording = null;
+        this.status.textContent = "";
+      }
+    });
     this.input.addEventListener("keydown", (e) => {
+      // while recording, the radio key (or Enter) in the box sends what was said, and is not typed
+      if ((this.recording || this.transcribing) && (e.key === "`" || e.code === "Backquote" || e.key === "Enter") && !this.input.value.replace(/`/g, "").trim()) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.recording) void this.finishRecording();
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
@@ -87,9 +108,15 @@ export class EngineerRadioUi {
     return this.box.style.display !== "none";
   }
 
-  /** The radio key: opens the box (listening too, when `voice`), or sends what is in it */
-  toggle(onAsk: (q: string) => void, voice: boolean): void {
+  /** The radio key: opens the box (listening too, by `voice`), or sends what is in it, or what was said */
+  toggle(onAsk: (q: string) => void, voice: VoiceMode | boolean): void {
+    const mode: VoiceMode = voice === true ? "browser" : voice === false ? "off" : voice;
     if (this.isOpen) {
+      if (this.transcribing) return;
+      if (this.recording && !this.input.value.trim()) {
+        void this.finishRecording();
+        return;
+      }
       if (this.input.value.trim()) this.send(this.input.value);
       else this.close();
       return;
@@ -100,7 +127,11 @@ export class EngineerRadioUi {
     this.box.style.display = "flex";
     // the key's own character is not typed into the box
     window.setTimeout(() => this.input.focus(), 0);
-    const Ctor = voice ? recognitionCtor() : null;
+    if (mode === "local") {
+      void this.startRecording();
+      return;
+    }
+    const Ctor = mode === "browser" ? recognitionCtor() : null;
     if (Ctor) {
       try {
         const r = new Ctor();
@@ -125,6 +156,51 @@ export class EngineerRadioUi {
     }
   }
 
+  private async startRecording(): Promise<void> {
+    if (!localSttSupported()) {
+      this.status.textContent = "voice: not in this browser, type instead";
+      return;
+    }
+    // the model starts loading the moment the box opens, while the player speaks
+    if (localStt.state !== "ready") {
+      localStt.onProgress = (f) => this.isOpen && this.recording && (this.status.textContent = `listening… (voice model ${Math.round(f * 100)} %)`);
+      localStt.load().catch(() => {});
+    }
+    try {
+      const r = await recordMic(() => void this.finishRecording());
+      if (!this.isOpen) {
+        r.cancel();
+        return;
+      }
+      this.recording = r;
+      this.status.textContent = "listening… (` to send)";
+    } catch {
+      this.status.textContent = "mic: not allowed, type instead";
+    }
+  }
+
+  private async finishRecording(): Promise<void> {
+    const r = this.recording;
+    if (!r) return;
+    this.recording = null;
+    this.transcribing = true;
+    this.status.textContent = localStt.state === "ready" ? "hearing you…" : "fetching the voice model (once)…";
+    try {
+      const audio = await r.stop();
+      const out = audio.length ? await localStt.transcribe(audio) : { text: "" };
+      this.transcribing = false;
+      if (!this.isOpen) return;
+      if (out.text) this.send(out.text);
+      else {
+        this.status.textContent = "error" in out && out.error ? `voice: ${out.error.slice(0, 60)}, type instead` : "didn't catch that, type it";
+        this.input.focus();
+      }
+    } catch (e) {
+      this.transcribing = false;
+      this.status.textContent = `voice: ${(e instanceof Error ? e.message : String(e)).slice(0, 60)}, type instead`;
+    }
+  }
+
   /** While an answer is on its way */
   thinking(on: boolean): void {
     this.caption.textContent = on ? "ENGINEER: …" : this.caption.textContent;
@@ -142,8 +218,11 @@ export class EngineerRadioUi {
 
   close(): void {
     this.box.style.display = "none";
+    this.status.textContent = "";
     this.recognition?.abort();
     this.recognition = null;
+    this.recording?.cancel();
+    this.recording = null;
     this.input.blur();
   }
 

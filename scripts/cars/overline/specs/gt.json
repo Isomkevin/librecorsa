@@ -1,0 +1,35 @@
+{
+  "id": "overline-gt",
+  "title": "Overline GT",
+  "outDir": "public/cars/overline-gt/model",
+  "vehicleModel": "amg-gt3",
+  "revRange": [5900, 7250],
+  "wheels": {
+    "wheelbase": 2.65,
+    "trackFront": 1.75,
+    "trackRear": 1.72,
+    "frontRadius": 0.34,
+    "rearRadius": 0.3525,
+    "frontWidth": 0.315,
+    "rearWidth": 0.325,
+    "rimRadius": 0.2413
+  },
+  "body": { "rollHoopHeight": 1.22 },
+  "driver": { "eyeF": -0.62, "eyeL": 0.38, "eyeU": 0.98, "wheelAhead": 0.42, "wheelBelow": 0.19 },
+  "rearWing": { "halfSpan": 0.86, "height": 1.24, "leadingEdge": -2.02, "mainChord": 0.30 },
+  "livery": {
+    "name": "OVERLINE",
+    "publisher": "DUNGEON & GAMES",
+    "number": "01",
+    "primary": [14, 16, 26],
+    "accent": [0, 229, 255],
+    "third": [204, 255, 0],
+    "helmet": [14, 16, 26],
+    "decalText": [235, 240, 245],
+    "tyreText": "OVERLINE",
+    "tyreStripe": [204, 255, 0],
+    "rim": [20, 22, 28],
+    "bannerText": [235, 240, 245],
+    "endplateText": [204, 255, 0]
+  }
+}

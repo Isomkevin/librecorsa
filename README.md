@@ -20,6 +20,14 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
   wings, halo, suspension, branded tyres, livery, decals, and a live steering wheel whose screen and 15 shift lights
   run from the car's telemetry. They drive on LibreCorsa's LC26 and LC25 vehicle models, carry the AI field, and come
   with a clean-room synthesised engine sound. No LibreCorsa model is needed.
+- **Your AI assistant in the paddock.** An MCP bridge ([`tools/overline-mcp`](tools/overline-mcp)) lets Claude
+  Desktop or any MCP client on your computer read your races, set up your next one from the menus and say a word on
+  your radio. It never drives.
+- **A GT car of its own.** The Overline GT is a closed GT3-class coupe built the same way
+  ([`build_gt.py`](scripts/cars/overline/build_gt.py)): body, glass cabin, cage, aero and wheels made in code, six
+  liveries of its own (the Overlord's black and red among them) painted by the GT3 livery engine, and Overline's
+  synthesised V8, on the GT3 vehicle model. It is the GT3 field's car in every build, so the AI, your clone and the
+  Overlord race on a car Overline owns outright.
 - **Venues for generated circuits.** Every generated circuit gets a pit building, grandstands at its start and its
   slowest corners, and woods, placed from its own seed and kept clear of its walls (visual only: the race runs on the
   track data).
@@ -61,9 +69,18 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
   network reads you corner by corner where it predicts you better than the kinds-of-corner model (corner error down
   from 0.030 to 0.009, lap time from 4.6 % to 2.2 % off, in `scripts/ai/neural-clone-experiment.ts`). Share your
   clone as a file; import a friend's and race them (the Race panel's Ghost clones card).
+- **Talk to your engineer, privately.** With "Ask by voice" on this computer, the radio key records you and Whisper
+  (in the browser, about 40 MB fetched once) writes down what you said: the audio never leaves your computer. The
+  browser's own recogniser remains an option; typing always works.
 - **Overline Cloud, optional.** Frontier models for the engineer and the Overlord through any Overline Services server
   ([docs/SERVICES.md](docs/SERVICES.md)), paid for in credits; everything falls back to the local AI or the game's own
   words.
+- **Creator tools and a marketplace.** With a server connected (Mods panel), its generators make a circuit, a GT
+  livery or an Overlord campaign from a sentence: the circuit is built by the game's own generator on your computer
+  and listed with the rest, the livery joins the Overline GT. Publish your mod packages to the server's marketplace
+  with a rights declaration, for review; free ones install from the Mods panel like any catalogue's. Selling (packs,
+  plans, paid listings, sponsor boards) exists only in a commercial build (`NEXT_PUBLIC_COMMERCIAL=1`): the default
+  research build sells nothing and has no buy button anywhere.
 - **A research environment.** The game's deterministic physics as a reset/step environment for reinforcement
   learning and world models ([`src/lib/research`](src/lib/research)), from TypeScript or Python (a stdio server and a
   dependency-free client), a recorder for datasets of expert driving, and a benchmark, overline-tt-v1, scored on four
@@ -73,8 +90,9 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
 - **Developer overlay.** `?debug=telemetry` on the game's URL shows this frame's values beside the HUD's commit, the
   race state and clocks, the commit's number and age, the race engineer's last event and queue, and the radio AI's
   last question, who answered it, how long it took and why the AI didn't, when it didn't.
-- Coming next: local speech recognition, the local MCP bridge, and reinforcement-learning training on the deterministic
-  headless simulator (the environment is in; the training next).
+- **A trained driver.** A policy trained by policy search on the headless simulator (`scripts/research/train-cem.ts`)
+  scores 1.0109 on overline-tt-v1 against the plain baseline's 1.0593, every lap within limits, and beats the game's
+  own AI driver on a circuit it never trained on ([docs/RESEARCH.md](docs/RESEARCH.md)).
 
 ## Run it
 
@@ -83,7 +101,7 @@ npm ci
 npm run dev            # http://localhost:3000
 ```
 
-Everything the game lists is in the repository: the generated circuits, the OR-26 and OR-25, and their sound. Nothing is
+Everything the game lists is in the repository: the generated circuits, the OR-26, OR-25 and GT, and their sound. Nothing is
 fetched from librecorsa.org.
 
 To compare with LibreCorsa's own content (RISE Motordrome, the LC26 and LC25, which are LibreCorsa's, for local
@@ -154,6 +172,7 @@ The cars are built by Blender's Python module, on the CPU (no GPU needed):
 pip install bpy brotli                     # Blender as a Python module (Python 3.13)
 python3 scripts/cars/overline/build_car.py scripts/cars/overline/specs/or26.json            # -> public/cars/overline-or26/model/
 python3 scripts/cars/overline/build_car.py scripts/cars/overline/specs/or25.json --render   # + Cycles preview renders
+python3 scripts/cars/overline/build_gt.py scripts/cars/overline/specs/gt.json --render       # the Overline GT
 npm run car-thumbs -- overline-or26 overline-or25                                          # the car browser's pictures
 ```
 

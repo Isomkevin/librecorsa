@@ -132,3 +132,16 @@ export const BMW_M6_GT3_SKINS: readonly CarSkin[] = [
     variant: "endu",
   },
 ];
+
+/**
+ * Overline GT liveries (`src/lib/render/gt3-livery-painter.ts`, car "overline-gt"): every one Overline's own, the
+ * Overlord's black and red among them
+ */
+export const OVERLINE_GT_SKINS: readonly CarSkin[] = [
+  { id: "overline_gt_01", name: "#01 Overline", swatch: ["#0e101a", "#ccff00", "#29d3ff"], procedural: "overline_gt_01" },
+  { id: "overline_gt_07", name: "#07 Dungeon & Games", swatch: ["#0e101a", "#7c3aed", "#f2f5f9"], procedural: "overline_gt_07" },
+  { id: "overline_gt_14", name: "#14 Nairobi Night", swatch: ["#101828", "#ff7a00", "#f5c542"], procedural: "overline_gt_14" },
+  { id: "overline_gt_22", name: "#22 Savannah Sunset", swatch: ["#ff7300", "#101319", "#f2f5f9"], procedural: "overline_gt_22" },
+  { id: "overline_gt_33", name: "#33 Ghost Clone", swatch: ["#c7d0da", "#00d4be", "#10141a"], procedural: "overline_gt_33" },
+  { id: "overline_gt_66", name: "#66 The Overlord", swatch: ["#0a0a0c", "#e0182d", "#f2f2f2"], procedural: "overline_gt_66" },
+];

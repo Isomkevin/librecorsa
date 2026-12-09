@@ -286,11 +286,16 @@ export interface CatalogueListing {
  */
 export async function loadCatalogues(
   configured: string = CONFIGURED_CATALOGUE,
-  opts: { pageUrl?: string; signal?: AbortSignal; fetch?: typeof fetch; timeoutMs?: number } = {},
+  opts: { pageUrl?: string; signal?: AbortSignal; fetch?: typeof fetch; timeoutMs?: number; extra?: readonly string[] } = {},
 ): Promise<CatalogueListing> {
   const pageUrl = opts.pageUrl ?? window.location.href;
   const origin = new URL(pageUrl).origin;
   const sources = catalogueSources(configured, pageUrl);
+  // Overline: the connected server's marketplace (commerce.ts marketCatalogueUrl), held to the same link rules
+  for (const u of opts.extra ?? []) {
+    const link = catalogueLink(u, pageUrl, origin);
+    if (link && !sources.some((s) => s.url === link)) sources.push({ url: link, named: true });
+  }
   const reads = await Promise.all(sources.map((src) => readCatalogue(src.url, origin, opts)));
   const packages: CatalogueEntry[] = [];
   const seen = new Set<string>();

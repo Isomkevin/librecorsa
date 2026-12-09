@@ -1,5 +1,11 @@
 "use client";
 
+import { COMMERCIAL, loadLicence } from "@/lib/commerce/commerce";
+import { loadCreatorContent } from "@/lib/commerce/creator-content";
+import { releaseBridgeProvider, setBridgeProvider, startMcpBridge, type BridgeProviders } from "@/lib/ai/mcp-bridge";
+import { activePlanFor as activeOverlordPlan, nemesisOf as nemesisOfOverlord, readMemory as readOverlordMemory } from "@/lib/ai/overlord/overlord-memory";
+import { MAX_RACE_OPPONENTS } from "@/lib/sim/race-setup";
+import { WEATHER_PRESETS, type WeatherPresetId } from "@/lib/sim/weather";
 import { CareerScreen } from "@/components/career/CareerScreen";
 import { DONATIONS_ENABLED } from "@/lib/site";
 import { careerStartPending, useCareerDrive } from "@/components/career/useCareerDrive";
@@ -180,6 +186,8 @@ import { physicalVerticalFovDeg, screenRig, tripleFits } from "@/lib/display/scr
 import { accountActions, getAccountState, useAccountState } from "@/lib/account/account-store";
 import { recordCloneLap } from "@/lib/ai/clone/clone-laps";
 import { lateralOnActiveTrack } from "@/lib/ai/clone/clone-record";
+// Overline: circuits and liveries the player made with the Cloud's creator tools, listed before any menu mounts
+loadCreatorContent();
 
 const DEFAULT_ASSIST_PRESET: AssistPreset = DEFAULT_PLAYER_SETTINGS.assistPreset;
 /** A lap record's car: records are per vehicle model, named after its first car */
@@ -407,6 +415,11 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
   useEffect(() => {
     session?.setRumble(gamepadRumble);
   }, [session, gamepadRumble]);
+  // Overline: what the player owns, from the licence kept in this browser (the commercial build sells packs; the
+  // research build has none to check)
+  useEffect(() => {
+    if (COMMERCIAL) void loadLicence();
+  }, []);
 
   const [phase, setPhaseState] = useState<AppPhase>("loading");
   const phaseRef = useRef<AppPhase>("loading");
@@ -3142,6 +3155,83 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
   const roomLobby = inScheduledRace ? null : lobby;
   const isMpHost = roomLobby !== null && roomLobby.hostId === localPeerId;
   isMpHostRef.current = isMpHost;
+  // Overline's MCP bridge (ai/mcp-bridge.ts): an assistant on this computer may read what is set up and set the next
+  // race up as the menus would, only in the menus and never in a career round or an online room
+  useEffect(() => startMcpBridge(), []);
+  useEffect(() => {
+    const canSetUp = phase === "title" && !career.driving && !career.open && roomLobby === null && !inScheduledRace;
+    const menu: NonNullable<BridgeProviders["menu"]> = {
+      selection: () => ({
+        circuit: trackId,
+        car: carId,
+        laps: settings.race.laps,
+        opponents: settings.race.opponents,
+        aiSkill: settings.aiSkill,
+        weather: ownConditions.weather,
+        timeOfDay: ownConditions.timeOfDay,
+        canSetUp,
+      }),
+      catalogue: () => ({
+        circuits: LISTED_TRACKS.map((t) => ({ id: t.id, name: t.layout ? `${t.name} (${t.layout})` : t.name, lengthKm: t.lengthM ? Math.round(t.lengthM / 100) / 10 : undefined, generated: t.generated || undefined })),
+        cars: CARS.map((c) => ({ id: c.id, name: c.title, class: carClass(c.classId).id, year: c.year })),
+      }),
+      apply: canSetUp
+        ? (req) => {
+            const done: string[] = [];
+            if (req.carId !== undefined) {
+              if (!CARS.some((c) => c.id === req.carId)) throw new Error(`no car "${req.carId}" here (list_circuits_and_cars lists them)`);
+              handleChangeCar(req.carId as CarId);
+              done.push("car");
+            }
+            if (req.trackId !== undefined) {
+              if (!LISTED_TRACKS.some((t) => t.id === req.trackId)) throw new Error(`no circuit "${req.trackId}" here (list_circuits_and_cars lists them)`);
+              if (req.trackId !== trackId) void titleSelectTrack?.(req.trackId);
+              done.push("circuit");
+            }
+            const patch: Partial<RaceSetup> = {};
+            if (req.laps !== undefined) patch.laps = Math.round(Math.min(50, Math.max(1, Number(req.laps))));
+            if (req.opponents !== undefined) patch.opponents = Math.round(Math.min(MAX_RACE_OPPONENTS, Math.max(1, Number(req.opponents))));
+            if (Object.keys(patch).length) {
+              handleChangeRaceSetup(patch);
+              done.push(...Object.keys(patch));
+            }
+            if (req.aiSkill !== undefined) {
+              handleChangeAiSkill(Math.round(Math.min(100, Math.max(0, Number(req.aiSkill)))));
+              done.push("aiSkill");
+            }
+            if (req.weather !== undefined || req.timeOfDay !== undefined) {
+              const weather = WEATHER_PRESETS.includes(req.weather as WeatherPresetId) ? (req.weather as WeatherPresetId) : ownConditions.weather;
+              const timeOfDay = (req.timeOfDay ?? ownConditions.timeOfDay) as SessionConditions["timeOfDay"];
+              handleChangeConditions({ ...ownConditions, weather, timeOfDay });
+              done.push("conditions");
+            }
+            return { changed: done, note: "Set up. The player starts the race from the menu." };
+          }
+        : null,
+    };
+    setBridgeProvider("menu", menu);
+    return () => releaseBridgeProvider("menu", menu);
+  }, [phase, career.driving, career.open, roomLobby, inScheduledRace, trackId, carId, settings.race, settings.aiSkill, ownConditions, handleChangeCar, titleSelectTrack, handleChangeRaceSetup, handleChangeAiSkill, handleChangeConditions]);
+  useEffect(() => {
+    const overlordView = () => {
+      const mem = readOverlordMemory();
+      const band = (b: { apexScale: number; brakeMargin: number; corners: number } | null) =>
+        b ? { speedThroughCornersPct: Math.round(b.apexScale * 100), brakingGentlerThanLimitPct: Math.round(b.brakeMargin * 100), corners: b.corners } : null;
+      const nemesis = nemesisOfOverlord(mem);
+      const active = activeOverlordPlan(trackId, mem);
+      return {
+        learned: !!mem.model,
+        profile: mem.model
+          ? { slowCorners: band(mem.model.bands.slow), mediumCorners: band(mem.model.bands.medium), fastCorners: band(mem.model.bands.fast), consistency: Math.round(mem.model.consistency * 100) / 100, mistakesPerLap: Math.round(mem.model.mistakesPerLap * 100) / 100, laps: mem.model.laps }
+          : null,
+        wrath: mem.wrath,
+        nemesis: nemesis ? nemesis.code : null,
+        trialHere: active ? { circuit: active.trackName, decree: active.decree } : null,
+      };
+    };
+    setBridgeProvider("overlord", overlordView);
+    return () => releaseBridgeProvider("overlord", overlordView);
+  }, [trackId]);
   // polish:E the anonymous usage counter: what is driven, where, in which mode, for how long (nothing per player)
   useUsageCounter({
     driving: phase === "driving",

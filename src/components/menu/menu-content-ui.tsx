@@ -18,6 +18,7 @@ import {
 import { ClassTag } from "@/components/ui/badges/ClassTag";
 import type { CarClassCode } from "@/components/ui/badges/class-colors";
 import { setCarSkin, useCarSkinId } from "@/lib/cars/car-skins";
+import { contentUnlocked } from "@/lib/commerce/commerce";
 import { carPhysics, useF1ModPhysics } from "@/lib/cars/f1-mod-physics";
 import type { CustomLiveryColors, LiveryCategory, LiveryConfig } from "@/types/f1";
 import { buildCustomLivery, CUSTOM_LIVERY_PALETTE, LIVERY_CATEGORY_LABELS } from "@/lib/track-data";
@@ -404,20 +405,24 @@ export const CarSkinPicker: React.FC<{
       >
         {skins.map((skin) => {
           const on = value === skin.id;
+          // Overline: a livery from a pack the player doesn't own (the commercial build) is shown, not picked
+          const locked = !contentUnlocked(skin.id);
           return (
             <button
               key={skin.id}
               type="button"
               role="radio"
               aria-checked={on}
-              aria-label={skin.name}
-              onClick={() => setCarSkin(carId, skin.id)}
+              aria-disabled={locked || undefined}
+              aria-label={locked ? `${skin.name} (in the store)` : skin.name}
+              title={locked ? "In the store" : undefined}
+              onClick={() => (locked ? undefined : setCarSkin(carId, skin.id))}
               onPointerEnter={(e) => {
                 focusOnHover(e);
                 if (e.pointerType === "mouse") updateHover(skin.id);
               }}
               onFocus={() => updateHover(skin.id)}
-              className={`${SWATCH} ${on ? SWATCH_CHOSEN : SWATCH_IDLE}`}
+              className={`${SWATCH} ${on ? SWATCH_CHOSEN : SWATCH_IDLE}${locked ? " opacity-40 cursor-not-allowed" : ""}`}
               style={
                 {
                   "--lc-swatch-gap": surface,

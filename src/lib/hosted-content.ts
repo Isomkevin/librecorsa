@@ -32,7 +32,7 @@ const hostedListed = (id: string): boolean => HOSTED_LISTED && (HOSTED_ALLOW ===
  * The cars in the repository: Overline's own, built by its car generator (scripts/cars/overline); every LibreCorsa car
  * is hosted
  */
-export const REPO_CAR_IDS: ReadonlySet<string> = new Set(["overline-or26", "overline-or25"]);
+export const REPO_CAR_IDS: ReadonlySet<string> = new Set(["overline-or26", "overline-or25", "overline-gt"]);
 
 /** The circuits in the repository: none, every one is hosted */
 export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([]);

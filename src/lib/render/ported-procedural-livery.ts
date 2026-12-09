@@ -30,7 +30,7 @@ import type { LiveryFinish } from "@/types/f1";
  * resolution by livery ID, while cleanly restoring every GLB material's original paint on `set(null)`.
  */
 
-export type ProceduralPortedCar = "amg-gt3" | "bmw-m4-gt3" | "lc-lmdh" | "liana";
+export type ProceduralPortedCar = "amg-gt3" | "bmw-m4-gt3" | "overline-gt" | "lc-lmdh" | "liana";
 
 export interface ProceduralBodyProfile {
   car: ProceduralPortedCar;
@@ -68,6 +68,17 @@ export const PROCEDURAL_BODY_PROFILES: Readonly<Record<ProceduralPortedCar, Proc
     splitterMaxY: 0.0,
     splitterMinZ: 99.0,
   },
+  "overline-gt": {
+    car: "overline-gt",
+    min: GT3_BODY_PROFILES["overline-gt"].min,
+    max: GT3_BODY_PROFILES["overline-gt"].max,
+    wingRearZ: GT3_BODY_PROFILES["overline-gt"].wingRearZ,
+    wingMinY: 1.10,
+    hoodStartZ: GT3_BODY_PROFILES["overline-gt"].hoodStartZ,
+    hoodMinY: 0.50,
+    splitterMaxY: 0.0,
+    splitterMinZ: 99.0,
+  },
   "lc-lmdh": {
     car: "lc-lmdh",
     min: [-1.01, 0.20, -2.41],
@@ -97,6 +108,7 @@ export const PROCEDURAL_BODY_PROFILES: Readonly<Record<ProceduralPortedCar, Proc
 export const PROCEDURAL_PROFILE_BY_MATERIAL: Readonly<Record<string, ProceduralBodyProfile>> = {
   MI_Mercedes_AMG_GT3_Evo_Livery: PROCEDURAL_BODY_PROFILES["amg-gt3"],
   BMWMAT_GT3_EVO_car_paint1: PROCEDURAL_BODY_PROFILES["bmw-m4-gt3"],
+  OVERLINE_GT_Paint: PROCEDURAL_BODY_PROFILES["overline-gt"],
   paint_primary: PROCEDURAL_BODY_PROFILES["lc-lmdh"],
   paint_accent: PROCEDURAL_BODY_PROFILES["lc-lmdh"],
   paint_secondary: PROCEDURAL_BODY_PROFILES["lc-lmdh"],

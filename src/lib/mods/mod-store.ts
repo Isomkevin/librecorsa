@@ -265,6 +265,36 @@ export function onModsStoreHold(listener: () => void): () => void {
  * `expected`, for a download from a catalogue (mod-catalogue.ts): anything but that package with that content is
  * refused, before the installed version is touched.
  */
+/**
+ * What a package is, read and nothing stored: its id, version, name, what it holds, and its content hash exactly as an
+ * install computes it (Overline: the marketplace's publish form, commerce.ts `publishPackage`, sends these)
+ */
+export async function describePackage(
+  source: PackageSource,
+  known: ModKnownIds,
+): Promise<{ ok: true; id: string; name: string; version: string; hash: string; cars: number; circuits: number; liveries: number } | { ok: false; errors: string[] }> {
+  const root = packageRoot(source.paths);
+  if (root === null) return { ok: false, errors: ["No mod.json at the top of the package (or in its one folder)"] };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(new TextDecoder().decode(await source.read(`${root}mod.json`)));
+  } catch {
+    return { ok: false, errors: ["mod.json is not valid JSON"] };
+  }
+  const checked = validateModManifest(raw, known);
+  if (!checked.ok) return checked;
+  const m = checked.manifest;
+  const files = source.paths.filter((p) => p.startsWith(root)).map((p) => ({ from: p, path: p.slice(root.length) }));
+  const errors = packageFileProblems(files.map((f) => f.path));
+  const present = new Set(files.map((f) => f.path));
+  for (const needed of manifestFiles(m)) if (!present.has(needed)) errors.push(`${needed}: named in mod.json but not in the package`);
+  if (errors.length) return { ok: false, errors: errors.slice(0, 20) };
+  const hashes: Record<string, string> = {};
+  for (const f of files) hashes[f.path] = await sha256Hex(await source.read(f.from));
+  const carSkins = (m.cars ?? []).reduce((n, c) => n + (c.skins?.length ?? 0), 0);
+  return { ok: true, id: m.id, name: m.name, version: m.version, hash: await packageHash(hashes), cars: m.cars?.length ?? 0, circuits: m.tracks?.length ?? 0, liveries: (m.skins?.length ?? 0) + carSkins };
+}
+
 export function installPackage(source: PackageSource, known: ModKnownIds, expected?: ExpectedPackage): Promise<InstallResult> {
   return oneAtATime(() => installNow(source, known, expected));
 }

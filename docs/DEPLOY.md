@@ -27,7 +27,7 @@ writes, and is where the optional online side (a Cloudflare Worker) lives too. T
 
 | Content | Where it comes from | In the build |
 | --- | --- | --- |
-| Overline's own cars (C-26, C-25) and generated circuits | the repository (`public/cars/overline-*`, `public/tracks/gen_*`) | always |
+| Overline's own cars (OR-26, OR-25, GT) and generated circuits | the repository (`public/cars/overline-*`, `public/tracks/gen_*`) | always |
 | Overline's engine sounds (V6, V8) | the repository (`public/cars/overline-f1`, `overline-v8`) | always |
 | Openly licensed cars and music from LibreCorsa's site | `npm run fetch-open-content`, at build time | only what arrived; the game lists only what is on disk |
 | LibreCorsa's sealed content (RISE Motordrome, its hosted circuits) | not ours to serve | **never**: do not set `NEXT_PUBLIC_HOSTED_CONTENT` or `NEXT_PUBLIC_UPSTREAM_CONTENT` |
@@ -54,7 +54,9 @@ Set these as environment variables at build time (they are baked into the static
 | `NEXT_PUBLIC_PRESS_EMAIL` | optional | Press contact; falls back to the contact address |
 | `NEXT_PUBLIC_REPO_URL` | optional | The source code players are pointed to (About page, feedback, What's new). Default: `https://github.com/Isomkevin/librecorsa`. Must be the source of **this** build (see [the AGPL](#the-agpl-and-the-name)) |
 | `NEXT_PUBLIC_BASE_PATH` | only under a sub-path | e.g. `/librecorsa` for `https://user.github.io/librecorsa/`. Leave empty at a domain's root |
-| `NEXT_PUBLIC_COMMERCIAL` | when it makes money | `1` leaves out the non-commercial content |
+| `NEXT_PUBLIC_STT_MODEL_HOST`, `NEXT_PUBLIC_STT_WASM_URL`, `NEXT_PUBLIC_STT_MODEL` | optional | Where local voice recognition fetches its Whisper model (default Hugging Face) and ONNX Runtime's .wasm (default jsDelivr), to self-host them; and which model (default `Xenova/whisper-tiny.en`) |
+| `NEXT_PUBLIC_COMMERCIAL` | when it makes money | `1` makes the commercial build: it leaves out the non-commercial content and turns the store, paid marketplace listings and sponsor slots on (with an Overline Cloud server that runs `OVERLINE_COMMERCIAL=1`). Unset, the research build: everything playable, nothing sold, no buy button anywhere |
+| `NEXT_PUBLIC_LICENCE_KEYS` | commercial build | The Overline Cloud licence key(s) to trust (its `GET /v1/licence-key`), comma-separated. Unset, the connected server's own key is trusted |
 | `NEXT_PUBLIC_SUPPORT_URL` | optional | Your own tips page. Empty (the default) turns every donation prompt off. Setting it makes the copy commercial: set `NEXT_PUBLIC_COMMERCIAL=1` too |
 | `NEXT_PUBLIC_ONLINE_API` | only with the online side | `/api` when your Worker serves the game (see [below](#the-online-side-optional)). Unset: the game never calls a server |
 | `NEXT_PUBLIC_BUILD` | optional | The commit, shown in the developer overlay; CI sets it |

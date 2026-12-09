@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl/react";
 import { Button, Meter, Well, cx } from "@/components/ui";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/icons/Icon";
+import { marketCatalogueUrl } from "@/lib/commerce/commerce";
 import { modDefinitions } from "@/lib/mods/mod-content";
 import {
   catalogueStatus,
@@ -58,6 +59,8 @@ export const ModCatalogue: React.FC<ModCatalogueProps> = ({ installed, claim, bl
   const [attempt, setAttempt] = useState(0);
   const [job, setJob] = useState<Job | null>(null);
   const [note, setNote] = useState<Note | null>(null);
+  /** Whether the connected Overline Cloud server's marketplace is among the catalogues */
+  const [market, setMarket] = useState(false);
   const download = useRef<AbortController | null>(null);
   const noteRef = useRef<HTMLParagraphElement>(null);
   /** Set when a download ends, so the outcome takes the focus once it is on screen */
@@ -77,7 +80,13 @@ export const ModCatalogue: React.FC<ModCatalogueProps> = ({ installed, claim, bl
   useEffect(() => {
     if (!storage) return;
     const abort = new AbortController();
-    void loadCatalogues(CONFIGURED_CATALOGUE, { signal: abort.signal })
+    // Overline: the connected server's marketplace too, when it has one (free packages, and paid ones this account owns)
+    void marketCatalogueUrl()
+      .catch(() => null)
+      .then((market) => {
+        if (market && !abort.signal.aborted) setMarket(true);
+        return loadCatalogues(CONFIGURED_CATALOGUE, { signal: abort.signal, extra: market ? [market] : [] });
+      })
       .catch(() => ({ packages: [], unreachable: !!CONFIGURED_CATALOGUE }))
       .then((read) => {
         if (!abort.signal.aborted) setListing(read);
@@ -157,7 +166,7 @@ export const ModCatalogue: React.FC<ModCatalogueProps> = ({ installed, claim, bl
   const packages = listing?.packages ?? [];
   if (listing && !packages.length && !listing.unreachable) return null;
   // Still looking: only a copy that names a catalogue says so (this copy's own is usually not there)
-  if (!listing && !CONFIGURED_CATALOGUE) return null;
+  if (!listing && !CONFIGURED_CATALOGUE && !market) return null;
 
   const counts = (e: CatalogueEntry): string[] => {
     const parts: string[] = [];

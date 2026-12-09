@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl/react";
 import type { MusicPool } from "@/lib/audio/music-catalog";
 import { drsBeeps, drsCloseCue, kerbVolume, masterVolume, menuMusic, musicOn, musicTrackRows, mute, raceMusic, raceMusicOn, replayMusic, shiftBeep, spotterOn, spotterRadio, spotterVoice, spotterVolume, raceEngineer, raceEngineerVolume, raceEngineerCaptions } from "../defs";
 import { EngineerAiCard } from "../EngineerAiCard";
+import { McpBridgeCard } from "../McpBridgeCard";
 import { SettingsCard } from "../fields";
 
 /** The pools listed track by track (the pre-race show's cue has the show's own switch in Display) */
@@ -29,6 +30,7 @@ export function AudioPane() {
       ))}
       <SettingsCard title={tx("cockpitCues")} rows={[drsBeeps, drsCloseCue, shiftBeep, spotterOn, spotterVoice, spotterRadio, raceEngineer, raceEngineerVolume, raceEngineerCaptions]} />
       <EngineerAiCard />
+      <McpBridgeCard />
     </>
   );
 }

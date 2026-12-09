@@ -331,8 +331,18 @@ export function registerOverlordTracks(tracks: readonly TrackInfo[]): void {
   refillAll();
 }
 
+/** Overline: circuits the player made with the Cloud's circuit generator (commerce/creator-content.ts) */
+let creatorAdded: TrackInfo[] = [];
+
+/** Makes `tracks` the circuits the player made, listed after the Overlord's. An id already taken is skipped */
+export function registerCreatorTracks(tracks: readonly TrackInfo[]): void {
+  const taken = new Set([...BUILT_IN_TRACKS, ...modAdded, ...overlordAdded].map((t) => t.id));
+  creatorAdded = tracks.filter((t) => !taken.has(t.id));
+  refillAll();
+}
+
 function refillAll(): void {
-  refill(TRACKS, [...BUILT_IN_TRACKS, ...modAdded, ...overlordAdded]);
+  refill(TRACKS, [...BUILT_IN_TRACKS, ...modAdded, ...overlordAdded, ...creatorAdded]);
   refill(LISTED_TRACKS as TrackInfo[], listedTracks(TRACKS, LINKED_TRACK_ID));
   refill(CIRCUIT_VENUES as CircuitVenue[], groupVenues(LISTED_TRACKS));
 }

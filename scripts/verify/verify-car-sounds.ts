@@ -65,6 +65,8 @@ const EXPECTED_SOUNDS: Record<CarId, ExpectedSound> = {
   // Overline's clean-room synthesised V6 bank (scripts/audio/synth_f1_2025_bank.py)
   "overline-or26": { sound: OVERLINE_F1_SOUND, maxIdleRpm: 4200 },
   "overline-or25": { sound: OVERLINE_F1_25_SOUND, maxIdleRpm: 4200 },
+  // Overline's synthesised V8 on the GT3 vehicle model
+  "overline-gt": { sound: OVERLINE_V8_GT3_SOUND, maxIdleRpm: 1600 },
   "amg-gt3": { sound: AMG_GT3_SOUND, maxIdleRpm: 1600 },
   "bmw-m4-gt3": { sound: BMW_M4_GT3_SOUND, maxIdleRpm: 1600 },
   // Its idle at 2100 rpm [spec engine.ini MINIMUM]

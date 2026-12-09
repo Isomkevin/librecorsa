@@ -86,8 +86,50 @@ npx tsx scripts/research/benchmark.ts --json results.json
 
 prints the table for the plain baseline (`baselineAction`: it steers by the road just ahead and back towards the centre
 line, and brakes to the speed the next corners allow) and for the expert (1.0 by definition). The baseline laps every
-circuit within track limits and scores about 1.06: the floor to beat. Matching the expert is 1.0. The held-out circuits can be driven through the server too: `make` with `"track": "bench-technical"`,
+circuit within track limits and scores about 1.06: the floor to beat. Matching the expert is 1.0. The trained policy below scores 1.0109. The held-out circuits can be driven through the server too: `make` with `"track": "bench-technical"`,
 `"bench-balanced"`, `"bench-fast"` or `"bench-flowing"`.
+
+### A trained policy: cem-v1
+
+`scripts/research/train-cem.ts` trains a driving policy with a handful of parameters
+(`src/lib/research/parametric-agent.ts`: braking to the grip the corners ahead allow, a racing line across the road's
+width, an edge guard and a traction rule) with the cross-entropy method, a black-box policy search: each round it
+samples twelve policies around the current one, drives a flying lap with each on the training circuits, and moves
+towards the four fastest. It sees only the observation.
+
+- **Training circuits**: six of the game's generated circuits, none of them in the benchmark.
+- **Objective**: the benchmark's score, plus a price for riding the edge of the road (time off it, and running wide
+  past it) even on a valid lap. Without that price the policy learned to sit on the limit of its training circuits
+  and left the road on unseen ones.
+- **Safety margin**: chosen at the end on six validation circuits generated from their own seeds
+  (`src/lib/research/validation.ts`): the fastest scaling of its grip and braking whose laps there all stay within
+  the limits.
+- **Disclosure**: the edge guard and the traction rule were added to the policy's form after an earlier version left
+  the road on a held-out circuit (a hairpin tighter than the observation's curvature range). Their values were then
+  trained on the training circuits and chosen on the validation circuits only.
+
+Result on overline-tt-v1 (every lap within the limits):
+
+| Circuit | Baseline | cem-v1 |
+|---|---|---|
+| gen_04zkdax (shipped) | 1.0453 | 0.9967 |
+| gen_0jp1s0g (shipped) | 1.0686 | 1.0145 |
+| bench-technical (held out) | 1.0413 | 0.9832 |
+| bench-balanced (held out) | 1.0476 | 1.0193 |
+| bench-fast (held out) | 1.0864 | 1.0360 |
+| bench-flowing (held out) | 1.0668 | 1.0156 |
+| **Score** | **1.0593** | **1.0109** |
+
+It closes about four fifths of the gap between the baseline and the game's AI driver, and is quicker than the AI
+driver on two circuits, one of them held out. On the held-out four alone: 1.0135 against the baseline's 1.0605. The
+parameters are in `src/lib/research/agents/cem-v1.json`, with the training log and the validation sweep.
+
+```sh
+npx tsx scripts/research/train-cem.ts --rounds 25 --workers 2 \
+  --tracks gen_0wejrfq,gen_0yunqf0,gen_1godwb8,gen_1j8dmfr,gen_1nwgxcb,gen_1rmm9wq \
+  --validate val-technical-a,val-technical-b,val-balanced,val-fast,val-flowing,val-hairpins
+npx tsx scripts/research/benchmark.ts       # baseline, cem-v1 and the expert
+```
 
 ### Taking part
 

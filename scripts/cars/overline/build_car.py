@@ -605,8 +605,9 @@ class Car:
         list (ported-wheel-dash.ts lights each in its colour from its rpm, blinking past the last).
         The wheel faces the driver: its front face is at the smaller f."""
         lv = self.s["livery"]
-        c = (0.36, 0.0, 0.66)
-        cf, _, cu = c
+        # a closed car moves it to its driver's seat (build_gt.py)
+        c = getattr(self, "_steer_centre_override", (0.36, 0.0, 0.66))
+        cf, cl, cu = c
         face = cf - 0.017
         m = self.m
         if "wheel_screen" not in m:
@@ -647,7 +648,7 @@ class Car:
         # 15 shift lights along the top edge, all blinking at the shift point
         leds, table = [], []
         # the shift lights of the car's vehicle model (rev-range.ts revRangeFor)
-        lo, hi = {"lc26": (10500, 12350), "lc25": (10200, 12050)}[self.s.get("vehicleModel", "lc26")]
+        lo, hi = getattr(self, "_rev_override", None) or {"lc26": (10500, 12350), "lc25": (10200, 12050)}[self.s.get("vehicleModel", "lc26")]
         for k in range(15):
             l = 0.063 - k * 0.009
             led = box(f"STEER_LED_{k + 1:02d}", face + 0.001, face - 0.004, l - 0.0035, l + 0.0035, cu + 0.046, cu + 0.054,
@@ -657,6 +658,10 @@ class Car:
             colour = (0.05, 1.0, 0.15) if k < 5 else (1.0, 0.75, 0.0) if k < 10 else (1.0, 0.06, 0.04) if k < 13 else (0.2, 0.4, 1.0)
             table.append({"node": led.name, "rpm": round(lo + (hi - lo) * (k + 0.5) / 15), "color": list(colour)})
         self.rev_leds = {"leds": table, "blinkRpm": hi, "blinkHz": 6}
+        if cl:
+            # built on the centreline, then moved to the seat
+            for o in [*parts, screen, *leds]:
+                o.location.x += cl
         self.steer_centre = c
         self.steer_parts = parts
         self.steer_live = [screen, *leds]

@@ -185,6 +185,7 @@ function parseEngineerAi(v: unknown, d: AudioSettings["engineerAi"]): AudioSetti
     url: str(o.url, d.url),
     model: str(o.model, d.model),
     voiceInput: typeof o.voiceInput === "boolean" ? o.voiceInput : d.voiceInput,
+    voiceEngine: o.voiceEngine === "browser" || o.voiceEngine === "local" ? o.voiceEngine : d.voiceEngine,
   };
 }
 
@@ -220,7 +221,14 @@ export interface AudioSettings {
   /** Every engineer call shown as a caption too */
   raceEngineerCaptions: boolean;
   /** A local AI answering the radio (ai/engineer-radio.ts); voice questions through the browser's speech recognition */
-  engineerAi: { provider: "off" | "ollama" | "openai" | "cloud"; url: string; model: string; voiceInput: boolean };
+  engineerAi: {
+    provider: "off" | "ollama" | "openai" | "cloud";
+    url: string;
+    model: string;
+    voiceInput: boolean;
+    /** Overline: who turns speech into text: Whisper on this computer, or the browser's recogniser (its servers) */
+    voiceEngine: "local" | "browser";
+  };
 }
 
 // The interface settings (units, scale, palette, detail, language) live in interface-settings.ts, which every page's
@@ -780,7 +788,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
   raceEngineer: "standard",
   raceEngineerVolume: 0.9,
   raceEngineerCaptions: true,
-  engineerAi: { provider: "off", url: "http://localhost:11434", model: "llama3.2", voiceInput: false },
+  engineerAi: { provider: "off", url: "http://localhost:11434", model: "llama3.2", voiceInput: false, voiceEngine: "local" },
 };
 
 export const DEFAULT_DRIVER_PROFILE: DriverProfile = {

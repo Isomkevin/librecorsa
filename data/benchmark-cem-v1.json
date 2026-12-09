@@ -1,0 +1,164 @@
+{
+  "baseline": {
+    "version": "overline-tt-v1",
+    "score": 1.0593,
+    "circuits": [
+      {
+        "id": "gen_04zkdax",
+        "heldOut": false,
+        "lapMs": 98184,
+        "valid": true,
+        "expertMs": 93926,
+        "score": 1.0453
+      },
+      {
+        "id": "gen_0jp1s0g",
+        "heldOut": false,
+        "lapMs": 74518,
+        "valid": true,
+        "expertMs": 69734,
+        "score": 1.0686
+      },
+      {
+        "id": "bench-technical",
+        "heldOut": true,
+        "lapMs": 94108,
+        "valid": true,
+        "expertMs": 90374,
+        "score": 1.0413
+      },
+      {
+        "id": "bench-balanced",
+        "heldOut": true,
+        "lapMs": 98000,
+        "valid": true,
+        "expertMs": 93550,
+        "score": 1.0476
+      },
+      {
+        "id": "bench-fast",
+        "heldOut": true,
+        "lapMs": 89724,
+        "valid": true,
+        "expertMs": 82592,
+        "score": 1.0864
+      },
+      {
+        "id": "bench-flowing",
+        "heldOut": true,
+        "lapMs": 104550,
+        "valid": true,
+        "expertMs": 98000,
+        "score": 1.0668
+      }
+    ]
+  },
+  "cem-v1": {
+    "version": "overline-tt-v1",
+    "score": 1.0109,
+    "circuits": [
+      {
+        "id": "gen_04zkdax",
+        "heldOut": false,
+        "lapMs": 93616,
+        "valid": true,
+        "expertMs": 93926,
+        "score": 0.9967
+      },
+      {
+        "id": "gen_0jp1s0g",
+        "heldOut": false,
+        "lapMs": 70742,
+        "valid": true,
+        "expertMs": 69734,
+        "score": 1.0145
+      },
+      {
+        "id": "bench-technical",
+        "heldOut": true,
+        "lapMs": 88858,
+        "valid": true,
+        "expertMs": 90374,
+        "score": 0.9832
+      },
+      {
+        "id": "bench-balanced",
+        "heldOut": true,
+        "lapMs": 95360,
+        "valid": true,
+        "expertMs": 93550,
+        "score": 1.0193
+      },
+      {
+        "id": "bench-fast",
+        "heldOut": true,
+        "lapMs": 85566,
+        "valid": true,
+        "expertMs": 82592,
+        "score": 1.036
+      },
+      {
+        "id": "bench-flowing",
+        "heldOut": true,
+        "lapMs": 99524,
+        "valid": true,
+        "expertMs": 98000,
+        "score": 1.0156
+      }
+    ]
+  },
+  "expert": {
+    "version": "overline-tt-v1",
+    "score": 1,
+    "circuits": [
+      {
+        "id": "gen_04zkdax",
+        "heldOut": false,
+        "lapMs": 93926,
+        "valid": true,
+        "expertMs": 93926,
+        "score": 1
+      },
+      {
+        "id": "gen_0jp1s0g",
+        "heldOut": false,
+        "lapMs": 69734,
+        "valid": true,
+        "expertMs": 69734,
+        "score": 1
+      },
+      {
+        "id": "bench-technical",
+        "heldOut": true,
+        "lapMs": 90374,
+        "valid": true,
+        "expertMs": 90374,
+        "score": 1
+      },
+      {
+        "id": "bench-balanced",
+        "heldOut": true,
+        "lapMs": 93550,
+        "valid": true,
+        "expertMs": 93550,
+        "score": 1
+      },
+      {
+        "id": "bench-fast",
+        "heldOut": true,
+        "lapMs": 82592,
+        "valid": true,
+        "expertMs": 82592,
+        "score": 1
+      },
+      {
+        "id": "bench-flowing",
+        "heldOut": true,
+        "lapMs": 98000,
+        "valid": true,
+        "expertMs": 98000,
+        "score": 1
+      }
+    ]
+  }
+}

@@ -56,6 +56,15 @@ function openContent(): { cars: string; music: string } {
 }
 const open = openContent();
 
+/** Overline: the ONNX Runtime Web version installed, so local speech recognition fetches the .wasm matching its JS */
+function ortVersion(): string {
+  try {
+    return (JSON.parse(readFileSync(path.join(process.cwd(), "node_modules/onnxruntime-web/package.json"), "utf8")) as { version: string }).version;
+  } catch {
+    return "";
+  }
+}
+
 // One three.js for the whole bundle. Webpack looks for a package in every node_modules up the tree, including a
 // node_modules inside node_modules, which Node skips: a copied node_modules carrying a link to another checkout's then
 // gives the libraries' `three` (takram, postprocessing) a second copy, and their `instanceof WebGLRenderer` fails on the
@@ -77,7 +86,7 @@ const nextConfig = (phase: string): NextConfig => ({
   turbopack: turbopackRoot ? { root: turbopackRoot } : {},
   ...(devOrigins.length ? { allowedDevOrigins: devOrigins } : {}),
   output: "export",
-  env: { LC_CONTENT_SEAL: contentSeal, NEXT_PUBLIC_OPEN_CARS: open.cars, NEXT_PUBLIC_OPEN_MUSIC: open.music },
+  env: { LC_CONTENT_SEAL: contentSeal, NEXT_PUBLIC_OPEN_CARS: open.cars, NEXT_PUBLIC_OPEN_MUSIC: open.music, NEXT_PUBLIC_ORT_VERSION: ortVersion() },
   webpack: (config: { resolve: { alias: Record<string, unknown> } }) => {
     config.resolve.alias = { ...config.resolve.alias, ...oneThree };
     return config;

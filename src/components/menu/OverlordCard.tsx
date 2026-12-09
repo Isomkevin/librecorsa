@@ -7,6 +7,7 @@
  * race" only sets what the player could set themselves (circuit, laps, start, AI level, weather and time of day); they
  * still press Start. Anything failing leaves the Race panel as it was.
  */
+import { COMMERCIAL, sponsorSlots } from "@/lib/commerce/commerce";
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Card } from "@/components/ui";
 import { allCloneLaps, CLONE_MIN_LAPS } from "@/lib/ai/clone/clone-laps";
@@ -87,7 +88,16 @@ export function OverlordCard({ vehicle, opponents, engineerAi, onApply }: Overlo
   const [note, setNote] = useState<string | null>(null);
   const [ready, setReady] = useState(0);
   const [mem, setMem] = useState(() => (typeof window !== "undefined" ? readMemory() : null));
+  /** Overline: the season's sponsor (commerce.ts; the commercial build with a server connected only) */
+  const [presenter, setPresenter] = useState<string | null>(null);
   const alive = useRef(true);
+  useEffect(() => {
+    if (!COMMERCIAL) return;
+    void sponsorSlots().then((slots) => {
+      const season = slots.find((x) => x.kind === "season");
+      if (alive.current) setPresenter(season ? season.sponsor : null);
+    });
+  }, []);
   useEffect(() => {
     alive.current = true;
     setReady(readyLaps());
@@ -181,6 +191,7 @@ export function OverlordCard({ vehicle, opponents, engineerAi, onApply }: Overlo
       description="An AI game master. It studies how you drive, sets you trials built on your weakness, and races your clone there first. It only sets what you could set yourself: circuit, laps, start, AI level and the sky."
       bodyClassName="flex flex-col gap-3"
     >
+      {presenter ? <p className="text-xs uppercase tracking-[0.16em] opacity-60">This season presented by {presenter}</p> : null}
       {mem ? <p className="text-xs uppercase tracking-[0.16em] text-[#ff2b4f]">{standing(mem, nemesis)}</p> : null}
       {ready === 0 && !built ? (
         <p className="text-sm opacity-80">Drive {CLONE_MIN_LAPS} clean laps of any circuit first: that is how it learns how you drive.</p>

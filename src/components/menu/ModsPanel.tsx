@@ -24,6 +24,7 @@ import {
   type PackageSource,
 } from "@/lib/mods/mod-store";
 import { ZipError } from "@/lib/mods/zip-reader";
+import { StoreAndCreators } from "./StoreAndCreators";
 import { ModCatalogue } from "./ModCatalogue";
 
 /** What the last import said */
@@ -426,6 +427,8 @@ export const ModsPanel: React.FC = () => {
       ) : null}
 
       <ModCatalogue installed={packages} claim={claim} blocked={held} onInstalled={packageAdded} />
+      {/* Overline: the connected Overline Cloud server's store, marketplace and creator tools */}
+      <StoreAndCreators />
       <LauncherImports onConverted={packageAdded} onRestart={restart} refreshSignal={importSignal} />
 
       <ConfirmDialog
