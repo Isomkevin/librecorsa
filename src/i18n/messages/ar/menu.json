@@ -612,6 +612,8 @@
     "startRace": "ابدأ السباق",
     "cloneRival": "Your clone",
     "cloneRivalHint": "After 3 clean laps of a circuit in a car, an AI driver that drives like you (your corner speeds, your braking, your consistency) takes one AI car's place",
+    "sharedClones": "Friends' clones",
+    "sharedClonesHint": "Clones friends shared with you (imported on the Race panel) race too, each in an AI car's place: theirs for this circuit and car first, then those that carry a player model",
     "cloneRivalOn": "Races",
     "cloneRivalOff": "Off"
   },

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { listModels, PROVIDER_DEFAULT_URL, type EngineerAiProvider } from "@/lib/ai/engineer-radio";
 import { SettingsCard } from "./fields";
 import { useSettingsEnv } from "./env";
+import { CloudPanel } from "./CloudPanel";
 
 /**
  * Settings > Audio > Race engineer AI: which local AI answers the radio (Ollama, or any OpenAI-compatible server such
@@ -32,11 +33,12 @@ export function EngineerAiCard() {
     { id: "off", label: "Off" },
     { id: "ollama", label: "Ollama" },
     { id: "openai", label: "OpenAI-compatible (LM Studio, llama.cpp…)" },
+    { id: "cloud", label: "Overline Cloud (frontier models)" },
   ];
   return (
     <SettingsCard
       title="Race engineer AI"
-      description="Press ` (the key under Esc) while driving to radio your engineer a question. A local AI on this computer answers from the race as it stands; it can read the race, never change it. Off, or if the AI doesn't answer in time, the game answers the common questions itself."
+      description="Press ` (the key under Esc) while driving to radio your engineer a question. A local AI on this computer, or Overline Cloud's frontier models, answers from the race as it stands; it can read the race, never change it. The Overlord speaks through it too. Off, or if the AI doesn't answer in time, the game answers the common questions itself."
     >
       <div className="flex flex-col gap-3 px-4 py-3 text-sm text-lc-chalk">
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="AI provider">
@@ -47,13 +49,14 @@ export function EngineerAiCard() {
               role="radio"
               aria-checked={ai.provider === p.id}
               className={`rounded border px-3 py-1.5 ${ai.provider === p.id ? "border-lc-volt text-lc-volt" : "border-white/15 text-white/80"}`}
-              onClick={() => set(p.id === "off" ? { provider: p.id } : { provider: p.id, url: ai.provider === p.id ? ai.url : PROVIDER_DEFAULT_URL[p.id] })}
+              onClick={() => set(p.id === "off" || p.id === "cloud" ? { provider: p.id } : { provider: p.id, url: ai.provider === p.id ? ai.url : PROVIDER_DEFAULT_URL[p.id] })}
             >
               {p.label}
             </button>
           ))}
         </div>
-        {!off && (
+        {ai.provider === "cloud" && <CloudPanel playerName={env.settings.profile?.name} />}
+        {!off && ai.provider !== "cloud" && (
           <>
             <label className="flex flex-col gap-1">
               <span className="text-white/60">Server address</span>

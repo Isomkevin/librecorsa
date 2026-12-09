@@ -7,6 +7,7 @@ import { SpotterEngine } from "@/lib/sim/spotter";
 import { EngineerVoice, RaceEngineer } from "@/lib/sim/race-engineer";
 import { openCar } from "@/lib/hosted-content";
 import { TelemetryDebugOverlay } from "@/lib/diagnostics/telemetry-debug";
+import { sharedRivalsFor } from "@/lib/ai/clone/clone-share";
 import { activePlanFor, readMemory as readOverlordMemory, recordRace as recordOverlordRace } from "@/lib/ai/overlord/overlord-memory";
 import { withNemesis } from "@/lib/ai/overlord/overlord-rules";
 import { OverlordPresence } from "@/lib/render/overlord-presence";
@@ -1449,7 +1450,11 @@ export class DriveSession {
       const trial = activePlanFor(trackId);
       const drivers = withNemesis(aiDriversFor(opponents), trial?.plan.nemesis ?? null);
       const clone = cloneDriver();
-      return clone ? [...drivers.slice(0, Math.max(0, drivers.length - 1)), clone] : drivers;
+      // clones friends shared, in AI cars' places too (never in an Overlord's trial: its field is its own)
+      const friends = !trial && raceSetupNow().sharedClones ? sharedRivalsFor(trackId, vehicleNow, [...drivers.map((d) => d.code), "CLN"]) : [];
+      const own = clone ? [clone] : [];
+      const keep = Math.max(0, drivers.length - own.length - friends.length);
+      return [...drivers.slice(0, keep), ...friends.slice(0, drivers.length - own.length), ...own];
     };
     this.setRaceOverride = (override) => {
       raceOverride = override;

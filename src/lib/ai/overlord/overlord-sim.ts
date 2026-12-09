@@ -5,6 +5,7 @@
  * Every function here switches the active circuit (`setActiveTrack`), so it runs only where that is the whole
  * world: the Overlord's own worker (overlord.worker.ts) or a Node script, never the page's main thread.
  */
+import { cornerFeatures } from "@/lib/ai/clone/corner-net";
 import { setActiveTrack, getActiveTrackData, type RawTrackJson, type BuiltTrackData } from "@/lib/track-data";
 import { createVehicleSim, isVehicleModelId } from "@/lib/cars/vehicle-models";
 import type { VehicleModelId } from "@/types/f1";
@@ -68,7 +69,7 @@ export function fitCircuit(c: Loaded, laps: readonly CloneLap[]): FittedCircuit 
   const L = c.track.totalLengthM;
   const profile = fitClone(laps, c.study.sections, L, c.base, decelEnvelope(c.base, L));
   if (!profile) return null;
-  return { trackId: c.study.trackId, vehicle: c.vehicle, profile, apexSpeeds: sectionApexSpeeds(c.study.sections, c.base, L) };
+  return { trackId: c.study.trackId, vehicle: c.vehicle, profile, apexSpeeds: sectionApexSpeeds(c.study.sections, c.base, L), features: cornerFeatures(c.study.sections, c.base, L) };
 }
 
 /** One car alone for `laps` laps from a standing start: its flying laps' mean time (ms), or null if it never got one */
@@ -240,6 +241,8 @@ export function recordLaps(c: Loaded, driver: AiDriverDef, skill: number, laps: 
   const iS = LAP_SAMPLE_FIELDS.indexOf("s");
   const iV = LAP_SAMPLE_FIELDS.indexOf("speedKmh");
   const iB = LAP_SAMPLE_FIELDS.indexOf("brake");
+  const iX = LAP_SAMPLE_FIELDS.indexOf("x");
+  const iZ = LAP_SAMPLE_FIELDS.indexOf("z");
   const L = c.track.totalLengthM;
   let data: number[] = [];
   let lastS = sim.sMeters;
@@ -255,7 +258,7 @@ export function recordLaps(c: Loaded, driver: AiDriverDef, skill: number, laps: 
     if (s < lastS - L / 2) {
       if (crossings > 0) {
         const rec = { trackId: c.study.trackId, vehicle: c.vehicle, lapTimeMs: (t - lapStart) * 1000, recordedAt: 0, trackLengthM: L, data } as unknown as LapRecording;
-        const lap = traceOf(rec, true);
+        const lap = traceOf(rec, true, (x, z, s) => c.track.projectWorldToTrack(x, z, s).lateralOffset);
         if (lap) out.push(lap);
       }
       crossings++;
@@ -268,6 +271,8 @@ export function recordLaps(c: Loaded, driver: AiDriverDef, skill: number, laps: 
       row[iS] = s;
       row[iV] = sim.telemetry.speedKmh;
       row[iB] = sim.telemetry.brake;
+      row[iX] = sim.worldPosition.x;
+      row[iZ] = sim.worldPosition.z;
       for (const v of row) data.push(v);
     }
   }

@@ -181,7 +181,7 @@ function parseEngineerAi(v: unknown, d: AudioSettings["engineerAi"]): AudioSetti
   const o = v as Record<string, unknown>;
   const str = (x: unknown, fallback: string) => (typeof x === "string" && x.length <= 300 ? x : fallback);
   return {
-    provider: o.provider === "ollama" || o.provider === "openai" || o.provider === "off" ? o.provider : d.provider,
+    provider: o.provider === "ollama" || o.provider === "openai" || o.provider === "cloud" || o.provider === "off" ? o.provider : d.provider,
     url: str(o.url, d.url),
     model: str(o.model, d.model),
     voiceInput: typeof o.voiceInput === "boolean" ? o.voiceInput : d.voiceInput,
@@ -220,7 +220,7 @@ export interface AudioSettings {
   /** Every engineer call shown as a caption too */
   raceEngineerCaptions: boolean;
   /** A local AI answering the radio (ai/engineer-radio.ts); voice questions through the browser's speech recognition */
-  engineerAi: { provider: "off" | "ollama" | "openai"; url: string; model: string; voiceInput: boolean };
+  engineerAi: { provider: "off" | "ollama" | "openai" | "cloud"; url: string; model: string; voiceInput: boolean };
 }
 
 // The interface settings (units, scale, palette, detail, language) live in interface-settings.ts, which every page's

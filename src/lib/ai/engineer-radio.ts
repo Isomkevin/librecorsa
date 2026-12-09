@@ -12,8 +12,9 @@
  * limit, one at a time, and a failure is just the deterministic answer.
  */
 import type { CarTelemetry } from "@/types/f1";
+import { servicesChat, servicesConnection, servicesMe, type ServicesPurpose } from "@/lib/services/overline-services";
 
-export type EngineerAiProvider = "off" | "ollama" | "openai";
+export type EngineerAiProvider = "off" | "ollama" | "openai" | "cloud";
 
 export interface EngineerAiConfig {
   provider: EngineerAiProvider;
@@ -23,7 +24,7 @@ export interface EngineerAiConfig {
 }
 
 export const DEFAULT_ENGINEER_AI: EngineerAiConfig = { provider: "off", url: "http://localhost:11434", model: "llama3.2" };
-export const PROVIDER_DEFAULT_URL: Record<Exclude<EngineerAiProvider, "off">, string> = {
+export const PROVIDER_DEFAULT_URL: Record<Exclude<EngineerAiProvider, "off" | "cloud">, string> = {
   ollama: "http://localhost:11434",
   openai: "http://localhost:1234",
 };
@@ -208,10 +209,16 @@ export async function chatLocalAi(
   messages: ChatMessage[],
   cfg: EngineerAiConfig,
   signal: AbortSignal,
-  opts: { maxTokens?: number; temperature?: number } = {}
+  opts: { maxTokens?: number; temperature?: number; purpose?: ServicesPurpose } = {}
 ): Promise<string> {
   const maxTokens = opts.maxTokens ?? 90;
   const temperature = opts.temperature ?? 0.3;
+  // Overline Cloud (or any Overline Services server): a frontier model, the same fallbacks when it fails
+  if (cfg.provider === "cloud") {
+    const r = await servicesChat(messages, { purpose: opts.purpose ?? "engineer", maxTokens, temperature, signal });
+    if (!r.ok) throw new Error(r.code === "no_credits" ? "out of Overline Cloud credits" : r.reason);
+    return r.value.text;
+  }
   const base = trimUrl(cfg.url);
   if (cfg.provider === "ollama") {
     const res = await fetch(`${base}/api/chat`, {
@@ -246,7 +253,8 @@ const askAi = (question: string, ctx: RaceContext, cfg: EngineerAiConfig, signal
   );
 
 /** Whether the local AI is set up enough to try */
-export const localAiOn = (cfg: EngineerAiConfig): boolean => cfg.provider !== "off" && cfg.model.trim() !== "" && cfg.url.trim() !== "";
+export const localAiOn = (cfg: EngineerAiConfig): boolean =>
+  cfg.provider === "cloud" ? servicesConnection() !== null : cfg.provider !== "off" && cfg.model.trim() !== "" && cfg.url.trim() !== "";
 
 export const errorText = (e: unknown) =>
   e instanceof DOMException && e.name === "AbortError"
@@ -264,7 +272,7 @@ export const errorText = (e: unknown) =>
 export async function askEngineer(question: string, ctx: RaceContext, cfg: EngineerAiConfig, timeoutMs = AI_TIMEOUT_MS): Promise<EngineerAnswer> {
   const t0 = performance.now();
   let aiError: string | undefined;
-  if (cfg.provider !== "off" && cfg.model.trim() && cfg.url.trim()) {
+  if (localAiOn(cfg)) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), timeoutMs);
     try {
@@ -286,6 +294,10 @@ export async function askEngineer(question: string, ctx: RaceContext, cfg: Engin
 /** The settings screen's check: the server's models, or why it can't be reached */
 export async function listModels(cfg: Pick<EngineerAiConfig, "provider" | "url">): Promise<{ models: string[] } | { error: string }> {
   if (cfg.provider === "off") return { models: [] };
+  if (cfg.provider === "cloud") {
+    const me = await servicesMe();
+    return me.ok ? { models: [] } : { error: me.reason };
+  }
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), 5000);
   try {

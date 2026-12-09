@@ -56,6 +56,14 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
   the physics, and a failure leaves your setup as it was. Measured headless (`scripts/ai/overlord-experiment.ts`): a
   planted weakness is found and read back within about 1 %, a clone carried to a circuit it never saw laps within
   0.6 % of its driver there, and a made circuit puts the weak kind of corner at about two thirds of its corners.
+- **Ghost clones that drive like you.** Your clone takes each corner at your speed, brakes where you brake and now
+  follows your racing line (to within about 0.1 m in tests). Carried to circuits you've never driven, a small neural
+  network reads you corner by corner where it predicts you better than the kinds-of-corner model (corner error down
+  from 0.030 to 0.009, lap time from 4.6 % to 2.2 % off, in `scripts/ai/neural-clone-experiment.ts`). Share your
+  clone as a file; import a friend's and race them (the Race panel's Ghost clones card).
+- **Overline Cloud, optional.** Frontier models for the engineer and the Overlord through any Overline Services server
+  ([docs/SERVICES.md](docs/SERVICES.md)), paid for in credits; everything falls back to the local AI or the game's own
+  words.
 - **A research environment.** The game's deterministic physics as a reset/step environment for reinforcement
   learning and world models ([`src/lib/research`](src/lib/research)), from TypeScript or Python (a stdio server and a
   dependency-free client), a recorder for datasets of expert driving, and a benchmark, overline-tt-v1, scored on four
@@ -65,7 +73,7 @@ or sponsored by LibreCorsa's author; see [TRADEMARK.md](TRADEMARK.md) for why it
 - **Developer overlay.** `?debug=telemetry` on the game's URL shows this frame's values beside the HUD's commit, the
   race state and clocks, the commit's number and age, the race engineer's last event and queue, and the radio AI's
   last question, who answered it, how long it took and why the AI didn't, when it didn't.
-- Coming next: clones of your racing lines, a small neural clone, shareable clones, local speech recognition, the local MCP bridge, and reinforcement-learning training on the deterministic
+- Coming next: local speech recognition, the local MCP bridge, and reinforcement-learning training on the deterministic
   headless simulator (the environment is in; the training next).
 
 ## Run it

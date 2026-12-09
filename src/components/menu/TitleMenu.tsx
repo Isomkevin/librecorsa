@@ -58,6 +58,7 @@ import { TrackOutline } from "./circuit-outline";
 import { ConditionsPanel } from "./ConditionsPanel";
 import { RaceSetupPanel } from "./RaceSetupPanel";
 import { OverlordCard } from "./OverlordCard";
+import { ClonesCard } from "./ClonesCard";
 import { DEFAULT_ENGINEER_AI, type EngineerAiConfig } from "@/lib/ai/engineer-radio";
 import { DEFAULT_RACE_SETUP, raceStartSuffix } from "@/lib/sim/race-setup";
 import { bestLapForCircuit } from "@/lib/sim/ghost-store";
@@ -1392,6 +1393,15 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
                           }
                         }}
                       />
+                      <div className="mt-4">
+                        <ClonesCard
+                          trackId={trackId}
+                          trackName={track.layout ? `${track.name} (${track.layout})` : track.name}
+                          vehicle={props.vehicleModel}
+                          playerName={props.profile?.name}
+                          playerColor={props.profile?.color}
+                        />
+                      </div>
                     </div>
                   ) : null}
                   {panel === "race" && props.onChangeRaceSetup ? (

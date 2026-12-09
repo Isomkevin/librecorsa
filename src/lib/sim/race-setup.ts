@@ -40,6 +40,8 @@ export interface RaceSetup {
   pitStops: number;
   /** Overline: a clone of the player's driving takes an AI car's place, once it has laps to learn from (ai/clone) */
   cloneRival: boolean;
+  /** Overline: clones friends shared (ai/clone/clone-share.ts) race too, in AI cars' places */
+  sharedClones: boolean;
 }
 
 export const DEFAULT_RACE_SETUP: RaceSetup = {
@@ -56,6 +58,7 @@ export const DEFAULT_RACE_SETUP: RaceSetup = {
   qualifying: 0,
   pitStops: 0,
   cloneRival: true,
+  sharedClones: true,
 };
 
 export const RACE_LAP_OPTIONS = [3, 5, 10, 20] as const;
@@ -117,6 +120,7 @@ export function parseRaceSetup(raw: unknown): RaceSetup {
     qualifying: (QUALIFYING_MINUTES as readonly unknown[]).includes(r.qualifying) ? (r.qualifying as QualifyingMinutes) : d.qualifying,
     pitStops: int(r.pitStops, 0, 3, d.pitStops),
     cloneRival: typeof r.cloneRival === 'boolean' ? r.cloneRival : d.cloneRival,
+    sharedClones: typeof r.sharedClones === 'boolean' ? r.sharedClones : d.sharedClones,
   };
 }
 
@@ -137,6 +141,7 @@ export const NEXT_START_RACE_KEYS = [
   'damage',
   'pitStops',
   'cloneRival',
+  'sharedClones',
 ] as const satisfies readonly (keyof RaceSetup)[];
 
 export type NextStartRaceKey = (typeof NEXT_START_RACE_KEYS)[number];

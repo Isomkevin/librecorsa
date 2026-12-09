@@ -67,7 +67,7 @@ export async function aiChoice(
       ],
       cfg,
       ac.signal,
-      { maxTokens: 220, temperature: 0.6 }
+      { maxTokens: 220, temperature: 0.6, purpose: "overlord" }
     );
     const json = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").match(/\{[\s\S]*\}/)?.[0];
     if (!json) return { error: "no JSON in the answer" };

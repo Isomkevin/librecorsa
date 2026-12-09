@@ -230,7 +230,7 @@ export function OverlordCard({ vehicle, opponents, engineerAi, onApply }: Overlo
       </div>
       {history.length ? <p className="text-xs opacity-60">Past trials: {history.map(historyLine).join(" · ")}</p> : null}
       {!localAiOn(engineerAi) ? (
-        <p className="text-xs opacity-60">With a local AI set up (Settings, Audio, Race engineer AI), it chooses among the tested trials and speaks in its own words.</p>
+        <p className="text-xs opacity-60">With a local AI or Overline Cloud set up (Settings, Audio, Race engineer AI), it chooses among the tested trials and speaks in its own words.</p>
       ) : null}
     </Card>
   );

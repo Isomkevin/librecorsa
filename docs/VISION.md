@@ -110,11 +110,11 @@ LibreCorsa, fetched fail-tolerantly; a developer overlay.
 
 Next, in order:
 
-1. **The ghost clones' next steps** (decided 8 December 2026, to go with the Overlord's second version, which is
-   in: a character that remembers its trials, darkens with its mood, sets the weather, names your nemesis, has
-   circuits made for your weakness, puts your clone on the grid, and shows itself with omens, beacons at its marked
-   corners, its sigil and its voice): **your lines**, a **small neural clone** for stronger PCs, and **clones you can
-   share**.
+1. **Done in December 2026:** the Overlord's second version (a character with omens, memory, weather, a nemesis and
+   circuits made for you); the ghost clones' next steps (your racing line, a small neural clone, shareable clones);
+   the research environment ([RESEARCH.md](RESEARCH.md)); and Overline Cloud, provider-agnostic: any model provider
+   and any payment provider (Stripe, Paystack, Flutterwave, M-Pesa, Pesapal, PayPal, Paddle, Lemon Squeezy) as
+   connectors, behind the open protocol ([SERVICES.md](SERVICES.md)).
 2. **The Dungeon & Games AI SDK** (decided 8 December 2026): the race engineer, the clones and the Overlord lifted
    into a separate repository under D&G's own copyright and a commercial licence, with Overline as its live demo.
 3. **Local speech recognition** for the radio, so voice questions stay on the machine.

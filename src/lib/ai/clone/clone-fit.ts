@@ -19,6 +19,7 @@
 import type { TrackSection } from "@/lib/sim/ai-tuning";
 import { inSection } from "@/lib/sim/ai-tuning";
 import { CLONE_MIN_LAPS, CLONE_TRACE_STEP_M, type CloneLap } from "./clone-laps";
+import { fitLine } from "./clone-line";
 
 export interface CloneCorner {
   label: string;
@@ -37,6 +38,8 @@ export interface CloneProfile {
   lapsUsed: number;
   bestLapMs: number;
   medianLapMs: number;
+  /** The player's racing line (clone-line.ts): m from the centre every CLONE_LINE_STEP_M, when their laps recorded it */
+  line?: number[];
 }
 
 /** What a clone may take from a player's laps: a very slow corner still drives, an optimistic one still brakes */
@@ -152,7 +155,9 @@ export function fitClone(laps: readonly CloneLap[], sections: readonly TrackSect
   const cv = cvs.length ? median(cvs) : 0.01;
   const consistency = Math.min(0.98, Math.max(0.3, 1 - cv * 15));
   const times = clean.map((l) => l.lapTimeMs);
+  const line = fitLine(clean, L);
   return {
+    ...(line ? { line } : {}),
     corners: corners.map((c) => ({ ...c, apexScale: round(c.apexScale), brakeMargin: round(c.brakeMargin) })),
     consistency: round(consistency),
     mistakesPerLap: round(Math.min(0.5, (usable.length - clean.length) / Math.max(1, usable.length))),

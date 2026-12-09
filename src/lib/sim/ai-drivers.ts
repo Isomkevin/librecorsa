@@ -2,6 +2,7 @@
  * The AI drivers: codes, colours, pace and temperament. A table of its own so the lobby (room-ai-roster.ts) reads it
  * without the AI field and its physics.
  */
+import type { CloneProfile } from '@/lib/ai/clone/clone-fit';
 import type { PlayerModel } from '@/lib/ai/overlord/player-model';
 import type { CloneLap } from '@/lib/ai/clone/clone-laps';
 
@@ -23,6 +24,8 @@ export interface AiDriverDef {
   cloneLaps?: CloneLap[];
   /** Overline's Overlord: a clone built from the player model (ai/overlord) where there are no laps of this circuit */
   clonePlayer?: PlayerModel;
+  /** A clone ready made: its corners as they are (experiments plant one; a shared clone may carry one) */
+  cloneProfile?: CloneProfile;
 }
 
 /** Field in grid order (pole first); the player lines up behind them */

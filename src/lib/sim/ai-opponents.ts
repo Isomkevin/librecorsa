@@ -42,6 +42,7 @@ import {
 } from '@/lib/sim/ai-tuning';
 import { AI_TUNING_LIBRARY } from '@/lib/sim/ai-tuning-data';
 import { fitClone, type CloneProfile } from '@/lib/ai/clone/clone-fit';
+import { lineAt } from '@/lib/ai/clone/clone-line';
 import { transferClone } from '@/lib/ai/overlord/player-model';
 import { AiSectionLearner, loadLearnedCorners, saveLearnedCorners, type LearnedCorner } from '@/lib/sim/ai-learning';
 import type { InterpolatedPeerState } from '@/lib/sim/multiplayer-sync';
@@ -1359,6 +1360,8 @@ export class AiOpponentField implements AiRace {
       if (d.cloneLaps?.length && car.hooks) car.clone = fitClone(d.cloneLaps, this.corners, track.totalLengthM, car.hooks.base, car.hooks.env);
       // The Overlord's clone of the player on a circuit they have not driven: their way with each kind of corner
       if (!car.clone && d.clonePlayer && car.hooks) car.clone = transferClone(d.clonePlayer, this.corners, car.hooks.base, track.totalLengthM);
+      // A clone given whole, when its corners match this circuit's
+      if (!car.clone && d.cloneProfile && d.cloneProfile.corners.length === this.corners.length) car.clone = d.cloneProfile;
       this.cars.push(car);
     }
     this.tuning = tuning ?? new AiTrackTuning(track, resolveAiTuning({ classId: this.classId, trackId: this.trackId }, library));
@@ -3334,7 +3337,9 @@ export class AiOpponentField implements AiRace {
       if (roomFor && roomRules && targetLat === roomLat && this.rc.alongsideReachM > 0) {
         maxBias = Math.max(maxBias, Math.min(Math.abs((pos ?? line) - line), maxBias + this.rc.alongsideReachM));
       }
-      let biasTarget = pos === null ? 0 : clamp(pos - line, -maxBias, maxBias);
+      // A clone with the player's racing line (ai/clone/clone-line.ts) drives it wherever traffic leaves it free to
+      const ownLine = pos === null && car.clone?.line ? clamp(lineAt(car.clone.line, me.sMeters, L), -(half - 1.1), half - 1.1) - line : 0;
+      let biasTarget = pos === null ? ownLine : clamp(pos - line, -maxBias, maxBias);
       // ... and with less than a car's width of room left on our side, not clearly ahead: lift and drop in behind
       if (roomFor && roomRules && this.rc.squeezeYield > 0) {
         const dsR = wrapHalf(roomFor.sim.sMeters - me.sMeters, L);
