@@ -664,6 +664,8 @@ export interface AiFieldOptions {
   damage?: DamageLevel;
   /** AI grid order: by pace (the quickest on pole, as the field always lined up), a qualifying shuffle, or reversed */
   gridOrder?: AiGridOrder;
+  /** One AI car pinned to the front or the back of the AI grid, the rest in `gridOrder` (the Overlord's test races) */
+  gridPin?: { code: string; slot: 'first' | 'last' };
   /** The player's grid slot (default 'back') */
   playerGrid?: PlayerGridSlot;
   /** Racecraft knobs (default DEFAULT_RACECRAFT) */
@@ -1286,6 +1288,7 @@ export class AiOpponentField implements AiRace {
   private playerMarginNowM = DEFAULT_RACECRAFT.playerMarginM;
   /** Grid of the next race */
   public gridOrder: AiGridOrder;
+  public gridPin: { code: string; slot: 'first' | 'last' } | null;
   public playerGrid: PlayerGridSlot;
   /** Added to every driver's temperament (`RACE_AGGRESSION_OFFSET`): the race setup's clean / normal / hard */
   public aggressionAdd = 0;
@@ -1314,6 +1317,7 @@ export class AiOpponentField implements AiRace {
     this.localPlanner = options.localPlanner ?? false;
     this.rc = { ...DEFAULT_RACECRAFT, ...(options.racecraft ?? {}) };
     this.gridOrder = options.gridOrder ?? 'pace';
+    this.gridPin = options.gridPin ?? null;
     this.playerGrid = options.playerGrid ?? 'back';
     this.environment = environment ?? new TrackEnvironment(track);
     this.pitLane = track.pitLane ?? null;
@@ -2231,6 +2235,14 @@ export class AiOpponentField implements AiRace {
     for (const c of ai) quali.set(c, this.gridOrder === 'qualifying' || q ? c.basePace * (1 + gaussian(rng) * 0.012) : c.basePace);
     ai.sort((a, b) => (quali.get(b) as number) - (quali.get(a) as number));
     if (this.gridOrder === 'reversed' && !q) ai.reverse();
+    if (this.gridPin && !q) {
+      const i = ai.findIndex((c) => c.label === this.gridPin!.code);
+      if (i >= 0) {
+        const [pinned] = ai.splice(i, 1);
+        if (this.gridPin.slot === 'first') ai.unshift(pinned);
+        else ai.push(pinned);
+      }
+    }
     const player = this.cars.find((c) => c.isPlayer);
     this.qualiResults = null;
     if (q && q.refLapMs !== null) {

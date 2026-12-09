@@ -75,6 +75,8 @@ for (const b of ['slow', 'medium', 'fast'] as const) {
   const got = model.bands[b];
   if (got) check(Math.abs(got.apexScale - planted.bands[b]!.apexScale) < 0.035, `${b} corners read back at ×${got.apexScale} (planted ×${planted.bands[b]!.apexScale})`);
 }
+if (model.bands.slow && model.bands.fast)
+  check(model.bands.slow.brakeMargin > model.bands.fast.brakeMargin, `braking reads: earlier into slow corners (m${model.bands.slow.brakeMargin}) than fast ones (m${model.bands.fast.brakeMargin})`);
 
 // 2. transfer to a circuit never driven
 console.log(`\n2. A clone carried over to a circuit it never saw (${since()})`);
@@ -92,7 +94,7 @@ for (const skill of quick ? [60] : [30, 80]) {
 async function main() {
 // 3. the whole Overlord
 console.log(`\n3. The Overlord builds a race for the planted player (${since()})`);
-const input = { vehicle: car, opponents: 5, laps: plantedLaps, circuits: ids };
+const input = { vehicle: car, opponents: 5, laps: plantedLaps, circuits: ids, wrath: 2 as const, nemesis: 'MUS', madeSeed: 'experiment-1' };
 const s = await study(input, load, (st) => console.log(`    … ${st} (${since()})`));
 if (!s) {
   check(false, 'no study');
@@ -101,6 +103,9 @@ if (!s) {
   if (s.skipped.length) console.log(`  skipped: ${s.skipped.join('; ')}`);
   const allShares = ids.length;
   check(s.shortlist.length > 0, `${s.shortlist.length} circuits calibrated of ${allShares}`);
+  const made = s.shortlist.find((c) => c.made);
+  check(made !== undefined, `a circuit was made for the weakness: ${made ? `${made.name}, slow ${made.counts.slow}/${made.counts.slow + made.counts.medium + made.counts.fast}` : 'none'}`);
+  check(s.conditions.weather === 'light_rain' && s.conditions.timeOfDay === 'dusk', `angered: ${s.conditions.weather} at ${s.conditions.timeOfDay}`);
   // a bad choice from an AI is made safe
   const safe = checkChoice(s, { trackId: 'nowhere', laps: 99 });
   check(safe?.trackId === s.shortlist[0]?.trackId && safe?.laps === 10, `an off-list choice is checked: ${JSON.stringify(safe)}`);
@@ -109,6 +114,12 @@ if (!s) {
   else {
     for (const r of plan.tests) console.log(`  test race at skill ${r.skill}: clone P${r.position}/${r.of}, gap ${r.gapS} s, winner ${r.winnerCode}`);
     check(judge(plan.test) === 0 || plan.tests.length === 3, `plan: ${plan.trackId}, ${plan.laps} laps, AI ${plan.aiSkill}; last test P${plan.test.position}/${plan.test.of}`);
+    check(plan.nemesis === 'MUS' && plan.marked.length > 0, `nemesis ${plan.nemesis} on the grid; omens at ${plan.marked.map((m) => m.label).join(', ')}`);
+    // the made circuit itself, tested
+    if (made) {
+      const mp = await test(s, { trackId: made.trackId, laps: 3 }, input, load, () => {}, 'game');
+      check(mp?.test !== null && mp?.test !== undefined && mp.made !== undefined, `the made circuit races: clone P${mp?.test?.position}/${mp?.test?.of} at skill ${mp?.aiSkill}`);
+    }
   }
 }
 console.log(failed ? `\nOverlord experiment: ${failed} failed (${since()})` : `\nOverlord experiment: all checks passed (${since()}).`);

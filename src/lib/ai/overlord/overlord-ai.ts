@@ -8,6 +8,8 @@
 import { chatLocalAi, errorText, localAiOn, type EngineerAiConfig } from "@/lib/ai/engineer-radio";
 import { checkChoice, OVERLORD_LIMITS, type OverlordPlan, type OverlordStudy, type PlanChoice } from "./overlord";
 import type { CornerBand, PlayerModel, Weakness } from "./player-model";
+import { OVERLORD_CHARACTER, historyLine, moodOf } from "./overlord-persona";
+import type { PlanRecord, Rival } from "./overlord-memory";
 
 export const OVERLORD_AI_TIMEOUT_MS = 20_000;
 
@@ -28,16 +30,32 @@ function bestOther(m: PlayerModel, band: CornerBand): number {
   return Math.max(...(["slow", "medium", "fast"] as const).filter((b) => b !== band).map((b) => m.bands[b]?.apexScale ?? 0));
 }
 
-const SYSTEM = `You are the Overlord, the game master of a racing game. You choose the player's next race from a shortlist the game has already tested.
-Answer with JSON only: {"track": "<one id from SHORTLIST>", "laps": <one of ${OVERLORD_LIMITS.laps.join(", ")}>, "why": "<one sentence to the player, under 30 words>"}.
-Use ONLY the facts given. Aim the race at the player's weakness. Do not invent circuits, numbers or results.`;
+const SYSTEM = `${OVERLORD_CHARACTER}
+You choose the driver's next trial from a shortlist the game has already tested, and you announce it.
+Answer with JSON only: {"track": "<one id from SHORTLIST>", "laps": <one of ${OVERLORD_LIMITS.laps.join(", ")}>, "decree": "<what you say to the driver, under 60 words, in character>"}.
+Use ONLY the facts given: the driver's weakness, the shortlist, your mood, the sky you chose, the nemesis and past trials. Aim the trial at the weakness. Do not invent circuits, numbers or results.`;
 
 /** Asks the local AI to choose. Null (with the reason) when it is off, fails or answers something unusable */
-export async function aiChoice(s: OverlordStudy, cfg: EngineerAiConfig): Promise<{ choice: PlanChoice; why: string } | { error: string } | null> {
+export async function aiChoice(
+  s: OverlordStudy,
+  cfg: EngineerAiConfig,
+  ctx: { names?: Record<string, string>; nemesis?: Rival | null; past?: readonly PlanRecord[] } = {}
+): Promise<{ choice: PlanChoice; why: string } | { error: string } | null> {
   if (!localAiOn(cfg) || s.shortlist.length === 0) return null;
   const facts = {
-    PLAYER: { weakness: weaknessText(s.weakness, s.model), bands: s.model.bands, consistency: s.model.consistency },
-    SHORTLIST: s.shortlist.map((c) => ({ id: c.trackId, lengthM: c.lengthM, corners: c.counts, alreadyDriven: c.driven, fieldLevelToMatchPlayer: c.skill })),
+    DRIVER: { weakness: weaknessText(s.weakness, s.model), bands: s.model.bands, consistency: s.model.consistency },
+    SHORTLIST: s.shortlist.map((c) => ({
+      id: c.trackId,
+      name: c.name ?? ctx.names?.[c.trackId] ?? c.trackId,
+      madeByYouForThisDriver: Boolean(c.made),
+      lengthM: c.lengthM,
+      corners: c.counts,
+      alreadyDriven: c.driven,
+      fieldLevelToMatchDriver: c.skill,
+    })),
+    YOU: { mood: moodOf(s.wrath), sky: s.conditions },
+    NEMESIS: ctx.nemesis ? { name: ctx.nemesis.name ?? ctx.nemesis.code, battles: ctx.nemesis.battles, driverAhead: ctx.nemesis.won } : null,
+    PAST_TRIALS: (ctx.past ?? []).slice(0, 3).map(historyLine),
   };
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), OVERLORD_AI_TIMEOUT_MS);
@@ -49,16 +67,17 @@ export async function aiChoice(s: OverlordStudy, cfg: EngineerAiConfig): Promise
       ],
       cfg,
       ac.signal,
-      { maxTokens: 160, temperature: 0.4 }
+      { maxTokens: 220, temperature: 0.6 }
     );
     const json = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").match(/\{[\s\S]*\}/)?.[0];
     if (!json) return { error: "no JSON in the answer" };
-    const said = JSON.parse(json) as { track?: unknown; laps?: unknown; why?: unknown };
+    const said = JSON.parse(json) as { track?: unknown; laps?: unknown; decree?: unknown; why?: unknown };
     const onList = s.shortlist.some((c) => c.trackId === said.track);
     if (!onList) return { error: `chose a circuit off the shortlist (${String(said.track)})` };
     const choice = checkChoice(s, { trackId: String(said.track), laps: Number(said.laps) });
     if (!choice) return null;
-    const why = typeof said.why === "string" ? said.why.replace(/\s+/g, " ").trim().slice(0, 220) : "";
+    const line = typeof said.decree === "string" ? said.decree : typeof said.why === "string" ? said.why : "";
+    const why = line.replace(/\s+/g, " ").replace(/^["'“]|["'”]$/g, "").trim().slice(0, 400);
     return { choice, why };
   } catch (e) {
     return { error: errorText(e) };
@@ -83,9 +102,12 @@ export function planBrief(p: OverlordPlan, s: OverlordStudy, trackName: string):
       t.position === 1
         ? `won${Number.isFinite(t.gapS) && t.gapS < 0 ? ` by ${Math.abs(t.gapS).toFixed(1)} s` : ""}`
         : `finished P${t.position} of ${t.of}${Number.isFinite(t.gapS) ? `, ${t.gapS.toFixed(1)} s behind the winner` : ""}`;
-    out.push(`Tested: your clone started ${where} in a ${t.laps}-lap race against AI at level ${p.aiSkill} and ${res}${t.cloneBestLapMs ? ` (best lap ${fmtLap(t.cloneBestLapMs)})` : ""}.`);
+    const sky = p.conditions.weather === "clear" ? "" : `, in ${p.conditions.weather.replace("_", " ")}`;
+    const nem = p.nemesis ? `, ${p.nemesis} on the grid` : "";
+    out.push(`Tested: your clone started ${where} in a ${t.laps}-lap race against AI at level ${p.aiSkill}${sky}${nem}, and ${res}${t.cloneBestLapMs ? ` (best lap ${fmtLap(t.cloneBestLapMs)})` : ""}.`);
     if (p.tests.length > 1) out.push(`It took ${p.tests.length} test races to set the field.`);
   }
   if (p.grid === "front") out.push("Even the slowest field is quicker than you here, so you start from the front.");
+  if (p.marked.length) out.push(`Omens will mark ${p.marked.map((m) => m.label).join(", ")}.`);
   return out;
 }

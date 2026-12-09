@@ -23,6 +23,10 @@ import type { CloneLap } from "@/lib/ai/clone/clone-laps";
 import { CLONE_MIN_LAPS } from "@/lib/ai/clone/clone-laps";
 import { buildPlayerModel, weaknessOf, type CornerBand, type FittedCircuit, type PlayerModel, type Weakness } from "./player-model";
 import { cloneDriverOf, fitCircuit, loadCircuit, matchSkill, soloLapMs, testRace, type CircuitStudy, type TestRaceResult } from "./overlord-sim";
+import { bandOf } from "./player-model";
+import { conditionsFor, madeSpecFor, type OverlordConditions } from "./overlord-rules";
+import { generateTrack } from "@/lib/trackgen/generate";
+import type { TrackSpec } from "@/lib/trackgen/spec";
 
 export const OVERLORD_LIMITS = {
   laps: [3, 5, 8, 10] as const,
@@ -38,8 +42,18 @@ export const OVERLORD_LIMITS = {
   skillStep: 8,
 } as const;
 
+/** A corner of the player's weakest kind on a circuit: where an omen stands */
+export interface MarkedCorner {
+  label: string;
+  apexM: number;
+}
+
 export interface OverlordCandidate {
   trackId: string;
+  /** A circuit the Overlord had made: its generator spec (the game builds the same circuit from it) and its name */
+  made?: Omit<TrackSpec, "name">;
+  name?: string;
+  marked: MarkedCorner[];
   lengthM: number;
   counts: Record<CornerBand, number>;
   /** The player has laps here (their own clone drives it) */
@@ -53,6 +67,10 @@ export interface OverlordCandidate {
 export interface OverlordStudy {
   model: PlayerModel;
   weakness: Weakness;
+  /** Its mood when it studied, the conditions that mood sets, and the nemesis it will put on the grid */
+  wrath: number;
+  conditions: OverlordConditions;
+  nemesis: string | null;
   /** Shortlist, calibrated, best first; empty when no circuit could be calibrated */
   shortlist: OverlordCandidate[];
   /** Circuits read and why some were not (for the report) */
@@ -70,6 +88,12 @@ export interface OverlordPlan {
   focus: Weakness;
   counts: Record<CornerBand, number>;
   driven: boolean;
+  conditions: OverlordConditions;
+  nemesis: string | null;
+  wrath: number;
+  marked: MarkedCorner[];
+  made?: Omit<TrackSpec, "name">;
+  name?: string;
   test: TestRaceResult | null;
   /** Every test race run, in order */
   tests: TestRaceResult[];
@@ -96,9 +120,29 @@ export function circuitScore(w: Weakness, s: Pick<CircuitStudy, "counts" | "leng
   return Math.min(1, total / (s.lengthM / 1000) / 6) + novelty;
 }
 
+export interface StudyInput {
+  vehicle: string;
+  opponents: number;
+  laps: Record<string, CloneLap[]>;
+  circuits: readonly string[];
+  /** Its mood (overlord-rules.ts), the player's nemesis, and a seed when it should have a circuit made */
+  wrath?: number;
+  nemesis?: string | null;
+  madeSeed?: string | null;
+}
+
+/** The track data of a circuit the Overlord made: built again from its spec, the same every time */
+export const madeTrackData = (spec: Omit<TrackSpec, "name">): RawTrackJson => generateTrack(spec).data as unknown as RawTrackJson;
+
+/** The corners of the focus kind on a circuit, in lap order */
+export function markedCorners(w: Weakness, st: Pick<CircuitStudy, "apexes">): MarkedCorner[] {
+  if (w.kind !== "corners") return [];
+  return st.apexes.filter((a) => a.vApex > 0 && bandOf(a.vApex) === w.band).map((a) => ({ label: a.label, apexM: Math.round(a.apexM) }));
+}
+
 /** Steps 1 to 3: the player model, its focus, and the shortlist calibrated. Null with no laps to learn from */
 export async function study(
-  input: { vehicle: string; opponents: number; laps: Record<string, CloneLap[]>; circuits: readonly string[] },
+  input: StudyInput,
   load: LoadTrack,
   progress: Progress
 ): Promise<OverlordStudy | null> {
@@ -123,10 +167,37 @@ export async function study(
   const model = buildPlayerModel(fits);
   if (!model) return null;
   const weakness = weaknessOf(model);
-  // 2. the circuits
-  progress("Reading the circuits");
+  const wrath = Math.max(0, Math.min(3, Math.round(input.wrath ?? 0)));
+  const conditions = conditionsFor(wrath, weakness);
+  const nemesis = input.nemesis ?? null;
+  // 2. the circuits, and one made to order for the weakness (first in line: the Overlord's own work)
   const lapsHere = (trackId: string) => input.laps[`${trackId}|${input.vehicle}`] ?? [];
   const all: OverlordCandidate[] = [];
+  let madeFirst: OverlordCandidate | null = null;
+  if (input.madeSeed) {
+    progress("Having a circuit made for you");
+    try {
+      const spec = madeSpecFor(weakness, input.madeSeed);
+      const g = generateTrack(spec);
+      raws.set(g.id, g.data as unknown as RawTrackJson);
+      const c = loadCircuit(g.id, g.data as unknown as RawTrackJson, input.vehicle);
+      if (c) {
+        madeFirst = {
+          trackId: g.id,
+          made: spec,
+          name: g.name,
+          lengthM: Math.round(c.study.lengthM),
+          counts: c.study.counts,
+          driven: false,
+          marked: markedCorners(weakness, c.study),
+          score: circuitScore(weakness, c.study, false),
+        };
+      }
+    } catch (e) {
+      skipped.push(`made circuit: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  progress("Reading the circuits");
   for (const id of input.circuits) {
     const r = await raw(id);
     const c = r ? loadCircuit(id, r, input.vehicle) : null;
@@ -135,9 +206,17 @@ export async function study(
       continue;
     }
     const driven = cleanLaps(lapsHere(id)) >= CLONE_MIN_LAPS;
-    all.push({ trackId: id, lengthM: Math.round(c.study.lengthM), counts: c.study.counts, driven, score: circuitScore(weakness, c.study, driven) });
+    all.push({
+      trackId: id,
+      lengthM: Math.round(c.study.lengthM),
+      counts: c.study.counts,
+      driven,
+      marked: markedCorners(weakness, c.study),
+      score: circuitScore(weakness, c.study, driven),
+    });
   }
   all.sort((a, b) => b.score - a.score || a.lengthM - b.lengthM);
+  if (madeFirst) all.unshift(madeFirst);
   // 3. calibration of the best few (the next one along stands in for one that fails)
   const shortlist: OverlordCandidate[] = [];
   const opponents = Math.min(input.opponents, OVERLORD_LIMITS.testOpponents);
@@ -147,20 +226,20 @@ export async function study(
     const c = loadCircuit(cand.trackId, (await raw(cand.trackId))!, input.vehicle);
     if (!c) continue;
     const clone = cloneDriverOf(model, cand.driven ? lapsHere(cand.trackId) : undefined);
-    const cloneMs = soloLapMs(c, clone, 50);
+    const cloneMs = soloLapMs(c, clone, 50, 2, 7, conditions);
     if (cloneMs === null) {
       skipped.push(`${cand.trackId}: the clone did not complete a lap`);
       continue;
     }
     progress(`Matching the field to you on ${cand.trackId}`);
-    const m = matchSkill(c, cloneMs, opponents);
+    const m = matchSkill(c, cloneMs, opponents, 0, conditions);
     if (!m) {
       skipped.push(`${cand.trackId}: the field could not be timed`);
       continue;
     }
     shortlist.push({ ...cand, cloneLapMs: Math.round(cloneMs), skill: m.skill });
   }
-  return { model, weakness, shortlist, read: all.length, skipped };
+  return { model, weakness, wrath, conditions, nemesis, shortlist, read: all.length, skipped };
 }
 
 /** What the player (or their AI) may ask of the plan, checked: a shortlisted circuit, an offered race length */
@@ -192,7 +271,7 @@ export async function test(
 ): Promise<OverlordPlan | null> {
   const cand = s.shortlist.find((x) => x.trackId === choice.trackId);
   if (!cand || cand.skill === undefined) return null;
-  const r = await load(cand.trackId).catch(() => null);
+  const r = cand.made ? madeTrackData(cand.made) : await load(cand.trackId).catch(() => null);
   const c = r ? loadCircuit(cand.trackId, r, input.vehicle) : null;
   const plan: OverlordPlan = {
     trackId: cand.trackId,
@@ -203,6 +282,11 @@ export async function test(
     focus: s.weakness,
     counts: cand.counts,
     driven: cand.driven,
+    conditions: s.conditions,
+    nemesis: s.nemesis,
+    wrath: s.wrath,
+    marked: cand.marked,
+    ...(cand.made ? { made: cand.made, name: cand.name } : {}),
     test: null,
     tests: [],
     chosenBy,
@@ -215,7 +299,7 @@ export async function test(
   let last: -1 | 0 | 1 = 0;
   for (let i = 0; i < OVERLORD_LIMITS.testRaces; i++) {
     progress(i === 0 ? `Racing your clone on ${cand.trackId}` : `Racing your clone again: field at ${skill}, from the ${plan.grid}`);
-    const res = testRace(c, clone, opponents, skill, OVERLORD_LIMITS.testLaps, 11 + i, plan.grid);
+    const res = testRace(c, clone, opponents, skill, OVERLORD_LIMITS.testLaps, 11 + i, plan.grid, s.conditions, s.nemesis);
     if (!res) break;
     plan.tests.push(res);
     plan.test = res;

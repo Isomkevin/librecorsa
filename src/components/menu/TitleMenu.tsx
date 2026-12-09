@@ -1383,6 +1383,9 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
                           // Only what the player could set themselves: the race's rows, the AI level, the circuit
                           props.onChangeRaceSetup?.({ laps: plan.laps, grid: plan.grid, aiGrid: "qualifying" });
                           props.onChangeAiSkill?.(plan.aiSkill);
+                          // the sky it chose, as the Conditions panel would set it
+                          const cp = props.conditionsPanel;
+                          if (cp && !cp.hostControlled && !cp.roundControlled) cp.onChangeConditions({ ...cp.conditions, weather: plan.conditions.weather, timeOfDay: plan.conditions.timeOfDay });
                           if (plan.trackId !== trackId && onSelectTrack) {
                             resumeHere("race", "race", plan.trackId);
                             void onSelectTrack(plan.trackId);

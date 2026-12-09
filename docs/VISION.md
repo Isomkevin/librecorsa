@@ -104,26 +104,17 @@ is both unenforceable and a breach of trust. The boundary is a **network API**:
 
 ## Roadmap
 
-Done: the fork renamed; generated circuits and venues; parametric ghost clones; the Overlord (first version); generated cars (OR-26, OR-25) with a cockpit and a live wheel;
+Done: the fork renamed; generated circuits and venues; parametric ghost clones; the Overlord (second version: a character with omens, memory, weather, a nemesis and circuits made for you); generated cars (OR-26, OR-25) with a cockpit and a live wheel;
 our own engine sounds (V6, V8); the race engineer and its radio answered by local AI; openly licensed content from
 LibreCorsa, fetched fail-tolerantly; a developer overlay.
 
 Next, in order:
 
-1. **The Overlord, second version, with ghost clones grown alongside it** (decided 8 December 2026). The first
-   Overlord is in: it models how you drive by kind of corner, so your clone carries to circuits you never drove
-   (within 0.6 % of lap time in the experiment), picks circuits rich in your weakest kind of corner, calibrates the
-   field against your clone, races the clone there headless until the race is close, and lets a local AI choose among
-   the tested races within checked limits. The second version:
-   - **a personality**: the Overlord is a character with a voice and a manner of its own, consistent from race to
-     race, that briefs you, taunts or praises you, and remembers what it set you and how you did; the personality
-     shapes how it speaks and what it favours, never what the race allows;
-   - **your clone in the race it builds**, carried over from the player model on circuits you have not driven;
-   - **conditions and rivals with memory**: weather and time of day, and AI rivals you keep meeting;
-   - **circuits made for you**: a new circuit ordered from the generator, rich in your weakest kind of corner;
-   - **the braking reading fixed**, so early or gentle braking counts as a weakness, and a fairer test grid;
-   - and the ghost clones' next steps with it: **your lines**, a **small neural clone** for stronger PCs, and
-     **clones you can share**.
+1. **The ghost clones' next steps** (decided 8 December 2026, to go with the Overlord's second version, which is
+   in: a character that remembers its trials, darkens with its mood, sets the weather, names your nemesis, has
+   circuits made for your weakness, puts your clone on the grid, and shows itself with omens, beacons at its marked
+   corners, its sigil and its voice): **your lines**, a **small neural clone** for stronger PCs, and **clones you can
+   share**.
 2. **The Dungeon & Games AI SDK** (decided 8 December 2026): the race engineer, the clones and the Overlord lifted
    into a separate repository under D&G's own copyright and a commercial licence, with Overline as its live demo.
 3. **Local speech recognition** for the radio, so voice questions stay on the machine.

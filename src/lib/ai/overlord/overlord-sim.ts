@@ -10,12 +10,13 @@ import { createVehicleSim, isVehicleModelId } from "@/lib/cars/vehicle-models";
 import type { VehicleModelId } from "@/types/f1";
 import { AiOpponentField } from "@/lib/sim/ai-opponents";
 import { aiDriversFor, type AiDriverDef } from "@/lib/sim/ai-drivers";
-import { cornerSections, decelEnvelope, type TrackSection } from "@/lib/sim/ai-tuning";
+import { cornerSections, decelEnvelope, inSection, type TrackSection } from "@/lib/sim/ai-tuning";
 import { TrackEnvironment } from "@/lib/sim/track-environment";
-import { DEFAULT_SESSION_CONDITIONS } from "@/lib/sim/weather";
+import { DEFAULT_SESSION_CONDITIONS, type SessionConditions } from "@/lib/sim/weather";
 import { fitClone } from "@/lib/ai/clone/clone-fit";
 import { traceOf, type CloneLap } from "@/lib/ai/clone/clone-laps";
 import { LAP_SAMPLE_FIELDS, type LapRecording } from "@/lib/sim/lap-types";
+import { withNemesis } from "./overlord-rules";
 import { bandCounts, sectionApexSpeeds, type CornerBand, type FittedCircuit, type PlayerModel } from "./player-model";
 
 /** The physics step of the test races: the clone experiment's, coarser than the game's and plenty for lap times */
@@ -26,7 +27,13 @@ export interface CircuitStudy {
   lengthM: number;
   sections: TrackSection[];
   counts: Record<CornerBand, number>;
+  /** Each corner: its label, the car's limit speed at its apex (m/s) and where that apex is (m from the line) */
+  apexes: { label: string; vApex: number; apexM: number }[];
 }
+
+/** The weather and time of day a solo lap or a test race runs in (the Overlord's choice; default: clear midday) */
+export type RaceConditions = Partial<Pick<SessionConditions, "weather" | "timeOfDay">>;
+const conditionsOf = (cond?: RaceConditions): SessionConditions => ({ ...DEFAULT_SESSION_CONDITIONS, ...(cond ?? {}) });
 
 interface Loaded {
   track: BuiltTrackData;
@@ -47,7 +54,13 @@ export function loadCircuit(trackId: string, raw: RawTrackJson, vehicle: string)
   const sections = cornerSections(track);
   if (sections.length < 3) return null;
   const L = track.totalLengthM;
-  return { track, vehicle, base, study: { trackId, lengthM: L, sections, counts: bandCounts(sections, base, L) } };
+  const n = base.length;
+  const apexes = sections.map((sec) => {
+    let iMin = -1;
+    for (let i = 0; i < n; i++) if (inSection(((i + 0.5) * L) / n, sec.fromM, sec.toM, L) && (iMin < 0 || base[i] < base[iMin])) iMin = i;
+    return { label: sec.label, vApex: iMin >= 0 ? base[iMin] : NaN, apexM: iMin >= 0 ? ((iMin + 0.5) * L) / n : sec.fromM };
+  });
+  return { track, vehicle, base, study: { trackId, lengthM: L, sections, counts: bandCounts(sections, base, L), apexes } };
 }
 
 /** A player's clone on a circuit they have laps of: the fit the field itself would make, with its corners' apex speeds */
@@ -59,8 +72,8 @@ export function fitCircuit(c: Loaded, laps: readonly CloneLap[]): FittedCircuit 
 }
 
 /** One car alone for `laps` laps from a standing start: its flying laps' mean time (ms), or null if it never got one */
-export function soloLapMs(c: Loaded, driver: AiDriverDef, skill: number, laps = 2, seed = 7): number | null {
-  const env = new TrackEnvironment(c.track, { ...DEFAULT_SESSION_CONDITIONS });
+export function soloLapMs(c: Loaded, driver: AiDriverDef, skill: number, laps = 2, seed = 7, cond?: RaceConditions): number | null {
+  const env = new TrackEnvironment(c.track, conditionsOf(cond));
   const field = new AiOpponentField(c.track, createVehicleSim(c.vehicle, c.track, null), [driver], env, {
     skill,
     seed,
@@ -115,11 +128,11 @@ export const SKILL_PROBES = [35, 85] as const;
  * The AI skill at which the field's typical driver laps as fast as the player's clone (`edge` > 0: a little faster),
  * from the typical driver's laps at two skills, in a straight line between and beyond them. Null if a lap failed
  */
-export function matchSkill(c: Loaded, cloneMs: number, opponents: number, edge = 0): { skill: number; aiMsAt: Record<number, number> } | null {
+export function matchSkill(c: Loaded, cloneMs: number, opponents: number, edge = 0, cond?: RaceConditions): { skill: number; aiMsAt: Record<number, number> } | null {
   const driver = medianAiDriver(opponents);
   const [lo, hi] = SKILL_PROBES;
-  const a = soloLapMs(c, driver, lo);
-  const b = soloLapMs(c, driver, hi);
+  const a = soloLapMs(c, driver, lo, 2, 7, cond);
+  const b = soloLapMs(c, driver, hi, 2, 7, cond);
   if (a === null || b === null || !(a > b)) return null;
   const want = cloneMs * (1 - edge);
   const skill = lo + ((a - want) / (a - b)) * (hi - lo);
@@ -140,12 +153,23 @@ export interface TestRaceResult {
 }
 
 /**
- * A race of the clone against the field, the clone starting from the back (the field by pace, reversed: the clone,
- * paced at 1, goes last), as a player does by default, or from the front
+ * A race of the clone against the field, lined up in qualifying order as the real race is, with the clone at the back
+ * (where a player starts by default) or at the front
  */
-export function testRace(c: Loaded, clone: AiDriverDef, opponents: number, skill: number, laps: number, seed = 11, start: "back" | "front" = "back"): TestRaceResult | null {
-  const drivers = [...aiDriversFor(opponents), clone];
-  const env = new TrackEnvironment(c.track, { ...DEFAULT_SESSION_CONDITIONS });
+export function testRace(
+  c: Loaded,
+  clone: AiDriverDef,
+  opponents: number,
+  skill: number,
+  laps: number,
+  seed = 11,
+  start: "back" | "front" = "back",
+  cond?: RaceConditions,
+  nemesis: string | null = null
+): TestRaceResult | null {
+  // the field the race will have: the nemesis in it (overlord-rules.ts), the clone where the player would be
+  const drivers = [...withNemesis(aiDriversFor(opponents), nemesis), clone];
+  const env = new TrackEnvironment(c.track, conditionsOf(cond));
   const field = new AiOpponentField(c.track, createVehicleSim(c.vehicle, c.track, null), drivers, env, {
     skill,
     seed,
@@ -153,8 +177,9 @@ export function testRace(c: Loaded, clone: AiDriverDef, opponents: number, skill
     spectate: true,
     trackId: c.study.trackId,
     damage: "off",
-    // by pace the clone (paced at 1) lines up first; reversed, last
-    gridOrder: start === "front" ? "pace" : "reversed",
+    // the field in qualifying order, as the real race lines it up, with the clone where the player starts
+    gridOrder: "qualifying",
+    gridPin: { code: clone.code, slot: start === "front" ? "first" : "last" },
   });
   field.raceLaps = laps;
   field.startRace(true);

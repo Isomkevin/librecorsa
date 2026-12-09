@@ -13,6 +13,10 @@ export interface OverlordInput {
   laps: Record<string, CloneLap[]>;
   /** Circuit id → absolute URL of its track_data.json */
   circuits: Record<string, string>;
+  /** Its mood, the player's nemesis, and a seed for a circuit made to order (overlord-rules.ts) */
+  wrath?: number;
+  nemesis?: string | null;
+  madeSeed?: string | null;
 }
 
 export type OverlordRequest =

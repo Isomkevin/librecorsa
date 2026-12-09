@@ -40,6 +40,13 @@ export interface CloneProfile {
 }
 
 /** What a clone may take from a player's laps: a very slow corner still drives, an optimistic one still brakes */
+/**
+ * How a braking fit maps to the margin the AI drives by: an AI told margin m reads `offset + slope · m` (measured on
+ * the C-26 and the GT3, slow corners, margins 0 and 0.4: 0.34-0.36 and 0.50). Only stops that shed at least
+ * `minDropMs` are read: a lift into a fast kink has too little braking in it to tell anything
+ */
+export const BRAKE_CAL = { offset: 0.35, slope: 0.38, minDropMs: 14 } as const;
+
 export const CLONE_BOUNDS = { apexScale: [0.55, 1.04] as const, brakeMargin: [0, 0.7] as const };
 
 const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
@@ -76,23 +83,35 @@ function readCorner(lap: CloneLap, sec: TrackSection, L: number, baseAt: (s: num
   for (let j = Math.max(0, a - reach); j <= Math.min(order.length - 1, a + reach); j++) if (lap.speed[order[j]] < lap.speed[iMin]) iMin = order[j];
   const vMin = lap.speed[iMin];
   if (!(baseMin > 1) || !(vMin > 1)) return null;
-  // the stop: back from the slowest point while the brake is on
+  // The stop, read by synthesis: from the last peak of speed before the corner down to its slowest point, the
+  // approach the AI itself would drive back from that speed at each braking margin (the car's deceleration envelope
+  // times 1 - margin, as `buildTargetSpeedProfile` builds it), and the margin whose curve lies closest to the
+  // driver's. Reading only the stretch with the pedal down (as the first version did) read every driver as braking
+  // at the full envelope, because a lift before the pedal hides the gentleness: every clone came out at margin 0.
+  // The fit is then mapped to the margin that makes the AI drive the same curve (`BRAKE_CAL`): the AI's controller
+  // never quite reaches the envelope, so a raw fit reads it 0.35 gentler than it was told.
   let k = order.indexOf(iMin);
-  while (k > 0 && lap.brake[order[k - 1]] > 0.15) k--;
-  const iBrake = order[k];
-  const vB = lap.speed[iBrake];
-  const dist = (order.indexOf(iMin) - k) * CLONE_TRACE_STEP_M;
+  while (k > 0 && lap.speed[order[k - 1]] >= lap.speed[order[k]] - 0.05) k--;
+  const vPeak = lap.speed[order[k]];
+  const span = order.indexOf(iMin) - k;
   let brakeMargin: number | null = null;
-  if (dist >= 10 && vB > vMin + 3) {
-    const decel = (vB * vB - vMin * vMin) / (2 * dist);
-    let env = 0;
-    let n = 0;
-    for (let v = vMin; v <= vB; v += 1) {
-      env += decelAt(v);
-      n++;
+  if (span * CLONE_TRACE_STEP_M >= 20 && vPeak - vMin >= BRAKE_CAL.minDropMs) {
+    const seg = order.slice(k, k + span + 1).map((bb) => lap.speed[bb]);
+    let best = 0;
+    let bestErr = Infinity;
+    for (let m = 0; m <= 0.9001; m += 0.02) {
+      let v = vMin;
+      let err = 0;
+      for (let j = seg.length - 1; j >= 0; j--) {
+        if (j < seg.length - 1) v = Math.sqrt(v * v + 2 * (1 - m) * decelAt(v) * CLONE_TRACE_STEP_M);
+        err += (Math.min(v, vPeak) - seg[j]) ** 2;
+      }
+      if (err < bestErr) {
+        bestErr = err;
+        best = m;
+      }
     }
-    env /= Math.max(1, n);
-    if (env > 0) brakeMargin = 1 - decel / env;
+    brakeMargin = (best - BRAKE_CAL.offset) / BRAKE_CAL.slope;
   }
   return { vMin, apexScale: vMin / baseMin, brakeMargin };
 }

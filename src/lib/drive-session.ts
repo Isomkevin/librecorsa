@@ -7,6 +7,9 @@ import { SpotterEngine } from "@/lib/sim/spotter";
 import { EngineerVoice, RaceEngineer } from "@/lib/sim/race-engineer";
 import { openCar } from "@/lib/hosted-content";
 import { TelemetryDebugOverlay } from "@/lib/diagnostics/telemetry-debug";
+import { activePlanFor, readMemory as readOverlordMemory, recordRace as recordOverlordRace } from "@/lib/ai/overlord/overlord-memory";
+import { withNemesis } from "@/lib/ai/overlord/overlord-rules";
+import { OverlordPresence } from "@/lib/render/overlord-presence";
 import { cloneLapsFor, cloneReady } from "@/lib/ai/clone/clone-laps";
 import { EngineerRadioUi } from "@/lib/render/engineer-radio-ui";
 import { askEngineer, raceContext } from "@/lib/ai/engineer-radio";
@@ -1427,15 +1430,24 @@ export class DriveSession {
      * and the field fits it against its car (clone-fit.ts)
      */
     const cloneDriver = (): AiDriverDef | null => {
-      if (!raceSetupNow().cloneRival || !trackId) return null;
+      if (!trackId) return null;
+      // The Overlord's trial always has the player's clone on the grid, switch or no switch
+      const trial = raceOverride ? null : activePlanFor(trackId);
+      if (!raceSetupNow().cloneRival && !trial) return null;
       const laps = cloneLapsFor(trackId, vehicleNow);
-      if (!cloneReady(laps)) return null;
       const name = settings.profile.name?.trim();
-      return { code: "CLN", name: name ? `${name} (clone)` : "Your clone", teamColorHex: "#ccff00", pace: 1, cloneLaps: laps };
+      const base = { code: "CLN", name: name ? `${name} (clone)` : "Your clone", teamColorHex: "#ccff00", pace: 1 };
+      if (cloneReady(laps)) return { ...base, cloneLaps: laps };
+      // The Overlord's trial on a circuit the player has no laps of: their clone carried over from its player model
+      const mem = readOverlordMemory();
+      if (mem.model && trial) return { ...base, clonePlayer: mem.model };
+      return null;
     };
     const driversNow = (opponents: number): AiDriverDef[] => {
       if (raceOverride?.drivers) return raceOverride.drivers;
-      const drivers = aiDriversFor(opponents);
+      // The Overlord's trial: the nemesis it chose is on the grid (overlord-rules.ts), as in its test races
+      const trial = activePlanFor(trackId);
+      const drivers = withNemesis(aiDriversFor(opponents), trial?.plan.nemesis ?? null);
       const clone = cloneDriver();
       return clone ? [...drivers.slice(0, Math.max(0, drivers.length - 1)), clone] : drivers;
     };
@@ -1964,8 +1976,9 @@ export class DriveSession {
         aiFieldSpare = null;
         const car = physics;
         const drivers = driversNow(raceSetupNow().opponents);
-        // the worker's field is given the drivers outright when a clone races (its own roster has none)
-        const named = raceOverride?.drivers ?? (drivers.some((d) => d.cloneLaps) ? drivers : undefined);
+        // the worker's field is given the drivers outright when a clone races or the Overlord set the field (its own
+        // roster has neither the clone nor the nemesis)
+        const named = raceOverride?.drivers ?? (drivers.some((d) => d.cloneLaps || d.clonePlayer) || activePlanFor(trackId) ? drivers : undefined);
         return new WorkerAiField(link, getTrackEnv(), car, drivers.length, aiSkillNow(), () => car.groundQuery ?? null, named);
       }
       const spare = aiFieldSpare;
@@ -5507,6 +5520,10 @@ export class DriveSession {
     const engineerVoice = new EngineerVoice();
     // The radio on screen: every call captioned, and the box the radio key opens to ask (ai/engineer-radio.ts)
     const radioUi = typeof document !== "undefined" ? new EngineerRadioUi(container) : null;
+    // The Overlord in a trial it set: omens at its marked corners, its sigil and its voice (render/overlord-presence.ts)
+    const overlord = new OverlordPresence(typeof document !== "undefined" ? container : null, scene);
+    let overlordRunId: unknown = undefined;
+    let overlordRecordedRun: unknown = undefined;
     let radioAnswerSource: string | undefined;
     engineerVoice.onSay = (call) => {
       if (settings.audio.raceEngineerCaptions) radioUi?.say(call, call.kind === "answer" ? radioAnswerSource : undefined);
@@ -9009,6 +9026,27 @@ export class DriveSession {
           engineer.reset();
           engineerVoice.stop();
         }
+        // The Overlord: a trial it set on this circuit begins with the race; a race's result is recorded once
+        {
+          const race = tel.race;
+          const volume = settingsNow.audio.muted ? 0 : settingsNow.audio.volume * settingsNow.audio.raceEngineerVolume;
+          if (tel.runId !== overlordRunId) {
+            overlordRunId = tel.runId;
+            overlord.end();
+          }
+          if (race && !race.multiplayer && !overlord.active && race.phase !== "finished" && overlordRecordedRun !== tel.runId) {
+            const trial = activePlanFor(trackId);
+            if (trial) overlord.begin(trial.plan, track, readOverlordMemory().wrath);
+          }
+          if (overlord.active && driving && !podium.playing) {
+            overlord.update({ phase: race?.phase, raceLap: race?.lap, totalLaps: race?.totalLaps, sMeters: physics.sMeters, standings: race?.standings }, nowMs, volume);
+          } else overlord.pumpVoice(nowMs, volume);
+          if (race?.resultsFinal && race.results?.length && !race.multiplayer && overlordRecordedRun !== tel.runId) {
+            overlordRecordedRun = tel.runId;
+            const recorded = recordOverlordRace(trackId, race.results);
+            if (recorded.plan) overlord.verdict(recorded, nowMs);
+          }
+        }
         if (driving && !podium.playing && detail !== "off") {
           const race = tel.race;
           engineer.update(
@@ -9892,6 +9930,7 @@ export class DriveSession {
       setCursorHidden(false);
       window.removeEventListener("keydown", onKeyDown);
       radioUi?.dispose();
+      overlord.dispose();
       engineerVoice.stop();
       window.removeEventListener("keyup", onKeyUp);
       if (resizeRaf) cancelAnimationFrame(resizeRaf);

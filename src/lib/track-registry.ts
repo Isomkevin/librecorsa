@@ -13,6 +13,8 @@ import { TIME_OF_DAY_PRESETS, type TimeOfDayId } from "@/lib/sim/weather";
 import { resolveModTrackUrls } from "@/lib/mods/mod-urls";
 import generatedIndex from "@/lib/trackgen/generated-index.json";
 import type { GeneratedIndexEntry } from "@/lib/trackgen/listing";
+import { madeCircuitInfo } from "@/lib/ai/overlord/overlord-circuits";
+import { readMemory as readOverlordMemory } from "@/lib/ai/overlord/overlord-memory";
 
 export { DEFAULT_TRACK_ID };
 
@@ -312,10 +314,37 @@ const BUILT_IN_TRACKS: readonly TrackInfo[] = [...TRACKS];
  */
 export function registerModTracks(modTracks: readonly TrackInfo[]): void {
   const builtIn = new Set(BUILT_IN_TRACKS.map((t) => t.id));
-  const added = modTracks.filter((t) => t.mod && !builtIn.has(t.id));
-  refill(TRACKS, [...BUILT_IN_TRACKS, ...added]);
+  modAdded = modTracks.filter((t) => t.mod && !builtIn.has(t.id));
+  refillAll();
+}
+
+let modAdded: TrackInfo[] = [];
+let overlordAdded: TrackInfo[] = [];
+
+/**
+ * Overline: makes `tracks` the circuits the Overlord had made for the player (ai/overlord/overlord-circuits.ts), listed
+ * after the game's own and the mods'. An id already taken is skipped
+ */
+export function registerOverlordTracks(tracks: readonly TrackInfo[]): void {
+  const taken = new Set([...BUILT_IN_TRACKS, ...modAdded].map((t) => t.id));
+  overlordAdded = tracks.filter((t) => !taken.has(t.id));
+  refillAll();
+}
+
+function refillAll(): void {
+  refill(TRACKS, [...BUILT_IN_TRACKS, ...modAdded, ...overlordAdded]);
   refill(LISTED_TRACKS as TrackInfo[], listedTracks(TRACKS, LINKED_TRACK_ID));
   refill(CIRCUIT_VENUES as CircuitVenue[], groupVenues(LISTED_TRACKS));
+}
+
+// The circuits the Overlord made, built again from their specs as the game starts (a reload keeps them)
+if (typeof window !== "undefined") {
+  try {
+    const made = readOverlordMemory().circuits.map((c) => madeCircuitInfo(c.spec)).filter((t): t is NonNullable<typeof t> => t !== null);
+    if (made.length) registerOverlordTracks(made as TrackInfo[]);
+  } catch {
+    // no memory, no made circuits: the game's own circuits are all there
+  }
 }
 
 function refill<T>(target: T[], items: readonly T[]): void {
