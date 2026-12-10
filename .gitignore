@@ -98,3 +98,8 @@ UI-RESEARCH-*.md
 
 # Renders of cars wearing their livery templates (scripts/cars/build-livery-templates.ts checks), for review only
 /docs/livery-templates/_checks/
+
+# Local play build and its launcher (not source)
+/play-build/
+/overline-play.zip
+/Play-Overline.cmd
