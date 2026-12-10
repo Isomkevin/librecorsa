@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-10",
+    "title": "Overline: our own GT car, an AI race engineer and game master, graphics that fit your PC, solid barriers and a clearer view",
+    "items": [
+      "Overline is the new name of this fork of LibreCorsa, by Dungeon & Games: its own cars, venues, cockpit and look, with a track generator and eight generated circuits to race on.",
+      "Added the Overline GT, our own GT3 car built from scratch, with six liveries; it takes the AMG GT3's place in the AI field and the career's GT3 series.",
+      "Added an AI race engineer on the radio: press ` to ask a question, typed or by voice (Settings > Audio > Race engineer AI > Ask by voice too), and the car keeps driving while the radio is open.",
+      "Added the Overlord, an AI game master that builds and tests your next race, and ghost clones that race the way a recorded driver drives.",
+      "Added a trained AI driver (cem-v1) that laps the benchmark circuits faster than the old baseline while staying on the track.",
+      "Graphics now fit the device: a PC drawing on the CPU starts on the new Minimum setting at 30 fps, an older Intel chip on Low and other desktops on High, and the game moves up a step after smooth sessions with room to spare and down after slow ones. A setting you pick yourself is never changed; the game offers a step up once instead.",
+      "Added Object Detection (Settings > Driving, on by default): fences, barriers, buildings, grandstands and trees are solid on every circuit, where cars on the generated circuits used to drive through the fence.",
+      "Moved the driving notices (track limits, X-Mode, tyre calls, race control, damage) and the radio from under the mirror to just above the dash, so the road ahead stays clear; the 2026 Straight Mode notice now shows on a run's first straight only.",
+      "Added an MCP bridge so an AI on your own computer can pair with the game, read the race and send team radio messages."
+    ],
+    "commits": 14,
+    "lastSha": "814c05bd07bd0624808f49912a3f61dcbd186fa6"
+  },
+  {
     "date": "2026-12-06",
     "title": "Sebring International Raceway, the Pagani Zonda C12R, TinyPedal and Minimal HUDs, touch wheel and driving assists, and landscape phone menus",
     "items": [
