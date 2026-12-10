@@ -1859,10 +1859,19 @@ function parkRig(rig: SimCarRig): void {
 const PREWARM_DRIVERS = ['KIG', 'MUS', 'NYA', 'RUB', 'HUY'] as const;
 /**
  * The models with no body of their own: their opponents wear the car's ported GLB (car-registry's `modelUrl`), on the
- * model's chassis and wheel lock. The AMG's GT3s race as the Mercedes-AMG GT3 Evo, the model's own car.
+ * model's chassis and wheel lock. The GT3 model's field races as the car `carForVehicle` gives it, Overline's own GT
+ * (car-registry VEHICLE_FIELD_CAR), in its liveries: the AMG GT3 Evo's body is licensed for non-commercial use only,
+ * and an Overline GT race used to field it in Overline GT liveries (playtest 10 Dec 2026)
  */
+const AMG_GT3_EVO_URL = '/cars/amg-gt3-evo/model/amg-gt3-evo.glb';
 const PORTED_ONLY = {
-  'amg-gt3': { url: '/cars/amg-gt3-evo/model/amg-gt3-evo.glb', config: AMG_GT3_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG['amg-gt3'] },
+  'amg-gt3': {
+    get url() {
+      return carForVehicle('amg-gt3').modelUrl ?? AMG_GT3_EVO_URL;
+    },
+    config: AMG_GT3_CONFIG,
+    lockDeg: CAR_WHEEL_LOCKS_DEG['amg-gt3'],
+  },
   'bmw-m6-gt3': { url: '/cars/bmw-m6-gt3/model/bmw-m6-gt3.glb', config: BMW_M6_GT3_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG['bmw-m6-gt3'] },
   liana: { url: '/cars/liana/model/liana.glb', config: SUZUKI_LIANA_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG.liana },
   'mtr-496r': { url: '/cars/mtr-496r/model/mtr-496r.glb', config: MTR_496R_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG['mtr-496r'] },
