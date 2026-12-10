@@ -773,6 +773,10 @@
         "full": "Race damage; a wrecked car restarts a flying lap, repaired"
       }
     },
+    "objectDetection": {
+      "label": "Object Detection",
+      "hint": "Fences, barriers, buildings and trees are solid: the car hits them instead of passing through. Applies from the next circuit load"
+    },
     "screensMode": {
       "label": "Screens",
       "hint": "Three screens side by side each show their own view, with the menus and HUD on the centre one. Span the game across them with NVIDIA Surround or AMD Eyefinity.",

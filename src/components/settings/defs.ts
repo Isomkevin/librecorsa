@@ -379,6 +379,14 @@ export const practiceDamage = choice("segmented", {
   ...top("practiceDamage"),
 });
 
+/** Object Detection (sim/object-walls.ts): fences, barriers, buildings and trees are solid. Taken when a circuit loads */
+export const objectDetection = toggle({
+  id: "objectDetection",
+  get label() { return rt("objectDetection.label"); },
+  hint: () => rt("objectDetection.hint"),
+  ...top("objectDetection"),
+});
+
 /** A standing start's launch, kept with the race setup: the pre-race rules show the same choice */
 export const launch = choice("segmented", {
   id: "launch",

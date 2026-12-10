@@ -350,7 +350,8 @@ export function HudHarness() {
     // The HUD stands on the default circuit, fetched as the game fetches it. Development runs this twice: the first
     // load is overtaken by the second, and only the one still wanted answers
     let wanted = true;
-    void activateTrack(DEFAULT_TRACK_ID, { remember: false }).then(
+    // `?track=<id>`: another circuit (a copy without the hosted circuits has only the generated ones)
+    void activateTrack(new URLSearchParams(window.location.search).get("track") ?? DEFAULT_TRACK_ID, { remember: false }).then(
       () => wanted && setQuery(readQuery()),
       (err) => wanted && console.error("HUD test: the default circuit didn't load:", err)
     );
@@ -402,6 +403,9 @@ function Harness({ query, onChange }: { query: HarnessQuery; onChange: (q: Parti
     let withPit = now.pit && strategy ? { ...now, pit: { ...now.pit, strategy } } : now;
     if (ownCalls && query.limits && withPit.trackLimits) {
       withPit = { ...withPit, trackLimits: { ...withPit.trackLimits, message: { kind: "lap_invalid", text: "Track limits · lap deleted", detail: "Turn 4", atMs: 0 } } };
+    } else if (query.limits) {
+      // The game's own HUD: the off-track notice as it shows while the car is past the limits
+      withPit = { ...withPit, offTrack: true };
     }
     if (ownPit && query.pit === "approach" && withPit.pit) {
       const pit = withPit.pit;

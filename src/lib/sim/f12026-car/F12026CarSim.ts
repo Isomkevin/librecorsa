@@ -2074,7 +2074,15 @@ export class F12026CarSim implements SimulatorCar {
   private attachColliders(root: THREE.Object3D): boolean {
     this.trackRoot = root;
     const { ground, walls } = trackColliders(root);
-    if (!ground) return false;
+    if (!ground) {
+      // Barriers alone (Object Detection's root for a circuit with no model, sim/object-walls.ts): the car hits them
+      // and stays on the track samples' ground
+      if (walls.segments.length > 0) {
+        this.vehicle.setWalls(walls);
+        this.walls = walls;
+      }
+      return false;
+    }
     this.vehicle.setGround(ground);
     this.vehicle.setWalls(walls);
     this.onColliders = true;

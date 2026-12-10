@@ -215,6 +215,7 @@ export const SETTINGS_SPLIT = {
   race: "account",
   realism: "account",
   practiceDamage: "account",
+  objectDetection: "account",
   conditions: "account",
   timeOfDayChosen: "account",
   library: "account",

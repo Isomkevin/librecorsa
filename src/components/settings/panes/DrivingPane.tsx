@@ -17,6 +17,7 @@ import {
   pedalHelpStrength,
   pitGuide,
   practiceDamage,
+  objectDetection,
   RACING_LINE_OPTION_ROWS,
   racingLine,
   launch,
@@ -55,7 +56,7 @@ export function AssistsTab() {
         <Fields rows={afterLine} />
       </SettingsCard>
       <SettingsCard title={tx("pedalHelp")} rows={[throttleHelp, brakeHelp]} />
-      <SettingsCard title={tx("onTrack")} rows={[realism, practiceDamage, ghost]} />
+      <SettingsCard title={tx("onTrack")} rows={[realism, practiceDamage, objectDetection, ghost]} />
     </>
   );
 }

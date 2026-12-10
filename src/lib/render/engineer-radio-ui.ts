@@ -44,7 +44,7 @@ export class EngineerRadioUi {
     const accent = "#ccff00";
     this.caption = document.createElement("div");
     Object.assign(this.caption.style, {
-      position: "absolute", left: "50%", top: "17%", transform: "translateX(-50%)", zIndex: "40", maxWidth: "min(620px, 80vw)",
+      position: "absolute", left: "50%", bottom: "38%", transform: "translateX(-50%)", zIndex: "40", maxWidth: "min(620px, 80vw)",
       padding: "7px 14px", borderRadius: "6px", background: "rgba(8,10,14,0.82)", borderLeft: `3px solid ${accent}`,
       color: "#f4f6f8", font: "600 14px/1.35 system-ui, sans-serif", pointerEvents: "none", opacity: "0", transition: "opacity 200ms",
     });
@@ -52,7 +52,7 @@ export class EngineerRadioUi {
     this.caption.setAttribute("aria-live", "polite");
     this.box = document.createElement("form");
     Object.assign(this.box.style, {
-      position: "absolute", left: "50%", top: "24%", transform: "translateX(-50%)", zIndex: "41", display: "none", gap: "8px",
+      position: "absolute", left: "50%", bottom: "31%", transform: "translateX(-50%)", zIndex: "41", display: "none", gap: "8px",
       alignItems: "center", padding: "8px 10px", borderRadius: "8px", background: "rgba(8,10,14,0.9)", border: `1px solid ${accent}`,
       font: "600 13px system-ui, sans-serif", color: accent,
     });
@@ -60,6 +60,8 @@ export class EngineerRadioUi {
     label.textContent = "RADIO";
     this.input = document.createElement("input");
     this.input.type = "text";
+    // drive-session.ts lets the car's keys through this field (isRadioField)
+    this.input.dataset.radioInput = "";
     this.input.placeholder = "Ask your engineer… (Enter to send, Esc to close)";
     Object.assign(this.input.style, {
       width: "min(420px, 60vw)", background: "transparent", border: "none", outline: "none", color: "#f4f6f8", font: "500 14px system-ui, sans-serif",
@@ -104,6 +106,11 @@ export class EngineerRadioUi {
     this.captionTimer = window.setTimeout(() => (this.caption.style.opacity = "0"), CAPTION_MS);
   }
 
+  /** Whether a key event comes from the radio's own field (the car's keys still reach the car from there) */
+  static isRadioField(target: EventTarget | null): boolean {
+    return target instanceof HTMLInputElement && "radioInput" in target.dataset;
+  }
+
   get isOpen(): boolean {
     return this.box.style.display !== "none";
   }
@@ -125,8 +132,10 @@ export class EngineerRadioUi {
     this.input.value = "";
     this.status.textContent = "";
     this.box.style.display = "flex";
-    // the key's own character is not typed into the box
-    window.setTimeout(() => this.input.focus(), 0);
+    // Speaking: the keyboard stays the car's (the radio key sends, a click on the box types instead). Typing: the box
+    // takes the letters, the arrow keys still drive (drive-session.ts). The key's own character is not typed
+    this.input.placeholder = mode === "off" ? "Ask your engineer… (Enter to send, Esc to close)" : "Listening… (` to send, click to type, Esc to close)";
+    if (mode === "off") window.setTimeout(() => this.input.focus(), 0);
     if (mode === "local") {
       void this.startRecording();
       return;

@@ -157,6 +157,12 @@ export interface PlayerSettings {
    * Off by default; a hit that puts the car out starts a flying lap with the car repaired
    */
   practiceDamage: DamageLevel;
+  /**
+   * Object Detection (sim/object-walls.ts): every car meets the circuit's fences, barriers, buildings and trees as solid,
+   * with an impact, on circuits without a model of their own too (the generated ones), where the cars used to pass
+   * through them. Taken when a circuit loads. On by default
+   */
+  objectDetection: boolean;
   /** Weather, time of day and time multiplier for offline sessions (the host's apply online) */
   conditions: SessionConditions;
   /**
@@ -936,6 +942,7 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
   race: DEFAULT_RACE_SETUP,
   realism: "full",
   practiceDamage: "off",
+  objectDetection: true,
   conditions: DEFAULT_SESSION_CONDITIONS,
   timeOfDayChosen: false,
   library: DEFAULT_CONTENT_LIBRARY,
@@ -1455,6 +1462,7 @@ export function parsePlayerSettings(raw: unknown): PlayerSettings {
     realism: oneOf(raw.realism, SIM_REALISM_LEVELS, d.realism),
     // A save from before this setting has none: off, as practice always was
     practiceDamage: oneOf(raw.practiceDamage, DAMAGE_LEVELS, d.practiceDamage),
+    objectDetection: bool(raw.objectDetection, d.objectDetection),
     ...savedConditions(raw, d.conditions),
     library: parseLibrary(raw.library),
     audio: parseAudio(raw.audio),

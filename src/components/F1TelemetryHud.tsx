@@ -367,7 +367,17 @@ const keepFocusOffHover = (e: React.PointerEvent<HTMLElement>) => {
  * waits for the zone, that it will open there
  */
 function useAeroNotice(t: CarTelemetry): AeroNotice | null {
-  const event = latestAeroEvent(t);
+  const latest = latestAeroEvent(t);
+  // 2026's Straight Mode opens the flaps on every straight: said on the run's first straight only, the dash's X-MODE
+  // says it after that (playtest 10 Dec 2026: a notice on every straight was one too many in the driver's view)
+  const runId = t.runId ?? 0;
+  const straightSaidRef = useRef<{ runId: number; atMs: number } | null>(null);
+  const firstStraight = straightSaidRef.current;
+  const event =
+    latest?.kind === "straight" && firstStraight !== null && firstStraight.runId === runId && firstStraight.atMs !== latest.atMs ? null : latest;
+  if (latest?.kind === "straight" && event && (firstStraight === null || firstStraight.runId !== runId)) {
+    straightSaidRef.current = { runId, atMs: latest.atMs };
+  }
   const key = event ? `${event.kind}@${event.atMs}` : "";
   const [shownKey, setShownKey] = useState("");
   useEffect(() => {
@@ -780,6 +790,70 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
           : aeroNoticeNow?.tone === "info" || aeroNoticeNow?.tone === "best"
             ? "info"
             : "default";
+  /**
+   * The notices that come and go while driving (track limits, the flaps, tyre calls, race control, damage, the graphics
+   * stepping down): over the bottom of the picture, just above the style's own dash, where they read without covering
+   * the road ahead (playtest 10 Dec 2026: under the mirror they sat on the driver's line of sight). On phones and with
+   * the touch controls up the bottom is the controls', and they stay in the top column
+   */
+  const noticesOnTop = phone || touch;
+  const drivingNotices = (
+      <>
+        {!lightsPhase && !ownCalls ? (
+          <RaceControlBanner
+            status={telemetry.trackLimits}
+            offTrack={telemetry.offTrack}
+            race={Boolean(race)}
+            yellow={Boolean(race?.yellow || race?.vsc)}
+            yellowGiveBack={race?.giveBack}
+          />
+        ) : null}
+        {!lightsPhase && telemetry.pit && !ownPitStop ? <PitStopOverlay telemetry={telemetry} limiterKey={props.keyNames?.pitLimiter} /> : null}
+        {/* The player's tyre call when the road asks for another tyre (playtest 4 Dec 2026, #5) */}
+        {!lightsPhase ? <TyreCallChip telemetry={telemetry} compound={tireCompound} waterMm={props.weather?.waterMm} compounds={props.tyreCompounds} /> : null}
+        {!lightsPhase && race && !ownCalls ? (
+          <RaceIncidentFeed
+            messages={race.raceControl}
+            yellow={race.yellow}
+            doubleYellow={race.doubleYellow}
+            blueFlag={race.blueFlag}
+            blueFlagWarn={race.blueFlagWarn}
+            lappedAhead={race.lappedAhead}
+            vsc={race.vsc}
+          />
+        ) : null}
+        {!lightsPhase ? <DamageAlert event={damageAlert} carClass={carClass} /> : null}
+        {aeroNoticeNow ? (
+          isThirdParty ? (
+            <SkinBanner
+              role="status"
+              tone={aeroSkinTone}
+              cut="sm"
+              className="inline-flex min-h-10 items-center gap-2.5 py-1 pe-4 ps-2.5"
+            >
+              <SkinTag
+                tone={aeroSkinTone}
+                filled={aeroNoticeNow.variant === "solid"}
+                className="px-2 py-0.5 text-[11px] font-bold uppercase"
+              >
+                {aeroNoticeNow.icon ? <Icon name={aeroNoticeNow.icon} size="xs" /> : null}
+                {aeroNoticeNow.badge}
+              </SkinTag>
+              <span className="text-[15px] font-bold">{aeroNoticeNow.text}</span>
+            </SkinBanner>
+          ) : (
+            <div role="status" className={`inline-flex min-h-10 items-center gap-2.5 rounded-lc-row py-1 pe-4 ps-2 text-lc-chalk ${HUD_GLASS}`}>
+              <Badge tone={aeroNoticeNow.tone} variant={aeroNoticeNow.variant} size="lg" icon={aeroNoticeNow.icon}>
+                {aeroNoticeNow.badge}
+              </Badge>
+              <span className="lc-disp text-[16px]">{aeroNoticeNow.text}</span>
+            </div>
+          )
+        ) : null}
+        {/* Under the driving notices in the same column: stacked, never over them */}
+        <QualityNotice notice={props.qualityNotice ?? null} />
+      </>
+  );
   return (
     <HudModeContext.Provider value={hudMode}>
     <HudSkinProvider skin={thirdPartySkin}>
@@ -913,59 +987,8 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
         {hud?.deltaBar && !phone && !style?.ownDeltaBar && !lightsPhase && !rollingPhase ? <DeltaBar deltaS={deltaS} runId={telemetry.runId ?? 0} /> : null}
         {/* The race's last lap, called as the leader starts it (mounted through the lights, which arm it) */}
         {race ? <FinalLapNotice race={race} /> : null}
-        {!lightsPhase && !ownCalls ? (
-          <RaceControlBanner
-            status={telemetry.trackLimits}
-            offTrack={telemetry.offTrack}
-            race={Boolean(race)}
-            yellow={Boolean(race?.yellow || race?.vsc)}
-            yellowGiveBack={race?.giveBack}
-          />
-        ) : null}
-        {!lightsPhase && telemetry.pit && !ownPitStop ? <PitStopOverlay telemetry={telemetry} limiterKey={props.keyNames?.pitLimiter} /> : null}
-        {/* The player's tyre call when the road asks for another tyre (playtest 4 Dec 2026, #5) */}
-        {!lightsPhase ? <TyreCallChip telemetry={telemetry} compound={tireCompound} waterMm={props.weather?.waterMm} compounds={props.tyreCompounds} /> : null}
-        {!lightsPhase && race && !ownCalls ? (
-          <RaceIncidentFeed
-            messages={race.raceControl}
-            yellow={race.yellow}
-            doubleYellow={race.doubleYellow}
-            blueFlag={race.blueFlag}
-            blueFlagWarn={race.blueFlagWarn}
-            lappedAhead={race.lappedAhead}
-            vsc={race.vsc}
-          />
-        ) : null}
-        {!lightsPhase ? <DamageAlert event={damageAlert} carClass={carClass} /> : null}
-        {aeroNoticeNow ? (
-          isThirdParty ? (
-            <SkinBanner
-              role="status"
-              tone={aeroSkinTone}
-              cut="sm"
-              className="inline-flex min-h-10 items-center gap-2.5 py-1 pe-4 ps-2.5"
-            >
-              <SkinTag
-                tone={aeroSkinTone}
-                filled={aeroNoticeNow.variant === "solid"}
-                className="px-2 py-0.5 text-[11px] font-bold uppercase"
-              >
-                {aeroNoticeNow.icon ? <Icon name={aeroNoticeNow.icon} size="xs" /> : null}
-                {aeroNoticeNow.badge}
-              </SkinTag>
-              <span className="text-[15px] font-bold">{aeroNoticeNow.text}</span>
-            </SkinBanner>
-          ) : (
-            <div role="status" className={`inline-flex min-h-10 items-center gap-2.5 rounded-lc-row py-1 pe-4 ps-2 text-lc-chalk ${HUD_GLASS}`}>
-              <Badge tone={aeroNoticeNow.tone} variant={aeroNoticeNow.variant} size="lg" icon={aeroNoticeNow.icon}>
-                {aeroNoticeNow.badge}
-              </Badge>
-              <span className="lc-disp text-[16px]">{aeroNoticeNow.text}</span>
-            </div>
-          )
-        ) : null}
-        {/* Under the driving notices in the same column: stacked, never over them */}
-        <QualityNotice notice={props.qualityNotice ?? null} />
+        {/* The driving notices sit here only where the touch controls hold the bottom (see drivingNotices) */}
+        {noticesOnTop ? drivingNotices : null}
         {showLaunchHint && !race ? (
           isThirdParty ? (
             <SkinBanner cut="sm" className="inline-flex min-h-10 items-center gap-2.5 py-1.5 pe-4 ps-3">
@@ -1151,12 +1174,14 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
       </div>
       ) : null}
 
-      {/* Bottom-centre: the optional input trace (above the style's strip or dash) */}
+      {/* Bottom-centre: the driving notices (off phones and touch), then the optional input trace, above the style's strip or dash */}
       <div
-        className="absolute bottom-3 left-1/2 -translate-x-1/2 sm:bottom-4"
+        data-touch-ignore=""
+        className="absolute bottom-3 left-1/2 w-max max-w-[calc(100cqw-2rem)] -translate-x-1/2 sm:bottom-4"
         style={style ? { bottom: Math.round(style.bottomClearance * scale) } : undefined}
       >
         <div className="flex flex-col items-center gap-2" style={anchor(scale, "bottom center")}>
+          {!noticesOnTop ? drivingNotices : null}
           {showTrace ? (() => {
             const p = pedalLayers(telemetry);
             return (

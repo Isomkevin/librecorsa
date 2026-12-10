@@ -15,6 +15,15 @@ import type { TrackSamplePoint } from "@/types/f1";
  * into one mesh per material, the trees two instanced meshes (trunks and crowns).
  */
 
+/**
+ * What the venue puts where a car could reach it, for Object Detection (sim/object-walls.ts): boxes as built (`addBox`'s
+ * centre, size and yaw) and the trees' trunks as posts. Kept on the venue group's `userData.colliders`
+ */
+export interface VenueColliders {
+  boxes: { cx: number; cz: number; sx: number; sz: number; yaw: number; y0: number; y1: number }[];
+  posts: { x: number; z: number; r: number; y0: number; y1: number }[];
+}
+
 export interface ProceduralVenueOptions {
   id: string;
   samples: readonly TrackSamplePoint[];
@@ -188,6 +197,9 @@ export function buildProceduralVenue(o: ProceduralVenueOptions): THREE.Group {
   const roofs: Builder = { parts: [] };
   const fronts: Builder = { parts: [] };
   const footprints: { x: number; z: number; r: number }[] = [];
+  const colliders: VenueColliders = { boxes: [], posts: [] };
+  /** A solid box for Object Detection, as `addBox` builds it */
+  const solid = (cx: number, cz: number, sx: number, sz: number, yaw: number, y0: number, y1: number) => colliders.boxes.push({ cx, cz, sx, sz, yaw, y0, y1 });
 
   /**
    * A building `lengthM` long along the track at `s`, its near face `gapM` past the wall on `side`: placed only where
@@ -224,6 +236,7 @@ export function buildProceduralVenue(o: ProceduralVenueOptions): THREE.Group {
     const plinth = Math.max(0.6, baseY - groundY + 1.2);
     const near = centre.clone().addScaledVector(away, -depth / 2);
     addBox(concrete, centre.x, groundY + plinth / 2, centre.z, lengthM, plinth, depth, yaw);
+    solid(centre.x, centre.z, lengthM, depth, yaw, groundY, groundY + plinth + 0.55 * rows + 3.4);
     for (let r = 0; r < rows; r++) {
       const rise = plinth + 0.55 * (r + 1);
       const mid = near.clone().addScaledVector(away, 1.0 + r + 0.5);
@@ -252,6 +265,7 @@ export function buildProceduralVenue(o: ProceduralVenueOptions): THREE.Group {
     const { centre, away, yaw, fwd } = p;
     const h = 8.5;
     addBox(concrete, centre.x, o.groundY + h / 2, centre.z, len, h, 16, yaw);
+    solid(centre.x, centre.z, len, 16, yaw, o.groundY, o.groundY + h);
     // its front: doors and the glass band, on a thin skin facing the track
     const face = centre.clone().addScaledVector(away, -8.05);
     addBox(fronts, face.x, o.groundY + h / 2, face.z, len, h, 0.1, yaw, 8.5);
@@ -259,6 +273,7 @@ export function buildProceduralVenue(o: ProceduralVenueOptions): THREE.Group {
     // the race control tower at one end
     const tower = centre.clone().addScaledVector(fwd, len / 2 - 8);
     addBox(concrete, tower.x, o.groundY + 9, tower.z, 12, 18, 12, yaw);
+    solid(tower.x, tower.z, 12, 12, yaw, o.groundY, o.groundY + 18);
     addBox(fronts, tower.clone().addScaledVector(away, -6.05).x, o.groundY + 14, tower.clone().addScaledVector(away, -6.05).z, 12, 6, 0.1, yaw, 8.5);
     break;
   }
@@ -352,6 +367,8 @@ export function buildProceduralVenue(o: ProceduralVenueOptions): THREE.Group {
     const sc = new THREE.Vector3();
     const colour = new THREE.Color();
     trees.forEach((t, i) => {
+      // the trunk (0.28 m at its foot, a little more for the roots)
+      colliders.posts.push({ x: t.x, z: t.z, r: 0.35, y0: o.groundY, y1: o.groundY + t.h * 0.45 });
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t.tone * Math.PI * 2);
       m.compose(v.set(t.x, o.groundY, t.z), q, sc.set(1, t.h * 0.45, 1));
       trunks.setMatrixAt(i, m);
@@ -371,6 +388,7 @@ export function buildProceduralVenue(o: ProceduralVenueOptions): THREE.Group {
     }
     if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
   }
+  group.userData.colliders = colliders;
   group.updateMatrixWorld(true);
   return group;
 }

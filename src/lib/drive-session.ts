@@ -13,6 +13,9 @@ import { withNemesis } from "@/lib/ai/overlord/overlord-rules";
 import { OverlordPresence } from "@/lib/render/overlord-presence";
 import { cloneLapsFor, cloneReady } from "@/lib/ai/clone/clone-laps";
 import { EngineerRadioUi } from "@/lib/render/engineer-radio-ui";
+
+/** Keys that type nothing in the radio's field and so keep driving while a question is typed */
+const RADIO_DRIVE_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 import { askEngineer, raceContext } from "@/lib/ai/engineer-radio";
 import { FlagCues } from "@/lib/sim/flag-cues";
 import { text as tx } from "@/lib/text";
@@ -242,6 +245,8 @@ import {
   safeStartPlan,
 } from "@/lib/render/gpu-health";
 import { recordSession, tierOf } from "@/lib/render/device-tier";
+import { objectColliderRoot } from "@/lib/sim/object-walls";
+import type { VenueColliders } from "@/lib/render/procedural-venue";
 import { adviceOpen, integratedGpu, laptopFromBattery, LOW_FPS, LowFpsWatch, markAdviceSaid, onWindows, readBattery, SLOW_SHADERS_MS, type BrowserAdvice } from "@/lib/render/browser-advice";
 import { biggestFirst, nextRunBytes, partsByNewKeys, runEnd as uploadRunEnd, textureBytes, texturesOf } from "@/lib/render/gpu-pace";
 import { setLiveryAtlasCap } from "@/lib/render/livery-atlas-size";
@@ -1750,6 +1755,11 @@ export class DriveSession {
     prefetchSoundBank(soundFor(carIdNow).assetDir);
     /** The authored track once the GLB is loaded: the f12026-car drives on its Track_Collider_* meshes */
     let trackRoot: THREE.Object3D | null = null;
+    /**
+     * Object Detection's colliders on a circuit with no model of its own (sim/object-walls.ts): its barrier lines and
+     * its venue as walls, attached to the cars as a model's root is. Null on a circuit with a model, or with it off
+     */
+    let objectRoot: THREE.Object3D | null = null;
 
     /**
      * A car of the chosen model on the start grid, with the session's presets carried over from `prev`
@@ -1798,8 +1808,10 @@ export class DriveSession {
       // A body that is not its vehicle model's own brings its own outline for the barriers
       const bodyPlan = carById(carId).bodyPlan;
       const profile = ownProfile(carId, vehicle);
-      const built = createVehicleSim(vehicle, track, trackRoot, bodyPlan, profile);
-      const car = simHost ? simHost.adopt(built, vehicle, trackRoot, bodyPlan, profile) : built;
+      // (Object Detection's colliders where the circuit has no model of its own)
+      const root = trackRoot ?? objectRoot;
+      const built = createVehicleSim(vehicle, track, root, bodyPlan, profile);
+      const car = simHost ? simHost.adopt(built, vehicle, root, bodyPlan, profile) : built;
       // An F1 car's overtaking aids by its year, and race control for them while a race is on (free in practice);
       // other classes have none
       const rules = carOvertakingRules(carById(carId));
@@ -2024,7 +2036,7 @@ export class DriveSession {
       // A running race restarts from the lights with the new car
       if (raceNow().kind === "ai") {
         const field = this.takeAiField();
-        if (trackRoot) field.attachTrackRoot(trackRoot);
+        if (trackRoot ?? objectRoot) field.attachTrackRoot((trackRoot ?? objectRoot)!);
         this.setRace({ kind: "ai", field });
         // It has left the weekly race (rules, terms and fixed setup): setRace put the new car's own setup back on
         startAiRace(field, raceSetupNow(), settings.profile, undefined, settings.autoGearbox);
@@ -2856,6 +2868,15 @@ export class DriveSession {
     };
     const noLampLight = new THREE.Color(0, 0, 0);
     const darkOpponentForLamps = (root: THREE.Object3D) => lightCarByLamps(root, noLampLight, performance.now());
+    // Object Detection: a circuit with no model gets its barriers and venue as colliders now (no model will come)
+    if (!track.meshUrl && settings.objectDetection) {
+      const venue = builtCircuit.sceneGroup.getObjectByName("OverlineProceduralVenue");
+      objectRoot = objectColliderRoot(track.samples, (venue?.userData.colliders as VenueColliders | undefined) ?? null);
+      if (objectRoot) {
+        physics.attachTrackRoot?.(objectRoot);
+        console.info(`[sim] object detection: ${objectRoot.children.map((c) => c.name).join(", ")}`);
+      }
+    }
     // Track_Collider_Road / surface colliders and Track_Collider_Wall_* barriers for the f12026-car
     void builtCircuit.trackRoot.then((root) => {
       if (disposed) return;
@@ -3897,7 +3918,7 @@ export class DriveSession {
         if (race.kind === "ai") {
           this.resetRun("race");
           const field = this.takeAiField();
-          if (trackRoot) field.attachTrackRoot(trackRoot);
+          if (trackRoot ?? objectRoot) field.attachTrackRoot((trackRoot ?? objectRoot)!);
           // The same race (the weekly one keeps its rules and its own rows)
           this.setRace({ ...race, field });
           startAiRace(field, raceSetupFor(next.race, race), next.profile, undefined, next.autoGearbox);
@@ -4280,8 +4301,12 @@ export class DriveSession {
 
     const onKeyDown = (e: KeyboardEvent) => {
       const isRangeInput = e.target instanceof HTMLInputElement && e.target.type === "range";
+      // The radio's field while typing a question: the letters are the question's, the arrow keys still drive (playtest
+      // 10 Dec 2026: the car must stay drivable with the radio open)
+      const radioField = EngineerRadioUi.isRadioField(e.target);
+      if (radioField && RADIO_DRIVE_KEYS.has(e.code)) e.preventDefault();
       if (
-        (!isRangeInput && e.target instanceof HTMLInputElement) ||
+        (!isRangeInput && e.target instanceof HTMLInputElement && !(radioField && RADIO_DRIVE_KEYS.has(e.code))) ||
         e.target instanceof HTMLTextAreaElement ||
         e.target instanceof HTMLSelectElement ||
         (e.target instanceof HTMLElement && e.target.isContentEditable)
@@ -4324,6 +4349,12 @@ export class DriveSession {
       if (this.snapshot.seatPanel) return;
       const code = e.code;
 
+      if (code === "Escape" && radioUi?.isOpen) {
+        // Esc closes the radio first (it is open while driving), the race goes on
+        e.preventDefault();
+        radioUi.close();
+        return;
+      }
       if (code === "Escape") {
         e.preventDefault();
         // A held Esc pauses once: its repeats would resume again, or unpause after closing a screen opened from pause
@@ -4614,8 +4645,12 @@ export class DriveSession {
 
     const onKeyUp = (e: KeyboardEvent) => {
       physicalKeys.keyUp(e.code);
+      const action = keyLookup.get(e.code);
+      // A driving key let go in a text field (the radio's, or one that took the focus while it was held) still lets go
+      // of the car's control: it would stay held otherwise
+      if (action && isHeldKeyAction(action)) heldKeys[HELD_KEYS[action]] = false;
       if (
-        e.target instanceof HTMLInputElement ||
+        (e.target instanceof HTMLInputElement && !EngineerRadioUi.isRadioField(e.target)) ||
         e.target instanceof HTMLTextAreaElement
       ) {
         return;
@@ -4623,7 +4658,6 @@ export class DriveSession {
       cameraNudgeCodes.delete(e.code);
       boundAltsHeld.delete(e.code);
       freeCamKeys.delete(e.code);
-      const action = keyLookup.get(e.code);
       if (action === "camera" && cameraKeyHold !== null) {
         window.clearTimeout(cameraKeyHold);
         cameraKeyHold = null;
@@ -7310,7 +7344,7 @@ export class DriveSession {
         console.warn("[sim] the worker stopped: the race restarts on the page");
         const race = raceNow();
         const field = this.takeAiField();
-        if (trackRoot) field.attachTrackRoot(trackRoot);
+        if (trackRoot ?? objectRoot) field.attachTrackRoot((trackRoot ?? objectRoot)!);
         this.setRace(race.kind === "ai" ? { ...race, field } : { kind: "ai", field });
         startAiRace(field, raceSetupNow(), settings.profile, undefined, settingsNow.autoGearbox);
       }
